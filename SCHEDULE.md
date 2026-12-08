@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 13: Verification tooling
-
-- [ ] **Screenshot script:** `scripts/screenshots.sh` builds, installs and boots the iPhone 18 Pro iOS 27 sim, launches each `DEBUG_SCREEN`, saves PNGs to `build/screenshots/`. Add `build/` to `.gitignore`.
-
----
-
 ## Phase 14: Deterministic engine foundation
 
 - [ ] **SeededGenerator:** SplitMix64 `RandomNumberGenerator` in `Engine/`. Tests: same seed gives same sequence, different seeds differ.
