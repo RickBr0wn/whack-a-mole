@@ -135,3 +135,7 @@ Reference images using `Image("AssetName")` or `UIImage(named:)`.
 - Do not introduce any third-party dependencies. If you think one is needed, flag it and ask first.
 - When adding a new feature, create the full MVVM stack (Model + ViewModel + View + Tests) in one pass.
 - Do not leave `TODO` comments or stub implementations. Either implement it fully or ask for scope clarification.
+
+## Visual verification
+
+Run `scripts/screenshots.sh` (optionally with screen names, e.g. `scripts/screenshots.sh game gameover`) to build, install and capture each `DEBUG_SCREEN` on the iPhone 18 Pro (iOS 27) simulator. Screenshots land in `build/screenshots/` (gitignored). Use `DEVICE_NAME="iPhone 17e"` to check small screens. Look at the images after every visible change.
