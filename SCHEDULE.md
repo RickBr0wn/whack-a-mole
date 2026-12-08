@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 13: Verification tooling
 
-- [ ] **Debug screen routing:** `DEBUG`-only `DEBUG_SCREEN` launch env in `App/` that jumps to `menu`, `game` or `gameover` with sample state. Compiled out of release builds. Tests for the parsing.
 - [ ] **Screenshot script:** `scripts/screenshots.sh` builds, installs and boots the iPhone 18 Pro iOS 27 sim, launches each `DEBUG_SCREEN`, saves PNGs to `build/screenshots/`. Add `build/` to `.gitignore`.
 
 ---

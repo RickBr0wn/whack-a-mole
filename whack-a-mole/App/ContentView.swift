@@ -14,18 +14,20 @@ struct ContentView: View {
         case .loading:
             LoadingView(viewModel: loadingViewModel)
                 .task {
+                    #if DEBUG
+                    let debugOptions = DebugLaunchOptions.current
+                    if debugOptions.holdsOnLoading { return }
+                    #endif
                     await loadingViewModel.start()
                     menuViewModel = MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel)
                     screen = .menu
+                    #if DEBUG
+                    applyDebugScreen(debugOptions.screen)
+                    #endif
                 }
         case .menu:
             if let menuViewModel {
-                MenuView(viewModel: menuViewModel) {
-                    let viewModel = GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager)
-                    viewModel.start()
-                    gameViewModel = viewModel
-                    screen = .game
-                }
+                MenuView(viewModel: menuViewModel, onStart: startGame)
             }
         case .game:
             if let gameViewModel {
@@ -35,6 +37,27 @@ struct ContentView: View {
             }
         }
     }
+
+    private func startGame() {
+        let viewModel = GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager)
+        viewModel.start()
+        gameViewModel = viewModel
+        screen = .game
+    }
+
+    #if DEBUG
+    private func applyDebugScreen(_ debugScreen: DebugScreen?) {
+        switch debugScreen {
+        case .game:
+            startGame()
+        case .gameover:
+            gameViewModel = DebugSampleState.gameOverViewModel(audioManager: audioManager)
+            screen = .game
+        case .loading, .menu, nil:
+            break
+        }
+    }
+    #endif
 }
 
 #Preview {
