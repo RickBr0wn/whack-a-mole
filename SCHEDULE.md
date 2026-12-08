@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 14: Deterministic engine foundation
 
-- [ ] **SeededGenerator:** SplitMix64 `RandomNumberGenerator` in `Engine/`. Tests: same seed gives same sequence, different seeds differ.
 - [ ] **GameEvent:** enum covering spawned, hit, cracked, escaped, bombHit, emptyTap, comboChanged, levelUp, roundEnded. Pure data, `Equatable`, `Sendable`.
 - [ ] **GameEngine core:** value-type engine owning board occupants, elapsed time and score. `advance(by:)` handles spawn/despawn from explicit time; `tap(at:)` resolves hits. Both return `[GameEvent]`. Ports existing mole, hat mole and bomb rules exactly. Full tests with no sleeping.
 - [ ] **GameLoop:** `@MainActor` single `Task` on `ContinuousClock` ticking about 60Hz with `pause()`, `resume()`, `stop()`. Uses an injectable clock protocol so tests drive it manually.
