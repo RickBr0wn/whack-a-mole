@@ -15,12 +15,6 @@ final class HapticsDirectorTests: XCTestCase {
 
     private let spot = GridPosition(column: 0, row: 2)
 
-    private func makeSettings(enabled: Bool? = nil) -> HapticsSettings {
-        let settings = HapticsSettings(userDefaults: makeIsolatedUserDefaults())
-        if let enabled { settings.isEnabled = enabled }
-        return settings
-    }
-
     func test_mapping_followsTheDesignBible() {
         XCTAssertEqual(HapticsDirector.feedback(for: .hit(id: UUID(), kind: .mole, position: spot, points: 100)), [.mediumImpact])
         XCTAssertEqual(HapticsDirector.feedback(for: .cracked(id: UUID(), position: spot)), [.rigidImpact])
@@ -37,7 +31,7 @@ final class HapticsDirectorTests: XCTestCase {
 
     func test_handle_playsEachEventsHaptics_inOrder() {
         let player = RecordingHapticPlayer()
-        let director = HapticsDirector(player: player, settings: makeSettings())
+        let director = HapticsDirector(player: player)
 
         director.handle([.emptyTap(position: spot), .bombHit(id: UUID(), position: spot)])
 
@@ -46,20 +40,11 @@ final class HapticsDirectorTests: XCTestCase {
 
     func test_handle_playsNothing_whenHapticsAreOff() {
         let player = RecordingHapticPlayer()
-        let director = HapticsDirector(player: player, settings: makeSettings(enabled: false))
+        let director = HapticsDirector(player: player, isEnabled: { false })
 
         director.handle([.hit(id: UUID(), kind: .mole, position: spot, points: 100)])
 
         XCTAssertTrue(player.played.isEmpty)
-    }
-
-    func test_settings_defaultToOn_andPersist() {
-        let defaults = makeIsolatedUserDefaults()
-        let settings = HapticsSettings(userDefaults: defaults)
-
-        XCTAssertTrue(settings.isEnabled)
-        settings.isEnabled = false
-        XCTAssertFalse(HapticsSettings(userDefaults: defaults).isEnabled)
     }
 
     func test_gameViewModel_playsHapticsForTaps() {

@@ -49,13 +49,14 @@ struct DebugLaunchOptions: Equatable, Sendable {
 @MainActor
 extension AppRouter {
     static func launching(with options: DebugLaunchOptions) -> AppRouter {
-        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager in
+        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager, settings in
             GameViewModel(
                 scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
                 audioManager: audioManager,
                 generator: options.generator,
                 autoplay: options.autoplayBot,
-                countdown: .standard
+                countdown: .standard,
+                settings: settings
             )
         }
     }

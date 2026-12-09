@@ -33,9 +33,10 @@ nonisolated struct BoardEffectLog: Equatable, Sendable {
     private(set) var effects: [BoardEffect] = []
     private var nextID = 0
 
-    mutating func record(_ events: [GameEvent]) {
+    mutating func record(_ events: [GameEvent], reducingMotion: Bool = false) {
         for event in events {
             guard let (burst, position) = BoardEffect.burst(for: event) else { continue }
+            if reducingMotion, burst.isLarge { continue }
             effects.append(BoardEffect(id: nextID, burst: burst, position: position))
             nextID += 1
         }
