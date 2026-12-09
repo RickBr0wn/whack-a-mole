@@ -7,7 +7,8 @@ nonisolated enum MoleExpression: CaseIterable, Sendable {
     case dazed
 }
 
-nonisolated enum MoleHeadgear: CaseIterable, Sendable {
+nonisolated enum MoleHeadgear: Equatable, Sendable {
     case none
     case hardHat
+    case armyHelmet(dented: Bool)
 }

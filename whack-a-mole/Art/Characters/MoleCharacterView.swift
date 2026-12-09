@@ -169,7 +169,16 @@ struct MoleCharacterView: View {
             HardHatView(size: size, lineWidth: line)
                 .position(x: size * 0.5, y: size * 0.12)
                 .rotationEffect(.degrees(expression == .hit ? -12 : 0), anchor: .center)
+        case .armyHelmet(let dented):
+            ArmyHelmetView(size: size, lineWidth: line, isDented: dented)
+                .position(x: size * 0.5, y: size * 0.12)
+                .rotationEffect(.degrees(helmetTilt(dented: dented)), anchor: .center)
         }
+    }
+
+    private func helmetTilt(dented: Bool) -> Double {
+        if expression == .hit { return -14 }
+        return dented ? 7 : 0
     }
 }
 
@@ -206,26 +215,158 @@ private struct HardHatView: View {
     }
 }
 
-private struct HitStarsView: View {
+private struct ArmyHelmetView: View {
     let size: CGFloat
-    @State private var isSpinning = false
+    let lineWidth: CGFloat
+    let isDented: Bool
+
+    private var dome: HelmetDomeShape { HelmetDomeShape(dentDepth: isDented ? 0.32 : 0) }
+    private var dark: Color { Color(Palette.helmet.darkened(by: 0.3)) }
 
     var body: some View {
         ZStack {
-            ForEach(0..<3, id: \.self) { index in
-                StarShape()
-                    .fill(Theme.gold)
-                    .overlay { StarShape().stroke(Theme.outline, lineWidth: max(1, size * 0.015)) }
-                    .frame(width: size * 0.15, height: size * 0.15)
-                    .offset(x: size * 0.32)
-                    .rotationEffect(.degrees(Double(index) * 120))
-            }
+            dome
+                .fill(Theme.helmet)
+                .overlay {
+                    ZStack {
+                        camo(x: -0.17, y: -0.01, width: 0.15, height: 0.08, angle: -20)
+                        camo(x: 0.15, y: -0.03, width: 0.12, height: 0.07, angle: 30)
+                        camo(x: -0.01, y: 0.01, width: 0.1, height: 0.06, angle: 5)
+                        Ellipse()
+                            .fill(.white.opacity(0.22))
+                            .frame(width: size * 0.1, height: size * 0.05)
+                            .rotationEffect(.degrees(-25))
+                            .offset(x: -size * 0.15, y: -size * 0.07)
+                    }
+                    .clipShape(dome)
+                }
+                .overlay { dome.stroke(Theme.outline, style: StrokeStyle(lineWidth: lineWidth, lineJoin: .round)) }
+                .overlay {
+                    if isDented { cracks }
+                }
+                .frame(width: size * 0.62, height: size * 0.25)
+                .offset(y: -size * 0.04)
+            Capsule()
+                .fill(dark)
+                .overlay { Capsule().stroke(Theme.outline, lineWidth: lineWidth) }
+                .frame(width: size * 0.76, height: size * 0.075)
+                .offset(y: size * 0.085)
         }
-        .scaleEffect(x: 1, y: 0.35)
-        .rotationEffect(.degrees(isSpinning ? 360 : 0))
-        .onAppear {
-            withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
-                isSpinning = true
+    }
+
+    private func camo(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, angle: Double) -> some View {
+        Ellipse()
+            .fill(dark)
+            .frame(width: size * width, height: size * height)
+            .rotationEffect(.degrees(angle))
+            .offset(x: size * x, y: size * y)
+    }
+
+    private var cracks: some View {
+        CrackShape()
+            .stroke(Theme.outline, style: StrokeStyle(lineWidth: lineWidth * 0.75, lineCap: .round, lineJoin: .round))
+    }
+}
+
+/// The helmet's dome: a half-ellipse sitting on a flat base. `dentDepth`
+/// (0...1, as a fraction of the height) pushes a notch into the crown.
+struct HelmetDomeShape: Shape {
+    var dentDepth: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { dentDepth }
+        set { dentDepth = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let width = rect.width
+        let height = rect.height
+        let dentCentreX = rect.minX + width * 0.58
+        let dentHalfWidth = width * 0.14
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addCurve(
+            to: CGPoint(x: dentCentreX - dentHalfWidth, y: rect.minY + height * 0.02),
+            control1: CGPoint(x: rect.minX, y: rect.minY + height * 0.35),
+            control2: CGPoint(x: rect.minX + width * 0.2, y: rect.minY - height * 0.02)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: dentCentreX + dentHalfWidth, y: rect.minY + height * 0.05),
+            control: CGPoint(x: dentCentreX, y: rect.minY + height * (dentDepth * 2 - 0.03))
+        )
+        path.addCurve(
+            to: CGPoint(x: rect.maxX, y: rect.maxY),
+            control1: CGPoint(x: rect.maxX - width * 0.1, y: rect.minY + height * 0.08),
+            control2: CGPoint(x: rect.maxX, y: rect.minY + height * 0.4)
+        )
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Two jagged cracks running down from the dent in the helmet's crown.
+struct CrackShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let width = rect.width
+        let height = rect.height
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + width * x, y: rect.minY + height * y)
+        }
+        var path = Path()
+        path.move(to: point(0.56, 0.3))
+        path.addLine(to: point(0.5, 0.48))
+        path.addLine(to: point(0.55, 0.58))
+        path.addLine(to: point(0.47, 0.8))
+        path.move(to: point(0.62, 0.32))
+        path.addLine(to: point(0.7, 0.5))
+        path.addLine(to: point(0.66, 0.6))
+        return path
+    }
+}
+
+/// Positions of stars circling a dazed head, as seen slightly from above: an
+/// ellipse orbit where stars at the back (top of the ellipse) shrink for depth.
+nonisolated enum HitStarOrbit {
+    static let period: TimeInterval = 0.9
+
+    struct Star: Equatable {
+        let x: Double
+        let y: Double
+        let scale: Double
+    }
+
+    static func stars(at elapsed: TimeInterval, count: Int = 3, radiusX: Double, radiusY: Double) -> [Star] {
+        guard count > 0 else { return [] }
+        let base = elapsed / period * 2 * .pi
+        return (0..<count).map { index in
+            let angle = base + Double(index) * 2 * .pi / Double(count)
+            let depth = sin(angle)
+            return Star(x: cos(angle) * radiusX, y: depth * radiusY, scale: 0.8 + 0.2 * depth)
+        }
+    }
+}
+
+private struct HitStarsView: View {
+    let size: CGFloat
+    @State private var startedAt = Date.now
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let stars = HitStarOrbit.stars(
+                at: timeline.date.timeIntervalSince(startedAt),
+                radiusX: size * 0.3,
+                radiusY: size * 0.07
+            )
+            ZStack {
+                ForEach(stars.indices, id: \.self) { index in
+                    let star = stars[index]
+                    StarShape()
+                        .fill(Theme.gold)
+                        .overlay { StarShape().stroke(Theme.outline, lineWidth: max(1, size * 0.015)) }
+                        .frame(width: size * 0.13, height: size * 0.13)
+                        .scaleEffect(star.scale)
+                        .offset(x: star.x, y: star.y)
+                }
             }
         }
     }

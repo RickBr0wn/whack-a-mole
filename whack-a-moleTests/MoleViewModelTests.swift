@@ -49,3 +49,36 @@ final class MoleExpressionTests: XCTestCase {
         XCTAssertEqual(viewModel.expression, .hit)
     }
 }
+
+@MainActor
+final class MoleHeadgearTests: XCTestCase {
+
+    private let position = GridPosition(column: 0, row: 0)
+
+    func test_regularMole_wearsHardHat() {
+        XCTAssertEqual(MoleViewModel(mole: MoleModel(position: position)).headgear, .hardHat)
+    }
+
+    func test_helmetMole_wearsIntactHelmet_beforeAnyHit() {
+        let viewModel = MoleViewModel(mole: MoleModel(position: position, wearsHat: true))
+
+        XCTAssertEqual(viewModel.headgear, .armyHelmet(dented: false))
+    }
+
+    func test_helmetMole_helmetDents_onFirstHit() {
+        let viewModel = MoleViewModel(mole: MoleModel(position: position, wearsHat: true))
+
+        viewModel.markCracked()
+
+        XCTAssertEqual(viewModel.headgear, .armyHelmet(dented: true))
+    }
+
+    func test_helmetMole_staysDented_whenFinallyWhacked() {
+        let viewModel = MoleViewModel(mole: MoleModel(position: position, wearsHat: true))
+        viewModel.markCracked()
+
+        viewModel.markHit()
+
+        XCTAssertEqual(viewModel.headgear, .armyHelmet(dented: true))
+    }
+}

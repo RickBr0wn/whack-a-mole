@@ -5,20 +5,29 @@ import SwiftUI
 /// hole, for screenshot checks with `DEBUG_SCREEN=characters`.
 struct CharacterGalleryView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             label("Mole: idle · blink · surprised · hit · dazed")
             HStack(spacing: 18) {
-                MoleCharacterView(expression: .idle, size: 130)
-                MoleCharacterView(isBlinking: true, size: 130)
-                MoleCharacterView(expression: .surprised, size: 130)
-                MoleCharacterView(expression: .hit, size: 130)
-                MoleCharacterView(expression: .dazed, size: 130)
+                MoleCharacterView(expression: .idle, size: 88)
+                MoleCharacterView(isBlinking: true, size: 88)
+                MoleCharacterView(expression: .surprised, size: 88)
+                MoleCharacterView(expression: .hit, size: 88)
+                MoleCharacterView(expression: .dazed, size: 88)
+            }
+            label("Helmet mole: fresh · dented · hit")
+            HStack(spacing: 18) {
+                MoleCharacterView(headgear: .armyHelmet(dented: false), size: 88)
+                MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 88)
+                MoleCharacterView(expression: .hit, headgear: .armyHelmet(dented: true), size: 88)
+                InHolePreview(size: 80) {
+                    MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 80)
+                }
             }
             label("In a hole (board size)")
             HStack(spacing: 28) {
                 ForEach([MoleExpression.idle, .surprised, .hit], id: \.self) { expression in
-                    InHolePreview(size: 110) {
-                        MoleCharacterView(expression: expression, size: 110)
+                    InHolePreview(size: 80) {
+                        MoleCharacterView(expression: expression, size: 80)
                     }
                 }
                 InHolePreview(size: 70) {
@@ -27,7 +36,7 @@ struct CharacterGalleryView: View {
             }
         }
         .padding(.horizontal, 28)
-        .padding(.vertical, 16)
+        .padding(.top, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.sky.ignoresSafeArea())
     }
