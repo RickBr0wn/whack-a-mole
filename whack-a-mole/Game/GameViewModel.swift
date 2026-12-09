@@ -60,8 +60,10 @@ final class GameViewModel {
         hapticPlayer: HapticPlaying? = nil,
         countdown: RoundCountdown = .none,
         musicPlayer: MusicPlaying? = nil,
-        settings: AppSettings? = nil
+        settings: AppSettings? = nil,
+        wallet: Wallet? = nil
     ) {
+        self.wallet = wallet ?? Wallet()
         let settings = settings ?? AppSettings()
         self.settings = settings
         self.countdown = countdown
@@ -81,6 +83,7 @@ final class GameViewModel {
     private(set) var isPaused = false
     let countdown: RoundCountdown
     let settings: AppSettings
+    let wallet: Wallet
     /// Called once per finished round, so the profile can record it.
     @ObservationIgnored
     var onRoundEnded: ((RoundSummary) -> Void)?
@@ -243,7 +246,7 @@ final class GameViewModel {
             case .roundEnded:
                 loop.stop()
                 let summary = engine.roundSummary
-                results = ResultsViewModel(summary: summary)
+                results = ResultsViewModel(summary: summary, walletBefore: wallet.coins)
                 onRoundEnded?(summary)
             case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
                 break

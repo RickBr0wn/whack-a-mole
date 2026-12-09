@@ -50,14 +50,15 @@ struct DebugLaunchOptions: Equatable, Sendable {
 @MainActor
 extension AppRouter {
     static func launching(with options: DebugLaunchOptions) -> AppRouter {
-        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager, settings in
+        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager, settings, wallet in
             GameViewModel(
                 scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
                 audioManager: audioManager,
                 generator: options.generator,
                 autoplay: options.autoplayBot,
                 countdown: .standard,
-                settings: settings
+                settings: settings,
+                wallet: wallet
             )
         }
     }
@@ -105,7 +106,7 @@ enum DebugSampleState {
     /// A finished round showing the strong, new-best results from `ResultsViewModel.preview`.
     static func resultsViewModel(audioManager: AudioManager) -> GameViewModel {
         let viewModel = gameOverViewModel(audioManager: audioManager)
-        viewModel.showResults(ResultsViewModel(summary: ResultsViewModel.preview.summary))
+        viewModel.showResults(ResultsViewModel(summary: ResultsViewModel.preview.summary, walletBefore: 1_180))
         return viewModel
     }
 

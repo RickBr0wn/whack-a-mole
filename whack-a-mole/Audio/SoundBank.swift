@@ -22,6 +22,7 @@ nonisolated enum SoundBank {
         case .roundOver: roundOver
         case .buttonClick: buttonClick
         case .starDing: starDing
+        case .coinClink: coinClink
         }
     }
 
@@ -90,6 +91,12 @@ nonisolated enum SoundBank {
     private static let starDing: [SoundNote] = [
         SoundNote(patch: SynthPatch(waveform: .sine, frequency: 1_568, envelope: envelope(decay: 0.6, release: 0.1), hold: 0.6, gain: 0.3)),
         SoundNote(patch: SynthPatch(waveform: .sine, frequency: 3_136, envelope: envelope(decay: 0.35), hold: 0.35, gain: 0.1)),
+    ]
+
+    /// Two bright square blips a fifth apart: the classic pickup "ka-ching".
+    private static let coinClink: [SoundNote] = [
+        SoundNote(patch: SynthPatch(waveform: .square, frequency: 1_976, envelope: envelope(decay: 0.05), hold: 0.05, cutoff: 6_000, gain: 0.14)),
+        SoundNote(patch: SynthPatch(waveform: .square, frequency: 2_637, envelope: envelope(decay: 0.16), hold: 0.16, cutoff: 6_000, gain: 0.14), delay: 0.055),
     ]
 
     private static func arpeggio(

@@ -24,7 +24,7 @@ struct ResultsView: View {
                 SignPanel(title: viewModel.title) {
                     HStack(alignment: .center, spacing: 28) {
                         scoreColumn(elapsed: elapsed, revealed: revealed)
-                        statsColumn
+                        statsColumn(elapsed: elapsed)
                     }
                     .padding(.top, 6)
                 }
@@ -41,6 +41,9 @@ struct ResultsView: View {
                 .sensoryFeedback(.impact(weight: .medium), trigger: revealed)
                 .onChange(of: revealed) { previous, current in
                     if current > previous { playSound(.starDing, pitch: ResultsTimeline.starDingPitch(star: current)) }
+                }
+                .onChange(of: viewModel.coinFlight.landed(at: elapsed)) { previous, current in
+                    if current > previous { playSound(.coinClink) }
                 }
                 .onTapGesture { viewModel.skip() }
             }
@@ -71,18 +74,13 @@ struct ResultsView: View {
         }
     }
 
-    private var statsColumn: some View {
+    private func statsColumn(elapsed: TimeInterval) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             StatRow(label: "ACCURACY", value: viewModel.accuracyText)
             StatRow(label: "BEST COMBO", value: viewModel.bestComboText)
             StatRow(label: "PERFECTS", value: viewModel.perfectsText)
-            HStack(spacing: 8) {
-                IconView(icon: .coin, size: 24)
-                CarnivalText(viewModel.coinsText, size: 24, fill: Theme.gold)
-            }
-            .padding(.top, 2)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(viewModel.coinsText) coins")
+            CoinPayoutView(viewModel: viewModel, elapsed: elapsed)
+                .padding(.top, 2)
         }
     }
 }

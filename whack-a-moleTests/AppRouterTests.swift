@@ -18,7 +18,7 @@ final class AppRouterTests: XCTestCase {
             audioManager: makeSilentAudioManager(),
             scoreViewModel: ScoreViewModel(),
             profileStore: makeTemporaryProfileStore().0,
-            makeGameViewModel: { [unowned self] scoreViewModel, audioManager, _ in
+            makeGameViewModel: { [unowned self] scoreViewModel, audioManager, _, _ in
                 let loop = GameLoop(clock: ManualFrameClock())
                 self.loops.append(loop)
                 return GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, loop: loop)

@@ -25,7 +25,10 @@ struct MenuView: View {
 
                 VStack(spacing: 18) {
                     MenuMoleRowView(holeSize: min(geometry.size.height * 0.3, geometry.size.width * 0.13))
-                    BestScoreChip(highScore: viewModel.highScore)
+                    HStack(spacing: 12) {
+                        BestScoreChip(highScore: viewModel.highScore)
+                        CoinChip(coins: viewModel.coins)
+                    }
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -81,6 +84,29 @@ struct MenuMoleRowView: View {
 }
 
 /// "★ BEST 24,650" on a little wooden plaque.
+struct CoinChip: View {
+    let coins: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            IconView(icon: .coin, size: 24)
+            CarnivalText(HUDFormatting.score(coins), size: 22, fill: Theme.gold)
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(coins)))
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+        .background {
+            Capsule()
+                .fill(Theme.wood)
+                .overlay { Capsule().strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
+                .background { Capsule().fill(Theme.outline).offset(y: 4) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(coins) coins")
+    }
+}
+
 struct BestScoreChip: View {
     let highScore: Int
 

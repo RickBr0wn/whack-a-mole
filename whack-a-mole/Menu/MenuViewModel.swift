@@ -10,8 +10,11 @@ final class MenuViewModel {
 
     var isSoundOn: Bool { menu.isSoundOn }
     var highScore: Int { scoreViewModel.highScore }
+    var coins: Int { wallet.coins }
+    let wallet: Wallet
 
-    init(audioManager: AudioManager, scoreViewModel: ScoreViewModel, isSoundOn: Bool = true) {
+    init(audioManager: AudioManager, scoreViewModel: ScoreViewModel, wallet: Wallet? = nil, isSoundOn: Bool = true) {
+        self.wallet = wallet ?? Wallet()
         self.audioManager = audioManager
         self.scoreViewModel = scoreViewModel
         self.menu = MenuModel(isSoundOn: isSoundOn)
@@ -29,6 +32,6 @@ final class MenuViewModel {
 
 extension MenuViewModel {
     static var preview: MenuViewModel {
-        MenuViewModel(audioManager: AudioManager(), scoreViewModel: .preview)
+        MenuViewModel(audioManager: AudioManager(), scoreViewModel: .preview, wallet: Wallet(coins: 1_460))
     }
 }

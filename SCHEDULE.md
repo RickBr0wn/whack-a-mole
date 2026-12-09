@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 22: Profile and settings
-
-- [ ] **Coins:** award coins at round end, show the total on the menu and results with a coin fly-in animation. Tests.
-
----
-
 ## Phase 23: Modes and progression
 
 - [ ] **ModeRules:** Classic / Endless / Daily configuration types (timer, hearts, escape penalty, spawn table, seed source) feeding the engine. Tests.
