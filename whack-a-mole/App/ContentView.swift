@@ -40,7 +40,7 @@ struct ContentView: View {
                     .task { await launch() }
             case .menu:
                 if let menuViewModel = router.menuViewModel {
-                    MenuView(viewModel: menuViewModel, onStart: router.showStageMap, onEndless: router.startEndless, onDaily: router.startDaily, onShop: router.showShop, onSettings: router.showSettings)
+                    MenuView(viewModel: menuViewModel, onStart: router.showStageMap, onEndless: router.startEndless, onDaily: router.startDaily, onShop: router.showShop, onAchievements: router.showAchievements, onSettings: router.showSettings)
                         .transition(.opacity)
                 }
             case .stageMap:
@@ -51,6 +51,11 @@ struct ContentView: View {
             case .shop:
                 if let shopViewModel = router.shopViewModel {
                     ShopView(viewModel: shopViewModel, onBack: router.closeShop)
+                        .transition(.opacity)
+                }
+            case .achievements:
+                if let achievementsViewModel = router.achievementsViewModel {
+                    AchievementsView(viewModel: achievementsViewModel, onBack: router.closeAchievements)
                         .transition(.opacity)
                 }
             case .game:
@@ -66,6 +71,15 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
+        .overlay(alignment: .top) {
+            if let achievement = router.achievementToasts.first {
+                AchievementToastView(achievement: achievement, onDone: router.dismissAchievementToast)
+                    .id(achievement)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: router.achievementToasts.first)
         .animation(.easeOut(duration: 0.15), value: router.settingsViewModel == nil)
         .animation(.easeInOut(duration: 0.35), value: router.screen)
         .onChange(of: systemReduceMotion, initial: true) { _, reduce in

@@ -12,6 +12,9 @@ final class AppRouter {
     private(set) var settingsViewModel: SettingsViewModel?
     private(set) var stageMapViewModel: StageMapViewModel?
     private(set) var shopViewModel: ShopViewModel?
+    /// Newly unlocked achievements waiting to be announced, oldest first.
+    private(set) var achievementToasts: [Achievement] = []
+    private(set) var achievementsViewModel: AchievementsViewModel?
 
     let loadingViewModel: LoadingViewModel
     let audioManager: AudioManager
@@ -144,6 +147,31 @@ final class AppRouter {
         record(&profile)
         let store = profileStore
         Task { await store.update(record) }
+        announce(AchievementEvaluator.unlocked(by: summary, mode: mode, profile: profile, today: day))
+    }
+
+    /// Saves and queues newly earned achievements.
+    private func announce(_ earned: [Achievement]) {
+        guard !earned.isEmpty else { return }
+        profile.unlock(earned)
+        achievementToasts += earned
+        let store = profileStore
+        Task { await store.update { $0.unlock(earned) } }
+    }
+
+    func dismissAchievementToast() {
+        guard !achievementToasts.isEmpty else { return }
+        achievementToasts.removeFirst()
+    }
+
+    func showAchievements() {
+        achievementsViewModel = AchievementsViewModel(profile: { [weak self] in self?.profile ?? Profile() })
+        screen = .achievements
+    }
+
+    func closeAchievements() {
+        achievementsViewModel = nil
+        returnToMenu()
     }
 
     var equippedHammer: HammerStyle {
@@ -175,6 +203,7 @@ final class AppRouter {
         wallet.restore(profile.coins)
         let store = profileStore
         Task { await store.update { _ = $0.buy(hammer) } }
+        announce(AchievementEvaluator.unlocked(by: profile, today: today))
         return result
     }
 
@@ -271,6 +300,17 @@ extension AppRouter {
     /// Partway through Classic, shown on the map but never saved.
     func restoreDebugStageProgress() {
         profile.stageStars = StageMapViewModel.preview.progress.stars
+    }
+
+    func restoreDebugCoins(_ coins: Int) {
+        profile.coins = coins
+        wallet.restore(coins)
+    }
+
+    /// A few unlocked, one being announced; never saved.
+    func restoreDebugAchievements() {
+        profile.unlock([.firstWhack, .feverPitch, .kingSlayer, .untouchable, .regular])
+        achievementToasts = [.halfCentury]
     }
 
     /// Some coins and one extra hammer, so every shelf state shows; never saved.

@@ -429,6 +429,7 @@ struct GameEngine: Sendable {
         penalisedEscapes += 1
         guard penalisedEscapes % perHeart == 0 else { return [] }
         hearts -= 1
+        stats.heartsLost += 1
         return [.heartLost(remaining: hearts)]
     }
 
@@ -439,6 +440,7 @@ struct GameEngine: Sendable {
         bombs[index].isExploded = true
         remainingLifetimes[bomb.id] = GameConstants.bombExplodedDisplayDuration
         hearts = max(0, hearts - 1)
+        stats.heartsLost += 1
         var events: [GameEvent] = [.bombHit(id: bomb.id, position: bomb.position), .heartLost(remaining: hearts)]
         events += registerScore(hit: false)
         return events
@@ -498,6 +500,7 @@ struct GameEngine: Sendable {
             events.append(.feverEnded)
         } else if score.combo > 0, score.combo.isMultiple(of: GameConstants.feverComboStep) {
             feverRemaining = GameConstants.feverDuration
+            stats.fevers += 1
             events.append(.feverStarted(duration: GameConstants.feverDuration))
         }
         return events

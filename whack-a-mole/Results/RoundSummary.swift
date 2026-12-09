@@ -20,6 +20,8 @@ nonisolated struct RoundStats: Equatable, Sendable {
     var goldenHits = 0
     var accuracyBonus = 0
     var bossDefeated = false
+    var fevers = 0
+    var heartsLost = 0
 
     /// Whole-number accuracy, 0...100. No taps means 0, not 100: you can't be
     /// rewarded for precision you never showed.

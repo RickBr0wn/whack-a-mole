@@ -6,6 +6,7 @@ struct MenuView: View {
     var onEndless: () -> Void = {}
     var onDaily: () -> Void = {}
     var onShop: () -> Void = {}
+    var onAchievements: () -> Void = {}
     var onSettings: () -> Void = {}
 
     var body: some View {
@@ -21,6 +22,7 @@ struct MenuView: View {
                     HStack(spacing: 12) {
                         CoinChip(coins: viewModel.coins)
                         IconCandyButton(icon: .shop, variant: .primary, diameter: 48, action: onShop)
+                        IconCandyButton(icon: .trophy, variant: .primary, diameter: 48, action: onAchievements)
                         IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
                             Task { await viewModel.toggleSound() }
                         }

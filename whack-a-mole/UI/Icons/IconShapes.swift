@@ -200,6 +200,40 @@ struct PadlockShackleShape: Shape {
     }
 }
 
+/// A trophy: a bowl on a stem and a stepped base.
+struct TrophyCupShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + w * 0.24, y: rect.minY + h * 0.12))
+        path.addLine(to: CGPoint(x: rect.maxX - w * 0.24, y: rect.minY + h * 0.12))
+        path.addQuadCurve(to: CGPoint(x: rect.midX + w * 0.06, y: rect.minY + h * 0.6), control: CGPoint(x: rect.maxX - w * 0.22, y: rect.minY + h * 0.55))
+        path.addLine(to: CGPoint(x: rect.midX + w * 0.06, y: rect.minY + h * 0.72))
+        path.addLine(to: CGPoint(x: rect.midX + w * 0.2, y: rect.minY + h * 0.78))
+        path.addLine(to: CGPoint(x: rect.midX + w * 0.2, y: rect.minY + h * 0.9))
+        path.addLine(to: CGPoint(x: rect.midX - w * 0.2, y: rect.minY + h * 0.9))
+        path.addLine(to: CGPoint(x: rect.midX - w * 0.2, y: rect.minY + h * 0.78))
+        path.addLine(to: CGPoint(x: rect.midX - w * 0.06, y: rect.minY + h * 0.72))
+        path.addLine(to: CGPoint(x: rect.midX - w * 0.06, y: rect.minY + h * 0.6))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + w * 0.24, y: rect.minY + h * 0.12), control: CGPoint(x: rect.minX + w * 0.22, y: rect.minY + h * 0.55))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The two loop handles either side of the trophy's bowl.
+struct TrophyHandlesShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        var path = Path()
+        for side in [-1.0, 1.0] {
+            let x = rect.midX + side * w * 0.3
+            path.addEllipse(in: CGRect(x: x - w * 0.11, y: rect.minY + h * 0.18, width: w * 0.22, height: h * 0.22))
+        }
+        return path.strokedPath(StrokeStyle(lineWidth: w * 0.06))
+    }
+}
+
 /// A shopping bag, a little wider at the bottom.
 struct ShoppingBagShape: Shape {
     func path(in rect: CGRect) -> Path {
