@@ -67,7 +67,7 @@ nonisolated struct ComicPopDirector: Equatable, Sendable {
             made = (position, .miss, nil)
         case .bombHit(_, let position):
             made = (position, .boom, nil)
-        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost:
+        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded:
             return nil
         }
         let tilt = popCount.isMultiple(of: 2) ? -8.0 : 7.0

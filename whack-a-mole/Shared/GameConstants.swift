@@ -23,6 +23,10 @@ enum GameConstants {
     nonisolated static let iceMolePoints: Int = 150
     nonisolated static let iceMoleVisibleDuration: TimeInterval = 1.0
     nonisolated static let iceMoleFreezeDuration: TimeInterval = 3
+    /// Every this many hits in a row sets off (or tops up) Fever.
+    nonisolated static let feverComboStep: Int = 15
+    nonisolated static let feverDuration: TimeInterval = 8
+    nonisolated static let feverPointsMultiplier: Int = 2
     /// A hit this soon after a mole appears is a Perfect, worth a flat bonus.
     nonisolated static let perfectWindow: TimeInterval = 0.25
     nonisolated static let perfectBonus: Int = 50
