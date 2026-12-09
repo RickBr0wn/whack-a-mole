@@ -17,12 +17,16 @@ struct GameView: View {
                 let machineWidth = min(geometry.size.width * 0.66, gridWidth + MachineView<EmptyView>.frameThickness * 2 + 28)
 
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(String(format: "Time: %.1fs", viewModel.elapsedTime))
-                            .font(.title3.monospacedDigit())
-                        ScoreView(viewModel: viewModel.scoreViewModel)
+                    SignPanel {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(String(format: "Time: %.1fs", viewModel.elapsedTime))
+                                .font(.carnivalBody.monospacedDigit())
+                            ScoreView(viewModel: viewModel.scoreViewModel)
+                        }
+                        .foregroundStyle(Theme.cream)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize()
+                    .frame(maxWidth: .infinity)
 
                     MachineView {
                         GameBoardView(viewModel: viewModel)
@@ -39,7 +43,7 @@ struct GameView: View {
                 .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .padding(.vertical, 8)
-            .background(Theme.sky.ignoresSafeArea())
+            .background { CarnivalBackgroundView() }
 
             if viewModel.state == .gameOver {
                 Color.black.opacity(0.6)
