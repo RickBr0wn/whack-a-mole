@@ -46,7 +46,7 @@ private struct CandyButtonBody: View {
     var body: some View {
         let isPressed = configuration.isPressed
         configuration.label
-            .font(.carnival(size.fontSize))
+            .scaledCarnivalFont(size.fontSize)
             .lineLimit(1)
             .fixedSize()
             .carnivalOutline(width: 2.5)

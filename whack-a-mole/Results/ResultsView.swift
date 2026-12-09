@@ -38,6 +38,8 @@ struct ResultsView: View {
                     }
                 }
                 .animation(.spring(response: 0.32, dampingFraction: 0.55), value: viewModel.timeline.showsRibbon(at: elapsed))
+                .padding(.top, 22)
+                .fitInside(margin: 8)
                 .sensoryFeedback(.impact(weight: .medium), trigger: revealed)
                 .onChange(of: revealed) { previous, current in
                     if current > previous { playSound(.starDing, pitch: ResultsTimeline.starDingPitch(star: current)) }

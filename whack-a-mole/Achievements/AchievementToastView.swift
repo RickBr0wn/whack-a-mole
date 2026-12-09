@@ -16,15 +16,15 @@ struct AchievementToastView: View {
                 CarnivalText("ACHIEVEMENT UNLOCKED", size: 13, fill: Theme.gold)
                 CarnivalText(achievement.title.uppercased(), size: 22)
                 Text(achievement.detail)
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.cream.opacity(0.9))
+                    .scaledCarnivalFont(12, weight: .bold)
+                    .foregroundStyle(Theme.cream)
             }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
         .background {
             Capsule()
-                .fill(Theme.wood)
+                .fill(Theme.woodText)
                 .overlay { Capsule().strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
                 .background { Capsule().fill(Theme.outline).offset(y: 4) }
         }

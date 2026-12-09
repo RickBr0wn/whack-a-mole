@@ -58,6 +58,7 @@ struct GameView: View {
                     }
                     .frame(width: screen.sideWidth, alignment: .trailing)
                 }
+                .carnivalTextCap(TextScale.hudCap)
                 .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .padding(.vertical, 8)

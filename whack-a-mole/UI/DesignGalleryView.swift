@@ -14,7 +14,7 @@ struct DesignGalleryView: View {
                         CarnivalText("12,450", size: 32)
                     }
                     HStack(alignment: .bottom, spacing: 14) {
-                        CarnivalText("×3", size: 28, fill: Theme.tentRed)
+                        CarnivalText("×3", size: 28, fill: Theme.warningText)
                         CarnivalText("PERFECT!", size: 22, fill: Theme.gold)
                         CarnivalText("Best 4,100", size: 15)
                     }

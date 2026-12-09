@@ -88,9 +88,7 @@ private struct ShopCard: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 HammerView(style: hammer, angle: 14, size: 62)
-                CarnivalText(hammer.name.uppercased(), size: 13)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                FittingCarnivalText(hammer.name.uppercased(), size: 13)
                 status
             }
             .padding(.vertical, 10)
@@ -123,7 +121,7 @@ private struct ShopCard: View {
         case .forSale(let price, let affordable):
             HStack(spacing: 4) {
                 IconView(icon: .coin, size: 14)
-                CarnivalText(HUDFormatting.score(price), size: 13, fill: affordable ? Theme.cream : Theme.tentRed)
+                CarnivalText(HUDFormatting.score(price), size: 13, fill: affordable ? Theme.cream : Theme.warningText)
                     .monospacedDigit()
             }
         }

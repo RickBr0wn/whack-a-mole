@@ -66,8 +66,12 @@ struct CarnivalText: View {
         self.shadowOffset = shadowOffset
     }
 
-    private var resolvedOutlineWidth: CGFloat { outlineWidth ?? max(2, size * 0.09) }
-    private var resolvedShadowOffset: CGFloat { shadowOffset ?? max(2, size * 0.07) }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.carnivalTextCap) private var cap
+
+    private var scaledSize: CGFloat { size * TextScale.factor(for: dynamicTypeSize, cap: cap) }
+    private var resolvedOutlineWidth: CGFloat { outlineWidth ?? max(2, scaledSize * 0.09) }
+    private var resolvedShadowOffset: CGFloat { shadowOffset ?? max(2, scaledSize * 0.07) }
 
     var body: some View {
         label
@@ -79,7 +83,7 @@ struct CarnivalText: View {
 
     private var label: some View {
         Text(text)
-            .font(.carnival(size))
+            .font(.carnival(scaledSize))
             .monospacedDigit()
             .lineLimit(1)
             .fixedSize()
@@ -90,7 +94,7 @@ struct CarnivalText: View {
     VStack(spacing: 16) {
         CarnivalText("WHACK-A-MOLE", size: 56, fill: Theme.mustard)
         CarnivalText("12,450", size: 40)
-        CarnivalText("×3", size: 32, fill: Theme.tentRed)
+        CarnivalText("×3", size: 32, fill: Theme.warningText)
         CarnivalText("PERFECT!", size: 24, fill: Theme.gold)
         CarnivalText("Best 4,100", size: 16)
     }
