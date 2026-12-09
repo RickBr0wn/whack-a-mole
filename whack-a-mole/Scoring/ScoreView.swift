@@ -8,8 +8,8 @@ struct ScoreView: View {
             Text("Score: \(viewModel.points)")
                 .font(.carnivalBody.monospacedDigit())
 
-            if viewModel.combo > 1 {
-                Text("×\(viewModel.combo)")
+            if viewModel.multiplier > 1 {
+                Text("×\(viewModel.multiplier)")
                     .font(.carnivalBody.monospacedDigit())
                     .foregroundStyle(Theme.gold)
             }

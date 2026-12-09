@@ -237,7 +237,8 @@ struct GameEngine: Sendable {
         moles[index].isHit = true
         remainingLifetimes[mole.id] = configuration.moleHitDisplayDuration
         let pointsBefore = score.points
-        let comboEvents = registerScore(hit: true, multiplier: mole.wearsHat ? 2 : 1)
+        let basePoints = mole.wearsHat ? GameConstants.helmetMolePoints : GameConstants.basePointsPerHit
+        let comboEvents = registerScore(hit: true, basePoints: basePoints)
         let hit = GameEvent.hit(id: mole.id, kind: mole.kind, position: mole.position, points: score.points - pointsBefore)
         return [hit] + comboEvents
     }
@@ -265,9 +266,9 @@ struct GameEngine: Sendable {
         return events
     }
 
-    private mutating func registerScore(hit: Bool, multiplier: Int = 1) -> [GameEvent] {
+    private mutating func registerScore(hit: Bool, basePoints: Int = GameConstants.basePointsPerHit) -> [GameEvent] {
         let previousCombo = score.combo
-        score = score.adding(hit: hit, multiplier: multiplier)
+        score = score.adding(hit: hit, basePoints: basePoints)
         guard score.combo != previousCombo else { return [] }
         return [.comboChanged(from: previousCombo, to: score.combo)]
     }

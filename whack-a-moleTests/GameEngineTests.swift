@@ -295,7 +295,7 @@ final class GameEngineTests: XCTestCase {
         XCTAssertFalse(events.contains { $0.isComboBreak })
     }
 
-    func test_consecutiveHits_growCombo_andMultiplyPoints() {
+    func test_consecutiveHits_growCombo_atTheFirstTier() {
         var engine = makeEngine()
         engine.spawnMole(at: topLeft)
         engine.spawnMole(at: centre)
@@ -304,8 +304,19 @@ final class GameEngineTests: XCTestCase {
         let second = engine.tap(at: centre)
 
         XCTAssertEqual(engine.score.combo, 2)
-        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit * 3)
-        XCTAssertTrue(second.contains { if case .hit(_, _, _, let points) = $0 { points == 200 } else { false } })
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit * 2)
+        XCTAssertTrue(second.contains { if case .hit(_, _, _, let points) = $0 { points == GameConstants.basePointsPerHit } else { false } })
+    }
+
+    func test_fifthHitInARow_reportsDoublePoints() {
+        var engine = makeEngine()
+        let spots = Array(engine.allPositions.prefix(5))
+        spots.forEach { engine.spawnMole(at: $0) }
+        spots.dropLast().forEach { _ = engine.tap(at: $0) }
+
+        let fifth = engine.tap(at: spots[4])
+
+        XCTAssertTrue(fifth.contains { if case .hit(_, _, _, let points) = $0 { points == GameConstants.basePointsPerHit * 2 } else { false } })
     }
 
     func test_tap_onEmptyHole_breaksCombo_andEmitsEmptyTap() {
@@ -346,7 +357,7 @@ final class GameEngineTests: XCTestCase {
         XCTAssertEqual(engine.score.points, 0)
     }
 
-    func test_hatMole_secondHit_defeats_andAwardsDoublePoints() {
+    func test_hatMole_secondHit_defeats_andAwardsHelmetPoints() {
         var engine = makeEngine()
         engine.spawnMole(at: topLeft, wearsHat: true)
         _ = engine.tap(at: topLeft)
@@ -354,7 +365,7 @@ final class GameEngineTests: XCTestCase {
         let events = engine.tap(at: topLeft)
 
         XCTAssertTrue(engine.moles[0].isHit)
-        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit * 2)
+        XCTAssertEqual(engine.score.points, GameConstants.helmetMolePoints)
         XCTAssertTrue(events.contains { if case .hit(_, .hatMole, _, _) = $0 { true } else { false } })
     }
 

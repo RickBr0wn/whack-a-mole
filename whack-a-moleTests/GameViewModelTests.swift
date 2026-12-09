@@ -275,7 +275,7 @@ final class GameViewModelTests: XCTestCase {
         )
 
         XCTAssertEqual(viewModel.state, .gameOver)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 600)
+        XCTAssertEqual(viewModel.scoreViewModel.points, 300)
     }
 }
 
