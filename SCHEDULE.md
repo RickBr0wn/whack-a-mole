@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 16: Vector characters
-
-- [ ] **Remove raster character assets:** delete `Mole`, `MoleHit`, `MoleHat`, `MoleHatHit`, `MoleHatCracks`, `Bomb1–4` imagesets and update the asset list in `CLAUDE.md`.
-
----
-
 ## Phase 17: The board and scenery
 
 - [ ] **Vector hole:** dirt mound with a dark opening and a front lip drawn as shapes (replaces `HoleBack`/`HoleFront`), and a dirt-puff shape for pop-ups. Preview.

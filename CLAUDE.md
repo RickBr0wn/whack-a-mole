@@ -114,18 +114,15 @@ Write unit tests alongside every new piece of game logic. Tests live in the `wha
 
 ## Assets
 
-All image assets are in `Assets.xcassets` as named imagesets:
+Characters are drawn in code, not images. The mole, Helmet Mole and Bomb Mole live in `Art/Characters/` as SwiftUI shapes (see `Design/GAME_DESIGN.md` for the art direction). Check them with `scripts/screenshots.sh characters`.
 
-- `Mole` — standard mole
-- `MoleHit` — mole after being whacked
-- `MoleHat` -- mole wearing a hat
-- `MoleHatHit` -- hat mole after being whacked
-- `MoleHatCracks` -- cracked hat variant
+The remaining raster imagesets in `Assets.xcassets` are temporary until the scenery is redrawn in Phase 17:
+
 - `HoleFront` -- foreground of a hole
 - `HoleBack` -- background of a hole
-- `Bomb1`, `Bomb2`, `Bomb3`, `Bomb4` -- bomb animation frames
+- `LoadingScreenBackground` -- loading screen art
 
-Reference images using `Image("AssetName")` or `UIImage(named:)`.
+Reference images using `Image("AssetName")`.
 
 ## General rules
 
