@@ -9,6 +9,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case paused
     case results
     case settings
+    case stages
     case gallery
     case characters
 }
@@ -50,15 +51,19 @@ struct DebugLaunchOptions: Equatable, Sendable {
 @MainActor
 extension AppRouter {
     static func launching(with options: DebugLaunchOptions) -> AppRouter {
-        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager, settings, wallet in
+        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { rules, scoreViewModel, audioManager, settings, wallet in
             GameViewModel(
                 scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
                 audioManager: audioManager,
-                generator: options.generator,
+                configuration: rules.configuration,
+                generator: options.seed.map(SeededGenerator.init(seed:)) ?? rules.makeGenerator(),
                 autoplay: options.autoplayBot,
                 countdown: .standard,
                 settings: settings,
-                wallet: wallet
+                wallet: wallet,
+                mode: rules.mode,
+                thresholds: rules.thresholds,
+                stage: rules.stage
             )
         }
     }
@@ -73,6 +78,9 @@ extension AppRouter {
             show(DebugSampleState.pausedViewModel(audioManager: audioManager))
         case .settings:
             showSettings()
+        case .stages:
+            restoreDebugStageProgress()
+            showStageMap()
         case .results:
             show(DebugSampleState.resultsViewModel(audioManager: audioManager))
         case .loading, .menu, .gallery, .characters, nil:

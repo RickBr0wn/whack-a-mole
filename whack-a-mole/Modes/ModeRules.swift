@@ -57,6 +57,11 @@ nonisolated struct ModeRules: Equatable, Sendable {
     let spawnTable: SpawnTable
     let levelUpInterval: TimeInterval
     let seedSource: SeedSource
+    var startingLevel = 1
+    var spawnIntervalScale = 1.0
+    var thresholds: StarThresholds = .standard
+    /// Which Classic stage this is, if any; stars are recorded against it.
+    var stage: Int?
 
     static let classic = ModeRules(
         mode: .classic,
@@ -77,6 +82,15 @@ nonisolated struct ModeRules: Equatable, Sendable {
         levelUpInterval: 20,
         seedSource: .random
     )
+
+    static func classic(stage: ClassicStage) -> ModeRules {
+        var rules = ModeRules.classic
+        rules.startingLevel = stage.startingLevel
+        rules.spawnIntervalScale = stage.spawnIntervalScale
+        rules.thresholds = stage.thresholds
+        rules.stage = stage.number
+        return rules
+    }
 
     static func daily(_ date: DailyDate) -> ModeRules {
         ModeRules(
@@ -105,6 +119,8 @@ nonisolated struct ModeRules: Equatable, Sendable {
         configuration.escapesPerHeart = escapesPerHeart
         configuration.spawnTable = spawnTable
         configuration.levelUpInterval = levelUpInterval
+        configuration.startingLevel = startingLevel
+        configuration.spawnInterval *= spawnIntervalScale
         return configuration
     }
 

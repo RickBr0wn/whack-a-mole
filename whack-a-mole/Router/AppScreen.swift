@@ -3,5 +3,6 @@ import Foundation
 enum AppScreen: Sendable, Equatable {
     case loading
     case menu
+    case stageMap
     case game
 }

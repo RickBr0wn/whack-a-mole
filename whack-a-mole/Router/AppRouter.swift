@@ -4,12 +4,13 @@ import Observation
 @Observable
 @MainActor
 final class AppRouter {
-    typealias GameViewModelFactory = (ScoreViewModel, AudioManager, AppSettings, Wallet) -> GameViewModel
+    typealias GameViewModelFactory = (ModeRules, ScoreViewModel, AudioManager, AppSettings, Wallet) -> GameViewModel
 
     private(set) var screen: AppScreen = .loading
     private(set) var menuViewModel: MenuViewModel?
     private(set) var gameViewModel: GameViewModel?
     private(set) var settingsViewModel: SettingsViewModel?
+    private(set) var stageMapViewModel: StageMapViewModel?
 
     let loadingViewModel: LoadingViewModel
     let audioManager: AudioManager
@@ -37,8 +38,8 @@ final class AppRouter {
             await store.update { $0.settings.isMuted = muted }
         })
         self.scoreViewModel = scoreViewModel ?? ScoreViewModel()
-        self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager, settings, wallet in
-            GameViewModel(rules: .classic, scoreViewModel: scoreViewModel, audioManager: audioManager, settings: settings, wallet: wallet)
+        self.makeGameViewModel = makeGameViewModel ?? { rules, scoreViewModel, audioManager, settings, wallet in
+            GameViewModel(rules: rules, scoreViewModel: scoreViewModel, audioManager: audioManager, settings: settings, wallet: wallet)
         }
     }
 
@@ -94,14 +95,14 @@ final class AppRouter {
     func resetProgress() {
         scoreViewModel.resetHighScore()
         wallet.restore(0)
-        let store = profileStore
-        Task {
-            profile = await store.update { profile in
-                let kept = profile.settings
-                profile = Profile()
-                profile.settings = kept
-            }
+        let wipe: @Sendable (inout Profile) -> Void = { profile in
+            let kept = profile.settings
+            profile = Profile()
+            profile.settings = kept
         }
+        wipe(&profile)
+        let store = profileStore
+        Task { await store.update(wipe) }
     }
 
     func finishLoading() {
@@ -114,20 +115,61 @@ final class AppRouter {
         MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel, wallet: wallet, isSoundOn: !profile.settings.isMuted)
     }
 
-    private func recordRound(_ summary: RoundSummary, mode: GameMode) {
+    /// Applied here at once, so the stage map is up to date the moment the
+    /// player leaves the results, and saved in the background.
+    private func recordRound(_ summary: RoundSummary, mode: GameMode, stage: Int?, thresholds: StarThresholds) {
         wallet.deposit(summary.coinsEarned)
-        Task {
-            profile = await profileStore.update { $0.recordRound(summary, mode: mode) }
+        let record: @Sendable (inout Profile) -> Void = { profile in
+            profile.recordRound(summary, mode: mode)
+            if let stage {
+                profile.recordStageStars(thresholds.stars(for: summary.finalScore), stage: stage)
+            }
         }
+        record(&profile)
+        let store = profileStore
+        Task { await store.update(record) }
     }
 
-    func startGame() {
+    var stageProgress: StageProgress {
+        StageProgress(stars: profile.stageStars)
+    }
+
+    func showStageMap() {
         gameViewModel?.stop()
-        let viewModel = makeGameViewModel(scoreViewModel, audioManager, settings, wallet)
-        let mode = viewModel.mode
-        viewModel.onRoundEnded = { [weak self] summary in self?.recordRound(summary, mode: mode) }
+        gameViewModel = nil
+        stageMapViewModel = StageMapViewModel(progress: stageProgress)
+        screen = .stageMap
+    }
+
+    /// Plays a Classic stage, if it's unlocked.
+    func startStage(_ number: Int) {
+        guard stageProgress.isUnlocked(number), let stage = StageCatalog.stage(number) else { return }
+        start(stage.rules)
+    }
+
+    /// Starts the stage the map points at.
+    func startGame() {
+        startStage(stageProgress.currentStage)
+    }
+
+    func start(_ rules: ModeRules) {
+        gameViewModel?.stop()
+        let viewModel = makeGameViewModel(rules, scoreViewModel, audioManager, settings, wallet)
+        let (mode, stage, thresholds) = (viewModel.mode, viewModel.stage, viewModel.thresholds)
+        viewModel.onRoundEnded = { [weak self] summary in
+            self?.recordRound(summary, mode: mode, stage: stage, thresholds: thresholds)
+        }
         viewModel.start()
         show(viewModel)
+    }
+
+    /// Leaving a Classic stage goes back to the map; anything else to the menu.
+    func exitGame() {
+        if gameViewModel?.stage != nil {
+            showStageMap()
+        } else {
+            returnToMenu()
+        }
     }
 
     func show(_ viewModel: GameViewModel) {
@@ -138,12 +180,22 @@ final class AppRouter {
     func returnToMenu() {
         gameViewModel?.stop()
         gameViewModel = nil
+        stageMapViewModel = nil
         if menuViewModel == nil {
             menuViewModel = makeMenuViewModel()
         }
         screen = .menu
     }
 }
+
+#if DEBUG
+extension AppRouter {
+    /// Partway through Classic, shown on the map but never saved.
+    func restoreDebugStageProgress() {
+        profile.stageStars = StageMapViewModel.preview.progress.stars
+    }
+}
+#endif
 
 extension AppRouter {
     static var preview: AppRouter {

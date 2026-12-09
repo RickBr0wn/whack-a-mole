@@ -22,6 +22,8 @@ struct GameEngine: Sendable {
         var startingHearts: Int = GameConstants.startingHearts
         /// Every this-many escaped moles costs a heart; nil means escapes are free.
         var escapesPerHeart: Int?
+        /// The difficulty level a round opens at.
+        var startingLevel: Int = 1
 
         static let standard = Configuration()
 
@@ -68,7 +70,7 @@ struct GameEngine: Sendable {
     ) {
         self.configuration = configuration
         self.generator = generator
-        self.difficulty = configuration.spawnDirector.difficulty(atLevel: 1)
+        self.difficulty = configuration.spawnDirector.difficulty(atLevel: configuration.startingLevel)
         self.score = ScoreModel(highScore: highScore)
         self.timeUntilNextSpawn = configuration.spawnInterval
         self.nextLevelUpTime = configuration.levelUpInterval
@@ -121,7 +123,7 @@ struct GameEngine: Sendable {
         stats = RoundStats()
         endReason = nil
         highScoreAtStart = score.highScore
-        difficulty = configuration.spawnDirector.difficulty(atLevel: 1)
+        difficulty = configuration.spawnDirector.difficulty(atLevel: configuration.startingLevel)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
     }

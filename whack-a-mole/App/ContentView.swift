@@ -40,12 +40,17 @@ struct ContentView: View {
                     .task { await launch() }
             case .menu:
                 if let menuViewModel = router.menuViewModel {
-                    MenuView(viewModel: menuViewModel, onStart: router.startGame, onSettings: router.showSettings)
+                    MenuView(viewModel: menuViewModel, onStart: router.showStageMap, onSettings: router.showSettings)
+                        .transition(.opacity)
+                }
+            case .stageMap:
+                if let stageMapViewModel = router.stageMapViewModel {
+                    StageMapView(viewModel: stageMapViewModel, onPlay: router.startStage, onBack: router.returnToMenu)
                         .transition(.opacity)
                 }
             case .game:
                 if let gameViewModel = router.gameViewModel {
-                    GameView(viewModel: gameViewModel, onExitToMenu: router.returnToMenu)
+                    GameView(viewModel: gameViewModel, onExitToMenu: router.exitGame)
                         .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .opacity))
                 }
             }

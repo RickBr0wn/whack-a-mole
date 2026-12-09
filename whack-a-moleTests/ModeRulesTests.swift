@@ -194,7 +194,7 @@ final class ModeWiringTests: XCTestCase {
             audioManager: makeSilentAudioManager(),
             scoreViewModel: ScoreViewModel(),
             profileStore: store,
-            makeGameViewModel: { scoreViewModel, audioManager, settings, wallet in
+            makeGameViewModel: { _, scoreViewModel, audioManager, settings, wallet in
                 GameViewModel(
                     scoreViewModel: scoreViewModel,
                     audioManager: audioManager,

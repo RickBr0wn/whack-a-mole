@@ -14,7 +14,7 @@ DERIVED="$ROOT/build/DerivedData"
 OUT="$ROOT/build/screenshots"
 SCREENS=("$@")
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=(loading menu settings game paused gameover results autoplay gallery characters)
+  SCREENS=(loading menu settings stages game paused gameover results autoplay gallery characters)
 fi
 
 DEVICE_ID="$(xcrun simctl list devices available \

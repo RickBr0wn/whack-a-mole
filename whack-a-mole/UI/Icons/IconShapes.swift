@@ -180,3 +180,37 @@ struct CrossShape: Shape {
         return lines.strokedPath(StrokeStyle(lineWidth: rect.width * 0.32, lineCap: .round))
     }
 }
+
+struct PadlockBodyShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(roundedRect: CGRect(x: rect.minX + rect.width * 0.14, y: rect.minY + rect.height * 0.44, width: rect.width * 0.72, height: rect.height * 0.5), cornerRadius: rect.width * 0.12)
+    }
+}
+
+struct PadlockShackleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let radius = rect.width * 0.22
+        let centre = CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.08 + radius)
+        path.move(to: CGPoint(x: centre.x - radius, y: rect.minY + rect.height * 0.5))
+        path.addLine(to: CGPoint(x: centre.x - radius, y: centre.y))
+        path.addArc(center: centre, radius: radius, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+        path.addLine(to: CGPoint(x: centre.x + radius, y: rect.minY + rect.height * 0.5))
+        return path
+    }
+}
+
+/// A chunky left-pointing arrow.
+struct BackArrowShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        IconGeometry.polygon([
+            CGPoint(x: rect.minX + rect.width * 0.06, y: rect.midY),
+            CGPoint(x: rect.minX + rect.width * 0.5, y: rect.minY + rect.height * 0.12),
+            CGPoint(x: rect.minX + rect.width * 0.5, y: rect.minY + rect.height * 0.34),
+            CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.minY + rect.height * 0.34),
+            CGPoint(x: rect.maxX - rect.width * 0.08, y: rect.maxY - rect.height * 0.34),
+            CGPoint(x: rect.minX + rect.width * 0.5, y: rect.maxY - rect.height * 0.34),
+            CGPoint(x: rect.minX + rect.width * 0.5, y: rect.maxY - rect.height * 0.12),
+        ])
+    }
+}

@@ -11,6 +11,8 @@ nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
     case speakerOff
     case music
     case gear
+    case padlock
+    case back
 
     var accessibilityLabel: String {
         switch self {
@@ -24,6 +26,8 @@ nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
         case .speakerOff: "Sound off"
         case .music: "Music"
         case .gear: "Settings"
+        case .padlock: "Locked"
+        case .back: "Back"
         }
     }
 }
@@ -82,6 +86,20 @@ struct IconView: View {
             outlined(MusicNoteShape(), fill: Theme.cream)
         case .gear:
             outlined(GearShape(), fill: Theme.cream, eoFill: true)
+        case .padlock:
+            ZStack {
+                PadlockShackleShape()
+                    .stroke(Theme.outline, style: StrokeStyle(lineWidth: size * 0.2, lineCap: .round))
+                PadlockShackleShape()
+                    .stroke(Theme.cream.opacity(0.85), style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round))
+                outlined(PadlockBodyShape(), fill: Theme.gold)
+                Capsule()
+                    .fill(Theme.outline)
+                    .frame(width: size * 0.09, height: size * 0.2)
+                    .offset(y: size * 0.2)
+            }
+        case .back:
+            outlined(BackArrowShape(), fill: Theme.cream)
         }
     }
 

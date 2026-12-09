@@ -86,6 +86,11 @@ nonisolated struct Profile: Codable, Equatable, Sendable {
         bestScores[mode] = max(best(for: mode), score)
     }
 
+    /// Keeps the best stars ever earned on a stage.
+    mutating func recordStageStars(_ earned: Int, stage: Int) {
+        stageStars[stage] = max(stageStars[stage] ?? 0, min(3, earned))
+    }
+
     mutating func recordRound(_ summary: RoundSummary, mode: GameMode) {
         recordBest(summary.finalScore, for: mode)
         coins += summary.coinsEarned

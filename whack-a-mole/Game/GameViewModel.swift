@@ -62,9 +62,13 @@ final class GameViewModel {
         musicPlayer: MusicPlaying? = nil,
         settings: AppSettings? = nil,
         wallet: Wallet? = nil,
-        mode: GameMode = .classic
+        mode: GameMode = .classic,
+        thresholds: StarThresholds = .standard,
+        stage: Int? = nil
     ) {
         self.mode = mode
+        self.thresholds = thresholds
+        self.stage = stage
         self.wallet = wallet ?? Wallet()
         let settings = settings ?? AppSettings()
         self.settings = settings
@@ -87,6 +91,8 @@ final class GameViewModel {
     let settings: AppSettings
     let wallet: Wallet
     let mode: GameMode
+    let thresholds: StarThresholds
+    let stage: Int?
     /// Called once per finished round, so the profile can record it.
     @ObservationIgnored
     var onRoundEnded: ((RoundSummary) -> Void)?
@@ -249,7 +255,7 @@ final class GameViewModel {
             case .roundEnded:
                 loop.stop()
                 let summary = engine.roundSummary
-                results = ResultsViewModel(summary: summary, walletBefore: wallet.coins)
+                results = ResultsViewModel(summary: summary, walletBefore: wallet.coins, thresholds: thresholds)
                 onRoundEnded?(summary)
             case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
                 break
@@ -352,7 +358,9 @@ extension GameViewModel {
             countdown: countdown,
             settings: settings,
             wallet: wallet,
-            mode: rules.mode
+            mode: rules.mode,
+            thresholds: rules.thresholds,
+            stage: rules.stage
         )
     }
 }
