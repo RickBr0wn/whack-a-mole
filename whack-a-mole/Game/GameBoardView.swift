@@ -3,35 +3,28 @@ import SwiftUI
 struct GameBoardView: View {
     let viewModel: GameViewModel
 
-    private static let minSpacing: CGFloat = 16
     private static let holeAspectRatio: CGFloat = HoleGeometry.aspectRatio
     private static let clipInset: CGFloat = 2
-    private static let boardWidthFraction: CGFloat = 2.0 / 3.0
 
     var body: some View {
         GeometryReader { geometry in
-            let boardWidth = geometry.size.width * Self.boardWidthFraction
-            let columns = CGFloat(GameConstants.gridColumns)
-            let rows = CGFloat(GameConstants.gridRows)
-            let cellWidth = max(0, (boardWidth - Self.minSpacing * (columns - 1)) / columns)
-            let cellHeight = max(0, (geometry.size.height - Self.minSpacing * (rows - 1)) / rows)
-            let cellSize = min(cellWidth, cellHeight)
-            let leftoverWidth = boardWidth - cellSize * columns
-            let horizontalSpacing = columns > 1 ? max(Self.minSpacing, leftoverWidth / (columns - 1)) : Self.minSpacing
-
-            VStack(spacing: Self.minSpacing) {
+            let layout = BoardLayout(
+                fitting: geometry.size,
+                columns: GameConstants.gridColumns,
+                rows: GameConstants.gridRows
+            )
+            VStack(spacing: layout.verticalSpacing) {
                 ForEach(0..<GameConstants.gridRows, id: \.self) { row in
-                    HStack(spacing: horizontalSpacing) {
+                    HStack(spacing: layout.horizontalSpacing) {
                         ForEach(0..<GameConstants.gridColumns, id: \.self) { column in
-                            cell(at: GridPosition(column: column, row: row), size: cellSize)
+                            cell(at: GridPosition(column: column, row: row), size: layout.cellWidth)
+                                .frame(height: layout.cellHeight, alignment: .top)
                         }
                     }
                 }
             }
-            .frame(width: boardWidth, height: geometry.size.height)
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
-        .padding()
     }
 
     @ViewBuilder
@@ -69,7 +62,7 @@ struct GameBoardView: View {
                 .frame(width: size, alignment: .top)
                 .offset(y: holeTop)
         }
-        .frame(width: size, height: size, alignment: .top)
+        .frame(width: size, height: size * BoardLayout.cellHeightRatio, alignment: .top)
         .contentShape(Rectangle())
         .onTapGesture {
             viewModel.handleTap(at: position)

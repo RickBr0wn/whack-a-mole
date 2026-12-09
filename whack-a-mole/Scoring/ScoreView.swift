@@ -4,7 +4,7 @@ struct ScoreView: View {
     let viewModel: ScoreViewModel
 
     var body: some View {
-        HStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Score: \(viewModel.points)")
                 .font(.title3.monospacedDigit())
 
@@ -23,5 +23,5 @@ struct ScoreView: View {
 #Preview {
     ScoreView(viewModel: .preview)
         .padding()
-        .background(Theme.ground)
+        .background(Theme.sky)
 }
