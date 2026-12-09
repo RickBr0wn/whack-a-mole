@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 17: The board and scenery
 
-- [ ] **Vector hole:** dirt mound with a dark opening and a front lip drawn as shapes (replaces `HoleBack`/`HoleFront`), and a dirt-puff shape for pop-ups. Preview.
 - [ ] **Carnival machine board:** wooden machine body with a grass top deck framing the grid. Board scales to about 85% of screen height and holes grow accordingly. Screenshot check on iPhone 17e and iPhone 18 Pro Max sizes.
 - [ ] **Carnival background scene:** layered vector sky, clouds (slow drift), distant tents, bunting and grass behind the machine. Used by the game screen.
 - [ ] **Remove raster board assets:** delete `HoleBack`/`HoleFront` imagesets and update `CLAUDE.md`.

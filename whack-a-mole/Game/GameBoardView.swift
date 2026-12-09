@@ -4,7 +4,7 @@ struct GameBoardView: View {
     let viewModel: GameViewModel
 
     private static let minSpacing: CGFloat = 16
-    private static let holeAspectRatio: CGFloat = 261.0 / 107.0
+    private static let holeAspectRatio: CGFloat = HoleGeometry.aspectRatio
     private static let clipInset: CGFloat = 2
     private static let boardWidthFraction: CGFloat = 2.0 / 3.0
 
@@ -44,9 +44,7 @@ struct GameBoardView: View {
         let scorePopEvent = viewModel.lastScorePop.flatMap { $0.position == position ? $0 : nil }
 
         ZStack(alignment: .top) {
-            Image("HoleBack")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+            HoleBackView()
                 .frame(width: size, height: holeHeight)
                 .offset(y: holeTop)
 
@@ -59,11 +57,13 @@ struct GameBoardView: View {
                 bombViewModel: viewModel.bombViewModel(for:)
             )
 
-            Image("HoleFront")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+            HoleFrontView()
                 .frame(width: size, height: holeHeight)
                 .offset(y: holeTop)
+
+            DirtPuffView(trigger: mole?.id ?? bomb?.id)
+                .frame(width: size * 0.8, height: holeHeight)
+                .offset(y: holeTop - holeHeight * 0.35)
 
             ScorePopView(event: scorePopEvent)
                 .frame(width: size, alignment: .top)

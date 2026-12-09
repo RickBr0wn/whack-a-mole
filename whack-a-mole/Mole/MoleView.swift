@@ -82,12 +82,17 @@ private struct MoleInHolePreview: View {
     let mole: MoleModel
 
     var body: some View {
-        ZStack {
-            Image("HoleBack").resizable().aspectRatio(contentMode: .fit)
+        ZStack(alignment: .bottom) {
+            HoleBackView()
+                .frame(width: 240, height: 240 / HoleGeometry.aspectRatio)
             MoleView(viewModel: MoleViewModel(mole: mole))
-            Image("HoleFront").resizable().aspectRatio(contentMode: .fit)
+                .frame(width: 200, height: 200)
+                .padding(.bottom, 20)
+            HoleFrontView()
+                .frame(width: 240, height: 240 / HoleGeometry.aspectRatio)
         }
         .padding()
+        .background(Theme.grass)
     }
 }
 

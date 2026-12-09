@@ -72,17 +72,17 @@ private struct InHolePreview<Occupant: View>: View {
     @ViewBuilder var occupant: Occupant
 
     var body: some View {
-        let holeHeight = size / (261.0 / 107.0)
+        let holeHeight = size / HoleGeometry.aspectRatio
         let holeTop = (size - holeHeight) / 2
         ZStack(alignment: .top) {
-            Image("HoleBack").resizable().aspectRatio(contentMode: .fit)
+            HoleBackView()
                 .frame(width: size, height: holeHeight).offset(y: holeTop)
             occupant
                 .frame(width: size, height: holeTop + holeHeight - 2, alignment: .top)
                 .padding(.top, size * 0.35)
                 .clipped()
                 .offset(y: -size * 0.35)
-            Image("HoleFront").resizable().aspectRatio(contentMode: .fit)
+            HoleFrontView()
                 .frame(width: size, height: holeHeight).offset(y: holeTop)
         }
         .frame(width: size, height: size, alignment: .top)
