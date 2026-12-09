@@ -48,6 +48,7 @@ private struct CandyButtonBody: View {
         configuration.label
             .font(.carnival(size.fontSize))
             .lineLimit(1)
+            .fixedSize()
             .carnivalOutline(width: 2.5)
             .padding(.horizontal, size.horizontalPadding)
             .padding(.vertical, size.verticalPadding)

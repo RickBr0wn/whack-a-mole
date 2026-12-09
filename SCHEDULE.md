@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 15: Visual design system
 
-- [ ] **SignPanel:** wooden signboard container (planks, nails, outline) for menus and dialogs. Preview with sample content.
 - [ ] **Icon set:** vector heart (full/empty), coin, star (filled/empty), pause, speaker, music note, gear, all as SwiftUI shapes in `UI/Icons/`. Preview grid.
 
 ---
