@@ -47,10 +47,8 @@ final class GameEngineTests: XCTestCase {
         engine.spawnMole(at: topLeft)
         _ = engine.tap(at: topLeft)
         _ = engine.advance(by: GameConstants.levelUpInterval)
-        let bombSpot = engine.freePositions[0]
-        engine.spawnBomb(at: bombSpot)
-        _ = engine.advance(by: GameConstants.bombRiseDuration)
-        _ = engine.tap(at: bombSpot)
+        loseHearts(GameConstants.startingHearts, engine: &engine)
+        XCTAssertEqual(engine.state, .gameOver)
         let highScore = engine.score.highScore
 
         engine.start()
@@ -375,7 +373,7 @@ final class GameEngineTests: XCTestCase {
 
     // MARK: - Bombs
 
-    func test_tap_onBomb_explodes_endsRound_andEmitsEvents() {
+    func test_tap_onBomb_explodes_costsAHeart_breaksCombo_andKeepsPlaying() {
         var engine = makeEngine()
         engine.spawnMole(at: centre)
         _ = engine.tap(at: centre)
@@ -386,15 +384,66 @@ final class GameEngineTests: XCTestCase {
         let events = engine.tap(at: topLeft)
 
         XCTAssertTrue(engine.bombs[0].isExploded)
-        XCTAssertEqual(engine.state, .gameOver)
-        XCTAssertEqual(events, [.bombHit(id: bomb.id, position: topLeft), .roundEnded(finalScore: 100)])
+        XCTAssertEqual(engine.hearts, GameConstants.startingHearts - 1)
+        XCTAssertEqual(engine.state, .playing)
+        XCTAssertEqual(engine.score.combo, 0)
+        XCTAssertEqual(events, [
+            .bombHit(id: bomb.id, position: topLeft),
+            .heartLost(remaining: GameConstants.startingHearts - 1),
+            .comboChanged(from: 1, to: 0),
+        ])
     }
 
-    func test_afterGameOver_timeAndTapsAreIgnored() {
+    func test_losingTheLastHeart_endsTheRound() {
+        var engine = makeEngine()
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: centre)
+        loseHearts(GameConstants.startingHearts - 1, engine: &engine)
+        engine.spawnBomb(at: topLeft)
+        _ = engine.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnBomb)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.hearts, 0)
+        XCTAssertEqual(engine.state, .gameOver)
+        XCTAssertEqual(events.last, .roundEnded(finalScore: GameConstants.basePointsPerHit))
+    }
+
+    func test_round_startsWithFullHearts() {
+        var engine = makeEngine()
+        loseHearts(1, engine: &engine)
+        engine.stop()
+
+        engine.start()
+
+        XCTAssertEqual(engine.hearts, GameConstants.startingHearts)
+    }
+
+    func test_explodedBomb_clearsAfterItsDisplayTime_withoutCountingAsAnEscape() {
+        var engine = makeEngine()
+        loseHearts(1, engine: &engine)
+
+        let events = engine.advance(by: GameConstants.hitStopOnBomb + GameConstants.bombExplodedDisplayDuration + 0.01)
+
+        XCTAssertTrue(engine.bombs.isEmpty)
+        XCTAssertFalse(events.contains { if case .escaped = $0 { true } else { false } })
+    }
+
+    func test_explodedBomb_cannotBeHitAgain() {
         var engine = makeEngine()
         engine.spawnBomb(at: topLeft)
         _ = engine.advance(by: GameConstants.bombRiseDuration)
         _ = engine.tap(at: topLeft)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(events.isEmpty)
+        XCTAssertEqual(engine.hearts, GameConstants.startingHearts - 1)
+    }
+
+    func test_afterGameOver_timeAndTapsAreIgnored() {
+        var engine = makeEngine()
+        loseHearts(GameConstants.startingHearts, engine: &engine)
         let elapsedAtGameOver = engine.elapsedTime
 
         XCTAssertTrue(engine.advance(by: 5).isEmpty)
@@ -436,7 +485,17 @@ final class GameEngineTests: XCTestCase {
 
         _ = engine.tap(at: topLeft)
 
-        XCTAssertEqual(engine.state, .gameOver)
+        XCTAssertTrue(engine.bombs[0].isExploded)
+    }
+
+    /// Detonates `count` bombs in turn, each in its own hole.
+    private func loseHearts(_ count: Int, engine: inout GameEngine) {
+        for _ in 0..<count {
+            guard let spot = engine.freePositions.last else { return XCTFail("No free hole for a bomb") }
+            engine.spawnBomb(at: spot)
+            _ = engine.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnBomb)
+            _ = engine.tap(at: spot)
+        }
     }
 
     // MARK: - UUID

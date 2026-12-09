@@ -15,7 +15,7 @@ final class AudioDirector: GameEventListener {
             [.bombExplosion]
         case .roundEnded:
             [.gameOver]
-        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp:
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost:
             []
         }
     }

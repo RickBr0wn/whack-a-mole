@@ -15,6 +15,7 @@ enum GameEvent: Equatable, Sendable {
     case hit(id: UUID, kind: OccupantKind, position: GridPosition, points: Int)
     case escaped(id: UUID, kind: OccupantKind, position: GridPosition)
     case bombHit(id: UUID, position: GridPosition)
+    case heartLost(remaining: Int)
     case emptyTap(position: GridPosition)
     case comboChanged(from: Int, to: Int)
     case levelUp(level: Int)
@@ -29,7 +30,7 @@ enum GameEvent: Equatable, Sendable {
              .bombHit(_, let position),
              .emptyTap(let position):
             position
-        case .comboChanged, .levelUp, .roundEnded:
+        case .comboChanged, .levelUp, .roundEnded, .heartLost:
             nil
         }
     }

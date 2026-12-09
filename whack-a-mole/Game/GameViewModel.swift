@@ -33,6 +33,7 @@ final class GameViewModel {
     var moles: [MoleModel] { engine.moles }
     var bombs: [BombModel] { engine.bombs }
     var elapsedTime: TimeInterval { engine.elapsedTime }
+    var hearts: Int { engine.hearts }
     var level: Int { engine.level }
     var difficulty: DifficultyModel { engine.difficulty }
     var effectiveBombProbability: Double { engine.effectiveBombProbability }
@@ -143,7 +144,7 @@ final class GameViewModel {
                 bombViewModels[id]?.explode()
             case .roundEnded:
                 loop.stop()
-            case .escaped, .emptyTap, .comboChanged, .levelUp:
+            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost:
                 break
             }
         }
@@ -216,10 +217,12 @@ extension GameViewModel {
 
     static func makeGameOverSample(scoreViewModel: ScoreViewModel, audioManager: AudioManager, hits: Int) -> GameViewModel {
         let viewModel = makeSample(scoreViewModel: scoreViewModel, audioManager: audioManager, hits: hits)
-        let bombPosition = GridPosition(column: 1, row: 1)
-        viewModel.spawnBomb(at: bombPosition)
-        viewModel.advance(by: GameConstants.bombRiseDuration)
-        viewModel.handleTap(at: bombPosition)
+        let bombPositions = [GridPosition(column: 0, row: 2), GridPosition(column: 2, row: 2), GridPosition(column: 1, row: 1)]
+        for position in bombPositions.prefix(GameConstants.startingHearts) {
+            viewModel.spawnBomb(at: position)
+            viewModel.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnBomb)
+            viewModel.handleTap(at: position)
+        }
         return viewModel
     }
 }

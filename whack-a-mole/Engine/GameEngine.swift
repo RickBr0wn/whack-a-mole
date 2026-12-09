@@ -25,6 +25,7 @@ struct GameEngine: Sendable {
     private(set) var elapsedTime: TimeInterval = 0
     /// Game time still to be swallowed by the current hit-stop.
     private(set) var hitStopRemaining: TimeInterval = 0
+    private(set) var hearts = GameConstants.startingHearts
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
 
@@ -72,6 +73,7 @@ struct GameEngine: Sendable {
         guard state != .playing else { return }
         resetBoard()
         score = ScoreModel(highScore: score.highScore)
+        hearts = GameConstants.startingHearts
         state = .playing
     }
 
@@ -160,6 +162,7 @@ struct GameEngine: Sendable {
         }
         if let index = bombs.firstIndex(where: { $0.id == id }) {
             let bomb = bombs.remove(at: index)
+            guard !bomb.isExploded else { return [] }
             return [.escaped(id: id, kind: .bomb, position: bomb.position)]
         }
         return []
@@ -251,9 +254,15 @@ struct GameEngine: Sendable {
         guard !bomb.isExploded, isBombArmed(bomb) else { return [] }
 
         bombs[index].isExploded = true
-        remainingLifetimes[bomb.id] = nil
-        state = .gameOver
-        return [.bombHit(id: bomb.id, position: bomb.position), .roundEnded(finalScore: score.points)]
+        remainingLifetimes[bomb.id] = GameConstants.bombExplodedDisplayDuration
+        hearts = max(0, hearts - 1)
+        var events: [GameEvent] = [.bombHit(id: bomb.id, position: bomb.position), .heartLost(remaining: hearts)]
+        events += registerScore(hit: false)
+        if hearts == 0 {
+            state = .gameOver
+            events.append(.roundEnded(finalScore: score.points))
+        }
+        return events
     }
 
     private mutating func registerScore(hit: Bool, multiplier: Int = 1) -> [GameEvent] {
@@ -292,7 +301,7 @@ nonisolated enum HitStop {
             GameConstants.hitStopOnHit
         case .bombHit:
             GameConstants.hitStopOnBomb
-        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded:
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost:
             0
         }
     }

@@ -46,6 +46,13 @@ struct DesignGalleryView: View {
                         HammerView(squash: 0.72, size: 80)
                     }
                 }
+                section("Hearts: full · lost · breaking") {
+                    HStack(spacing: 18) {
+                        HeartsView(hearts: 2, size: 30)
+                        BrokenHeartView(size: 30, spread: 3)
+                        BrokenHeartView(size: 30, spread: 7, spin: 18, drop: 6)
+                    }
+                }
                 section("Comic pops") {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {

@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 19: New rules
 
-- [ ] **Hearts:** 3 hearts, bomb hit costs 1, round ends at 0. `HeartView` row in the HUD with a crack-and-fall animation when one is lost. Engine tests.
 - [ ] **Multiplier tiers:** replace `100 × combo` with the tiered ×1–×4 multiplier from the Design Bible. Migrate `ScoreModel` tests.
 - [ ] **Perfect hits:** +50 and a "PERFECT!" pop for hits within 250ms of becoming hittable. Engine tests.
 - [ ] **Round timer:** a 60s countdown replaces the count-up timer, with a final-10s urgency state (red pulse). Round ends at 0. Engine tests.
