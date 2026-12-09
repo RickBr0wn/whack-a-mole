@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 20: HUD and screen redesign
-
-- [ ] **Countdown intro:** "3, 2, 1, WHACK!" before every round, with the engine paused until it finishes.
-
----
-
 ## Phase 21: Synthesized audio
 
 - [ ] **AudioSynth engine:** `actor` wrapping `AVAudioEngine` with polyphonic voices (oscillators: sine/square/triangle/noise, ADSR envelope, pitch sweep, low-pass filter). `.ambient` audio session. Tests on envelope and parameter math.

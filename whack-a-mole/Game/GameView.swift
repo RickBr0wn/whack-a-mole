@@ -53,6 +53,10 @@ struct GameView: View {
             .background { CarnivalBackgroundView() }
             .opacity(viewModel.results == nil ? 1 : 0)
 
+            if let beat = viewModel.countdownBeat, !viewModel.isPaused {
+                CountdownOverlayView(beat: beat, progress: viewModel.countdownProgress)
+            }
+
             if viewModel.isPaused {
                 PauseMenuView(
                     onResume: { viewModel.resume() },

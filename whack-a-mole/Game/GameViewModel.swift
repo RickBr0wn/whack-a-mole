@@ -57,8 +57,10 @@ final class GameViewModel {
         additionalListeners: [any GameEventListener] = [],
         autoplay: AutoplayBot? = nil,
         effects: EffectsViewModel? = nil,
-        hapticPlayer: HapticPlaying? = nil
+        hapticPlayer: HapticPlaying? = nil,
+        countdown: RoundCountdown = .none
     ) {
+        self.countdown = countdown
         self.autoplay = autoplay
         self.scoreViewModel = scoreViewModel
         self.effects = effects ?? EffectsViewModel()
@@ -72,6 +74,13 @@ final class GameViewModel {
 
     /// A paused round keeps its state but ignores taps and stops the clock.
     private(set) var isPaused = false
+    let countdown: RoundCountdown
+    /// Time into the pre-round countdown; nil once it has finished.
+    private(set) var countdownElapsed: TimeInterval?
+
+    var countdownBeat: CountdownBeat? { countdownElapsed.flatMap(countdown.beat(at:)) }
+    var countdownProgress: Double { countdownElapsed.map(countdown.beatProgress(at:)) ?? 1 }
+    var isCountingDown: Bool { countdownElapsed.map(countdown.holdsEngine(at:)) ?? false }
     /// Set when a round ends; cleared when the next one starts.
     private(set) var results: ResultsViewModel?
 
@@ -97,6 +106,7 @@ final class GameViewModel {
         guard state != .playing else { return }
         isPaused = false
         results = nil
+        countdownElapsed = countdown.totalDuration > 0 ? 0 : nil
         clearOccupantViewModels()
         engine.start()
         scoreViewModel.apply(engine.score)
@@ -107,6 +117,7 @@ final class GameViewModel {
 
     func stop() {
         isPaused = false
+        countdownElapsed = nil
         loop.stop()
         engine.stop()
         clearOccupantViewModels()
@@ -120,8 +131,20 @@ final class GameViewModel {
     var isAutoplaying: Bool { autoplay != nil }
 
     func advance(by seconds: TimeInterval) {
-        handle(engine.advance(by: seconds))
+        let playTime = consumeCountdown(seconds)
+        guard playTime > 0 else { return }
+        handle(engine.advance(by: playTime))
         performAutoplayTaps()
+    }
+
+    /// Runs the countdown forward and returns how much of `seconds` is left
+    /// over for the engine once its hold is released.
+    private func consumeCountdown(_ seconds: TimeInterval) -> TimeInterval {
+        guard let elapsed = countdownElapsed else { return seconds }
+        let held = min(seconds, max(0, countdown.holdDuration - elapsed))
+        let next = elapsed + seconds
+        countdownElapsed = next >= countdown.totalDuration ? nil : next
+        return seconds - held
     }
 
     private func performAutoplayTaps() {
@@ -135,7 +158,7 @@ final class GameViewModel {
     }
 
     func handleTap(at position: GridPosition, touch: CGPoint? = nil) {
-        guard !isPaused else { return }
+        guard !isPaused, !isCountingDown else { return }
         if engine.state == .playing {
             lastStrike = HammerStrike(position: position, touch: touch)
         }

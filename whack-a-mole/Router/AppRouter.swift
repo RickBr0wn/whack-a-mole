@@ -27,7 +27,7 @@ final class AppRouter {
         self.audioManager = audioManager ?? AudioManager()
         self.scoreViewModel = scoreViewModel ?? ScoreViewModel()
         self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager in
-            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager)
+            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard)
         }
     }
 
