@@ -65,7 +65,7 @@ nonisolated enum ShakeTrauma {
         switch event {
         case .bombHit:
             bomb
-        case .hit, .cracked, .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost:
+        case .hit, .cracked, .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect:
             0
         }
     }

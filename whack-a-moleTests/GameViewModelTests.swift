@@ -23,7 +23,7 @@ final class GameViewModelTests: XCTestCase {
 
     private func makeViewModel(
         highScore: Int = 0,
-        configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000)
+        configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0)
     ) -> GameViewModel {
         let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: makeIsolatedUserDefaults())
         return GameViewModel(
@@ -254,7 +254,7 @@ final class GameViewModelTests: XCTestCase {
         let viewModel = GameViewModel(
             scoreViewModel: ScoreViewModel(userDefaults: defaults),
             audioManager: makeSilentAudioManager(),
-            configuration: GameEngine.Configuration(spawnInterval: 1_000),
+            configuration: GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0),
             loop: loop
         )
         viewModel.start()
@@ -275,7 +275,7 @@ final class GameViewModelTests: XCTestCase {
         )
 
         XCTAssertEqual(viewModel.state, .gameOver)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 300)
+        XCTAssertEqual(viewModel.scoreViewModel.points, 3 * (GameConstants.basePointsPerHit + GameConstants.perfectBonus))
     }
 }
 

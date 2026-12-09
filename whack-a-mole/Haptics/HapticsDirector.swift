@@ -21,7 +21,7 @@ final class HapticsDirector: GameEventListener {
             [.lightImpact]
         case .bombHit:
             [.error, .heavyImpact]
-        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost:
+        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect:
             []
         }
     }

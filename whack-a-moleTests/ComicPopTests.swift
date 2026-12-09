@@ -42,6 +42,18 @@ final class ComicPopDirectorTests: XCTestCase {
         XCTAssertNil(bomb?.points)
     }
 
+    func test_perfect_shoutsPerfect_withTheHitsPointsPlusTheBonus() {
+        var director = ComicPopDirector()
+        let id = UUID()
+
+        _ = director.pop(for: .hit(id: id, kind: .mole, position: spot, points: 200))
+        let pop = director.pop(for: .perfect(id: id, position: spot, bonus: 50))
+
+        XCTAssertEqual(pop?.word, .perfect)
+        XCTAssertEqual(pop?.points, 250)
+        XCTAssertEqual(pop?.position, spot)
+    }
+
     func test_nonImpactEvents_makeNoPop() {
         var director = ComicPopDirector()
 

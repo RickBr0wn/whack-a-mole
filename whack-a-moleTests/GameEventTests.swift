@@ -27,6 +27,7 @@ final class GameEventTests: XCTestCase {
         XCTAssertNil(GameEvent.levelUp(level: 2).position)
         XCTAssertNil(GameEvent.roundEnded(finalScore: 900).position)
         XCTAssertNil(GameEvent.heartLost(remaining: 2).position)
+        XCTAssertEqual(GameEvent.perfect(id: UUID(), position: GridPosition(column: 1, row: 2), bonus: 50).position, GridPosition(column: 1, row: 2))
     }
 
     func test_isComboBreak_isTrue_whenComboDropsToZero() {

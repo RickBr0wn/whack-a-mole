@@ -31,7 +31,7 @@ struct ComicBurstView: View {
             }
             CarnivalText(
                 word.rawValue,
-                size: size * (word.isLoud ? 0.22 : 0.24),
+                size: size * (word.isLoud ? min(0.22, 1.3 / CGFloat(word.rawValue.count)) : 0.24),
                 fill: word.isLoud ? Theme.cream : Theme.cream.opacity(0.9),
                 outlineWidth: max(1.5, size * 0.025)
             )
@@ -44,6 +44,7 @@ struct ComicBurstView: View {
         case .boom: Theme.tentRed
         case .clank: Theme.skyDeep
         case .ow: Theme.mustard
+        case .perfect: Theme.grass
         case .miss: .clear
         default: Theme.gold
         }

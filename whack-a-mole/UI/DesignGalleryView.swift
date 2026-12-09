@@ -61,7 +61,7 @@ struct DesignGalleryView: View {
                             }
                         }
                         HStack(spacing: 4) {
-                            ForEach([ComicWord.clank, .boom, .miss], id: \.self) { word in
+                            ForEach([ComicWord.clank, .boom, .perfect, .miss], id: \.self) { word in
                                 ComicBurstView(word: word, width: 62)
                             }
                         }

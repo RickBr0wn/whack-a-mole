@@ -119,7 +119,8 @@ final class AppRouterTests: XCTestCase {
 
         router.returnToMenu()
 
-        XCTAssertEqual(router.menuViewModel?.highScore, GameConstants.basePointsPerHit)
+        XCTAssertGreaterThanOrEqual(game.scoreViewModel.points, GameConstants.basePointsPerHit)
+        XCTAssertEqual(router.menuViewModel?.highScore, game.scoreViewModel.points)
     }
 
     func test_show_displaysGivenGame() {

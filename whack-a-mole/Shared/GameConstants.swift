@@ -18,6 +18,9 @@ enum GameConstants {
 
     nonisolated static let basePointsPerHit: Int = 100
     nonisolated static let helmetMolePoints: Int = 250
+    /// A hit this soon after a mole appears is a Perfect, worth a flat bonus.
+    nonisolated static let perfectWindow: TimeInterval = 0.25
+    nonisolated static let perfectBonus: Int = 50
 
     nonisolated static let difficultyDecayFactor: Double = 0.9
     nonisolated static let minimumSpawnInterval: TimeInterval = 0.3

@@ -10,6 +10,7 @@ nonisolated enum ComicWord: String, CaseIterable, Equatable, Sendable {
     case clank = "CLANK!"
     case boom = "BOOM!"
     case miss = "MISS"
+    case perfect = "PERFECT!"
 
     /// Hits cycle through these so consecutive whacks don't all say the same thing.
     static let hitWords: [ComicWord] = [.pow, .bonk, .wham, .ow]
@@ -20,6 +21,7 @@ nonisolated enum ComicWord: String, CaseIterable, Equatable, Sendable {
     var scale: CGFloat {
         switch self {
         case .boom: 1.35
+        case .perfect: 1.3
         case .miss: 0.75
         default: 1
         }
@@ -48,6 +50,7 @@ nonisolated struct ComicPop: Identifiable, Equatable, Sendable {
 nonisolated struct ComicPopDirector: Equatable, Sendable {
     private(set) var hitCount = 0
     private var popCount = 0
+    private var lastHitPoints = 0
 
     mutating func pop(for event: GameEvent) -> ComicPop? {
         let made: (GridPosition, ComicWord, Int?)
@@ -55,6 +58,9 @@ nonisolated struct ComicPopDirector: Equatable, Sendable {
         case .hit(_, _, let position, let points):
             made = (position, ComicWord.hitWords[hitCount % ComicWord.hitWords.count], points)
             hitCount += 1
+            lastHitPoints = points
+        case .perfect(_, let position, let bonus):
+            made = (position, .perfect, lastHitPoints + bonus)
         case .cracked(_, let position):
             made = (position, .clank, nil)
         case .emptyTap(let position):
