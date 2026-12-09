@@ -11,6 +11,8 @@ nonisolated struct BoardEffect: Identifiable, Equatable, Sendable {
         switch event {
         case .hit(_, .goldenMole, let position, _):
             (.coins, position)
+        case .hit(_, .iceMole, let position, _):
+            (.frost, position)
         case .hit(_, _, let position, _), .cracked(_, let position):
             (.hit, position)
         case .emptyTap(let position):

@@ -83,3 +83,32 @@ nonisolated enum SparkleField {
         }
     }
 }
+
+/// Puffs of breath that leave an ice mole's mouth, drift sideways and up,
+/// swell and fade. Staggered so there's always one on its way out.
+nonisolated enum FrostBreath {
+    struct Puff: Equatable {
+        let x: CGFloat
+        let y: CGFloat
+        let diameter: CGFloat
+        let opacity: Double
+    }
+
+    static let period: TimeInterval = 1.4
+    static let count = 3
+    static let mouth = CGPoint(x: 0.4, y: 0.55)
+
+    static func puffs(at time: TimeInterval) -> [Puff] {
+        (0..<count).map { index in
+            let raw = (time / period + Double(index) / Double(count)).truncatingRemainder(dividingBy: 1)
+            let progress = raw < 0 ? raw + 1 : raw
+            let t = CGFloat(progress)
+            return Puff(
+                x: mouth.x - 0.3 * t,
+                y: mouth.y - 0.12 * t,
+                diameter: 0.06 + 0.12 * t,
+                opacity: progress < 0.15 ? progress / 0.15 : 1 - (progress - 0.15) / 0.85
+            )
+        }
+    }
+}

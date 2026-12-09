@@ -8,6 +8,7 @@ struct MoleCharacterView: View {
     var isBlinking = false
     var coat: MoleCoat = .brown
     var hasSparkles = false
+    var hasFrostBreath = false
     var size: CGFloat = 120
 
     private var line: CGFloat { max(1.5, size * 0.028) }
@@ -23,6 +24,9 @@ struct MoleCharacterView: View {
             headgearView
             if hasSparkles {
                 SparklesView(size: size)
+            }
+            if hasFrostBreath {
+                FrostBreathView(size: size)
             }
             if expression == .hit {
                 HitStarsView(size: size)
@@ -175,6 +179,10 @@ struct MoleCharacterView: View {
             HardHatView(size: size, lineWidth: line)
                 .position(x: size * 0.5, y: size * 0.12)
                 .rotationEffect(.degrees(expression == .hit ? -12 : 0), anchor: .center)
+        case .snowCap:
+            SnowCapView(size: size, lineWidth: line)
+                .position(x: size * 0.5, y: size * 0.1)
+                .rotationEffect(.degrees(expression == .hit ? -10 : 0), anchor: .center)
         case .armyHelmet(let dented):
             ArmyHelmetView(size: size, lineWidth: line, isDented: dented)
                 .position(x: size * 0.5, y: size * 0.12)
@@ -209,6 +217,81 @@ struct SparklesView: View {
         }
         .frame(width: size, height: size)
         .allowsHitTesting(false)
+    }
+}
+
+/// Little clouds of frosty breath drifting out of an ice mole's mouth.
+struct FrostBreathView: View {
+    let size: CGFloat
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let puffs = FrostBreath.puffs(at: timeline.date.timeIntervalSinceReferenceDate)
+            ZStack {
+                ForEach(puffs.indices, id: \.self) { index in
+                    let puff = puffs[index]
+                    Circle()
+                        .fill(Color.white.opacity(0.85 * puff.opacity))
+                        .overlay { Circle().stroke(Color(Palette.iceFur).opacity(puff.opacity), lineWidth: max(1, size * 0.012)) }
+                        .frame(width: size * puff.diameter, height: size * puff.diameter)
+                        .position(x: size * puff.x, y: size * puff.y)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
+    }
+}
+
+/// A heap of snow with icicles dripping off the brim.
+private struct SnowCapView: View {
+    let size: CGFloat
+    let lineWidth: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            SnowCapShape()
+                .fill(Color.white)
+                .overlay { SnowCapShape().stroke(Theme.outline, style: StrokeStyle(lineWidth: lineWidth, lineJoin: .round)) }
+            HStack(alignment: .top, spacing: size * 0.04) {
+                ForEach([0.05, 0.075, 0.045], id: \.self) { length in
+                    IcicleShape()
+                        .fill(Theme.ice)
+                        .overlay { IcicleShape().stroke(Theme.outline, style: StrokeStyle(lineWidth: lineWidth * 0.7, lineJoin: .round)) }
+                        .frame(width: size * 0.05, height: size * length)
+                }
+            }
+            .offset(x: size * 0.16, y: size * 0.05)
+        }
+        .frame(width: size * 0.62, height: size * 0.2)
+    }
+}
+
+/// Three lumpy mounds of snow sitting on the head.
+struct SnowCapShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + w * 0.3, y: rect.minY + h * 0.25), control: CGPoint(x: rect.minX + w * 0.02, y: rect.minY + h * 0.2))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + w * 0.62, y: rect.minY + h * 0.1), control: CGPoint(x: rect.minX + w * 0.45, y: rect.minY - h * 0.25))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.maxX + w * 0.02, y: rect.minY + h * 0.05))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY), control: CGPoint(x: rect.midX, y: rect.maxY + h * 0.25))
+        path.closeSubpath()
+        return path
+    }
+}
+
+struct IcicleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX * 0.85, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY), control: CGPoint(x: rect.minX + rect.width * 0.15, y: rect.midY))
+        path.closeSubpath()
+        return path
     }
 }
 

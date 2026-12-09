@@ -20,6 +20,8 @@ nonisolated enum Palette {
     static let helmet = RGBColor(hex: "#6B7F3A")!
     static let goldFur = RGBColor(hex: "#E8A317")!
     static let goldBelly = RGBColor(hex: "#FFE9A6")!
+    static let iceFur = RGBColor(hex: "#7FB8E0")!
+    static let iceBelly = RGBColor(hex: "#EEF8FF")!
 
     static let all: [(name: String, color: RGBColor)] = [
         ("outline", outline), ("wood", wood), ("woodDark", woodDark),
@@ -28,6 +30,7 @@ nonisolated enum Palette {
         ("moleFur", moleFur), ("moleBelly", moleBelly), ("gold", gold),
         ("ice", ice), ("bomb", bomb), ("nose", nose), ("helmet", helmet),
         ("goldFur", goldFur), ("goldBelly", goldBelly),
+        ("iceFur", iceFur), ("iceBelly", iceBelly),
     ]
 }
 

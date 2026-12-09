@@ -61,6 +61,10 @@ struct EffectsLayer: View {
             local.stroke(chunk, with: .color(Theme.outline), lineWidth: max(1, size * 0.12))
         case .dust:
             local.fill(Path(ellipseIn: rect), with: .color(Theme.cream.opacity(0.7)))
+        case .snowflake:
+            let flake = SnowflakeShape().path(in: rect)
+            local.stroke(flake, with: .color(Theme.outline), style: StrokeStyle(lineWidth: max(2, size * 0.2), lineCap: .round))
+            local.stroke(flake, with: .color(particle.tint == 0 ? .white : Theme.ice), style: StrokeStyle(lineWidth: max(1, size * 0.09), lineCap: .round))
         case .coin:
             let width = size * CGFloat(abs(cos(state.rotation * 0.6))) * 0.9 + size * 0.1
             let face = CGRect(x: -width / 2, y: -size / 2, width: width, height: size)

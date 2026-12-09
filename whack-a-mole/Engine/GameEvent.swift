@@ -4,6 +4,7 @@ nonisolated enum OccupantKind: Equatable, Sendable {
     case mole
     case hatMole
     case goldenMole
+    case iceMole
     case bomb
 }
 
