@@ -99,6 +99,7 @@ struct CandyCircleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let isPressed = configuration.isPressed
         return configuration.label
+            .modifier(PressClickSound(isPressed: isPressed))
             .frame(width: diameter, height: diameter)
             .background {
                 Circle()

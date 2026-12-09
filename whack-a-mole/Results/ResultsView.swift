@@ -3,6 +3,8 @@ import SwiftUI
 /// The end of a round: the score counts up, stars land one at a time, and the
 /// round's numbers are laid out on a big wooden sign.
 struct ResultsView: View {
+    @Environment(\.playSound) private var playSound
+
     let viewModel: ResultsViewModel
     var onPlayAgain: () -> Void = {}
     var onMenu: () -> Void = {}
@@ -37,6 +39,9 @@ struct ResultsView: View {
                 }
                 .animation(.spring(response: 0.32, dampingFraction: 0.55), value: viewModel.timeline.showsRibbon(at: elapsed))
                 .sensoryFeedback(.impact(weight: .medium), trigger: revealed)
+                .onChange(of: revealed) { previous, current in
+                    if current > previous { playSound(.starDing, pitch: ResultsTimeline.starDingPitch(star: current)) }
+                }
                 .onTapGesture { viewModel.skip() }
             }
         }

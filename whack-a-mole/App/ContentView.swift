@@ -30,7 +30,8 @@ struct ContentView: View {
     }
 
     private var screens: some View {
-        ZStack {
+        let audioManager = router.audioManager
+        return ZStack {
             switch router.screen {
             case .loading:
                 LoadingView(viewModel: router.loadingViewModel)
@@ -49,6 +50,9 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.35), value: router.screen)
+        .environment(\.playSound, SoundEffect { request in
+            Task { await audioManager.play(request) }
+        })
     }
 
     private func launch() async {

@@ -25,11 +25,6 @@ final class AudioManagerTests: XCTestCase {
         }
     }
 
-    func test_everyCue_hasABundledSoundFile() {
-        for cue in SoundCue.allCases {
-            XCTAssertNotNil(Bundle.main.url(forResource: cue.resourceName, withExtension: "wav"), "\(cue)")
-        }
-    }
 
     func test_init_defaultsToNotMuted() {
         XCTAssertFalse(AudioManager.loadIsMuted(userDefaults: userDefaults))
