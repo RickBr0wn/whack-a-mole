@@ -33,18 +33,10 @@ enum DebugSampleState {
         let sampleDefaults = UserDefaults(suiteName: sampleDefaultsSuite) ?? .standard
         sampleDefaults.removePersistentDomain(forName: sampleDefaultsSuite)
         let scoreViewModel = ScoreViewModel(
-            score: ScoreModel(points: 2_350, combo: 0, highScore: 4_100),
+            score: ScoreModel(highScore: 4_100),
             userDefaults: sampleDefaults
         )
-        return GameViewModel(
-            game: GameModel(
-                state: .gameOver,
-                bombs: [BombModel(position: GridPosition(column: 1, row: 1), isExploded: true)],
-                elapsedTime: 42.3
-            ),
-            scoreViewModel: scoreViewModel,
-            audioManager: audioManager
-        )
+        return GameViewModel.makeGameOverSample(scoreViewModel: scoreViewModel, audioManager: audioManager, hits: 6)
     }
 }
 #endif

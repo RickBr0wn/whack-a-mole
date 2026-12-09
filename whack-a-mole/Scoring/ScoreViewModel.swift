@@ -23,12 +23,11 @@ final class ScoreViewModel {
         )
     }
 
-    @discardableResult
-    func register(hit: Bool, multiplier: Int = 1) -> Int {
-        let previousPoints = score.points
-        score = score.adding(hit: hit, multiplier: multiplier)
-        userDefaults.set(score.highScore, forKey: Self.highScoreKey)
-        return score.points - previousPoints
+    func apply(_ newScore: ScoreModel) {
+        guard newScore != score else { return }
+        let highScore = max(newScore.highScore, score.highScore)
+        score = ScoreModel(points: newScore.points, combo: newScore.combo, highScore: highScore)
+        userDefaults.set(highScore, forKey: Self.highScoreKey)
     }
 
     func reset() {

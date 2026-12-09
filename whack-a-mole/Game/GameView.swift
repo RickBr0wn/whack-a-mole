@@ -51,13 +51,5 @@ struct GameView: View {
 }
 
 #Preview("Game over") {
-    let viewModel = GameViewModel(
-        game: GameModel(
-            state: .gameOver,
-            bombs: [BombModel(position: GridPosition(column: 1, row: 1), isExploded: true)],
-            elapsedTime: 18.4
-        ),
-        scoreViewModel: .preview
-    )
-    return GameView(viewModel: viewModel)
+    GameView(viewModel: .gameOverPreview)
 }

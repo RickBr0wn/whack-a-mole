@@ -4,416 +4,253 @@ import XCTest
 @MainActor
 final class GameViewModelTests: XCTestCase {
 
-    func test_start_transitionsStateToPlaying() {
-        let viewModel = GameViewModel()
+    private let topLeft = GridPosition(column: 0, row: 0)
+    private let centre = GridPosition(column: 1, row: 1)
+
+    private var clock: ManualFrameClock!
+    private var loop: GameLoop!
+
+    override func setUp() {
+        super.setUp()
+        clock = ManualFrameClock()
+        loop = GameLoop(clock: clock)
+    }
+
+    override func tearDown() {
+        loop.stop()
+        super.tearDown()
+    }
+
+    private func makeViewModel(
+        highScore: Int = 0,
+        configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000)
+    ) -> GameViewModel {
+        let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: makeIsolatedUserDefaults())
+        return GameViewModel(
+            scoreViewModel: scoreViewModel,
+            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            configuration: configuration,
+            generator: SeededGenerator(seed: 3),
+            loop: loop
+        )
+    }
+
+    // MARK: - Lifecycle
+
+    func test_start_transitionsToPlaying_andRunsLoop() {
+        let viewModel = makeViewModel()
 
         viewModel.start()
-        defer { viewModel.stop() }
 
         XCTAssertEqual(viewModel.state, .playing)
+        XCTAssertTrue(loop.isRunning)
     }
 
     func test_start_doesNothing_whenAlreadyPlaying() {
-        let existingMole = MoleModel(position: GridPosition(column: 0, row: 0))
-        let viewModel = GameViewModel(game: GameModel(state: .playing, moles: [existingMole]))
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
 
         viewModel.start()
-        defer { viewModel.stop() }
 
-        XCTAssertEqual(viewModel.moles, [existingMole])
+        XCTAssertEqual(viewModel.moles.count, 1)
     }
 
-    func test_stop_resetsStateToIdle() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing))
+    func test_start_resetsScoreLeftOverFromPreviousGame() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        viewModel.handleTap(at: topLeft)
+        viewModel.spawnBomb(at: centre)
+        viewModel.handleTap(at: centre)
+
+        viewModel.start()
+
+        XCTAssertEqual(viewModel.scoreViewModel.points, 0)
+        XCTAssertEqual(viewModel.scoreViewModel.highScore, GameConstants.basePointsPerHit)
+    }
+
+    func test_stop_resetsToIdle_clearsBoard_andStopsLoop() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        viewModel.spawnBomb(at: centre)
 
         viewModel.stop()
 
         XCTAssertEqual(viewModel.state, .idle)
-    }
-
-    func test_stop_clearsMolesAndBombs() {
-        let mole = MoleModel(position: GridPosition(column: 0, row: 0))
-        let bomb = BombModel(position: GridPosition(column: 1, row: 1))
-        let viewModel = GameViewModel(game: GameModel(state: .playing, moles: [mole], bombs: [bomb]))
-
-        viewModel.stop()
-
         XCTAssertTrue(viewModel.moles.isEmpty)
         XCTAssertTrue(viewModel.bombs.isEmpty)
+        XCTAssertFalse(loop.isRunning)
     }
 
-    func test_moleViewModel_returnsSameCachedInstance_forSpawnedMole() {
-        let viewModel = GameViewModel()
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        defer { viewModel.stop() }
+    func test_restart_resetsBoardLevelAndScore_butKeepsHighScore() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        viewModel.handleTap(at: topLeft)
+        viewModel.advance(by: GameConstants.levelUpInterval)
+        let highScore = viewModel.scoreViewModel.highScore
 
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
+        viewModel.restart()
+
+        XCTAssertEqual(viewModel.state, .playing)
+        XCTAssertTrue(viewModel.moles.isEmpty)
+        XCTAssertEqual(viewModel.level, 1)
+        XCTAssertEqual(viewModel.scoreViewModel.points, 0)
+        XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
+        XCTAssertEqual(viewModel.scoreViewModel.highScore, highScore)
+    }
+
+    func test_restart_leavesNoStaleTimers_thatBreakTheNewGamesCombo() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        viewModel.restart()
+        viewModel.spawnMole(at: centre)
+        viewModel.handleTap(at: centre)
+
+        viewModel.advance(by: GameConstants.defaultMoleVisibleDuration + 0.3)
+
+        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
+    }
+
+    // MARK: - Loop
+
+    func test_loopFrames_advanceGameTime() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+
+        clock.currentTime += 0.1
+        loop.processFrame()
+        clock.currentTime += 0.1
+        loop.processFrame()
+
+        XCTAssertEqual(viewModel.elapsedTime, 0.2, accuracy: 0.0001)
+    }
+
+    func test_advance_spawnsFromEngine_andCreatesOccupantViewModels() {
+        let viewModel = makeViewModel(configuration: GameEngine.Configuration(spawnInterval: 0.5, bombProbability: 0))
+        viewModel.start()
+
+        viewModel.advance(by: 0.5)
+
+        guard let mole = viewModel.moles.first else { return XCTFail("Expected a spawned mole") }
+        XCTAssertTrue(viewModel.moleViewModel(for: mole) === viewModel.moleViewModel(for: mole))
+    }
+
+    // MARK: - Occupant view models
+
+    func test_moleViewModel_returnsSameCachedInstance_forSpawnedMole() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        let mole = viewModel.moles[0]
 
         XCTAssertTrue(viewModel.moleViewModel(for: mole) === viewModel.moleViewModel(for: mole))
     }
 
     func test_bombViewModel_returnsSameCachedInstance_forSpawnedBomb() {
-        let viewModel = GameViewModel()
-        viewModel.spawnBomb(at: GridPosition(column: 1, row: 1))
-        defer { viewModel.stop() }
-
-        guard let bomb = viewModel.bombs.first else {
-            return XCTFail("Expected a spawned bomb")
-        }
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnBomb(at: centre)
+        let bomb = viewModel.bombs[0]
 
         XCTAssertTrue(viewModel.bombViewModel(for: bomb) === viewModel.bombViewModel(for: bomb))
     }
 
-    func test_whack_marksMoleAsHitImmediately() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        defer { viewModel.stop() }
+    func test_removedMole_dropsItsCachedViewModel() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        let mole = viewModel.moles[0]
+        let cached = viewModel.moleViewModel(for: mole)
 
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
+        viewModel.advance(by: mole.visibleDuration)
 
-        viewModel.whack(mole: mole)
-
-        XCTAssertTrue(viewModel.moles.first?.isHit ?? false)
-        XCTAssertTrue(viewModel.moleViewModel(for: mole).isHit)
+        XCTAssertFalse(viewModel.moleViewModel(for: mole) === cached)
     }
 
-    func test_whack_doesNothing_forUnknownMole() {
-        let viewModel = GameViewModel()
-        defer { viewModel.stop() }
-        let unknownMole = MoleModel(position: GridPosition(column: 2, row: 2))
+    // MARK: - Taps
 
-        viewModel.whack(mole: unknownMole)
+    func test_tapOnMole_marksMoleViewModelHit_updatesScore_andPopsPoints() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        let moleViewModel = viewModel.moleViewModel(for: viewModel.moles[0])
 
-        XCTAssertTrue(viewModel.moles.isEmpty)
-    }
+        viewModel.handleTap(at: topLeft)
 
-    func test_whack_removesMole_afterHitDisplayDuration() async {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-
-        viewModel.whack(mole: mole)
-        try? await Task.sleep(for: .seconds(GameConstants.moleHitDisplayDuration + 0.2))
-
-        XCTAssertTrue(viewModel.moles.isEmpty)
-    }
-
-    func test_triggerBomb_marksBombAsExplodedAndEndsGame() {
-        let viewModel = GameViewModel()
-        viewModel.spawnBomb(at: GridPosition(column: 0, row: 0))
-        defer { viewModel.stop() }
-
-        guard let bomb = viewModel.bombs.first else {
-            return XCTFail("Expected a spawned bomb")
-        }
-
-        viewModel.triggerBomb(bomb: bomb)
-
-        XCTAssertTrue(viewModel.bombs.first?.isExploded ?? false)
-        XCTAssertTrue(viewModel.bombViewModel(for: bomb).isExploded)
-        XCTAssertEqual(viewModel.state, .gameOver)
-    }
-
-    func test_triggerBomb_doesNothing_forUnknownBomb() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing))
-        defer { viewModel.stop() }
-        let unknownBomb = BombModel(position: GridPosition(column: 2, row: 2))
-
-        viewModel.triggerBomb(bomb: unknownBomb)
-
-        XCTAssertEqual(viewModel.state, .playing)
-    }
-
-    func test_triggerBomb_doesNothing_ifAlreadyExploded() {
-        let explodedBomb = BombModel(position: GridPosition(column: 0, row: 0), isExploded: true)
-        let viewModel = GameViewModel(game: GameModel(state: .gameOver, bombs: [explodedBomb]))
-        defer { viewModel.stop() }
-
-        viewModel.triggerBomb(bomb: explodedBomb)
-
-        XCTAssertEqual(viewModel.state, .gameOver)
-    }
-
-    func test_handleTap_whacksMole_atTappedPosition() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let position = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: position)
-        defer { viewModel.stop() }
-
-        viewModel.handleTap(at: position)
-
-        XCTAssertTrue(viewModel.moles.first?.isHit ?? false)
-    }
-
-    func test_handleTap_triggersBomb_atTappedPosition() {
-        let viewModel = GameViewModel()
-        let position = GridPosition(column: 1, row: 1)
-        viewModel.spawnBomb(at: position)
-        defer { viewModel.stop() }
-
-        viewModel.handleTap(at: position)
-
-        XCTAssertTrue(viewModel.bombs.first?.isExploded ?? false)
-        XCTAssertEqual(viewModel.state, .gameOver)
-    }
-
-    func test_handleTap_doesNothing_atEmptyPosition() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing), scoreViewModel: makeIsolatedScoreViewModel())
-        defer { viewModel.stop() }
-
-        viewModel.handleTap(at: GridPosition(column: 2, row: 2))
-
-        XCTAssertTrue(viewModel.moles.isEmpty)
-        XCTAssertTrue(viewModel.bombs.isEmpty)
-        XCTAssertEqual(viewModel.state, .playing)
-    }
-
-    func test_whack_registersHit_incrementsScore() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let position = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: position)
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-
-        viewModel.whack(mole: mole)
-
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
+        XCTAssertTrue(moleViewModel.isHit)
         XCTAssertEqual(viewModel.scoreViewModel.points, GameConstants.basePointsPerHit)
-    }
-
-    func test_handleTap_atEmptyPosition_resetsCombo() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing), scoreViewModel: makeIsolatedScoreViewModel())
-        let molePosition = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: molePosition)
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-        viewModel.whack(mole: mole)
         XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
+        XCTAssertEqual(viewModel.lastScorePop?.position, topLeft)
+        XCTAssertEqual(viewModel.lastScorePop?.points, GameConstants.basePointsPerHit)
+    }
 
-        viewModel.handleTap(at: GridPosition(column: 2, row: 2))
+    func test_tapOnHatMole_firstTapCracksMoleViewModel() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft, wearsHat: true)
+        let moleViewModel = viewModel.moleViewModel(for: viewModel.moles[0])
+
+        viewModel.handleTap(at: topLeft)
+
+        XCTAssertTrue(moleViewModel.isCracked)
+        XCTAssertFalse(moleViewModel.isHit)
+        XCTAssertNil(viewModel.lastScorePop)
+    }
+
+    func test_tapOnEmptyHole_breaksCombo() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
+        viewModel.handleTap(at: topLeft)
+
+        viewModel.handleTap(at: centre)
 
         XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
     }
 
-    func test_moleTimeout_registersMiss_resetsCombo() async {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let hitPosition = GridPosition(column: 0, row: 0)
-        let timeoutPosition = GridPosition(column: 1, row: 1)
-        viewModel.spawnMole(at: hitPosition)
-        defer { viewModel.stop() }
+    func test_tapOnBomb_explodesBombViewModel_endsGame_andStopsLoop() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+        viewModel.spawnBomb(at: centre)
+        let bombViewModel = viewModel.bombViewModel(for: viewModel.bombs[0])
 
-        guard let moleToHit = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-        viewModel.whack(mole: moleToHit)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
+        viewModel.handleTap(at: centre)
 
-        viewModel.spawnMole(at: timeoutPosition)
-        try? await Task.sleep(for: .seconds(GameConstants.defaultMoleVisibleDuration + 0.3))
-
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
+        XCTAssertTrue(bombViewModel.isExploded)
+        XCTAssertEqual(viewModel.state, .gameOver)
+        XCTAssertFalse(loop.isRunning)
     }
 
-    func test_whack_hatMole_firstHit_cracksWithoutScoringOrRemoving() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let position = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: position, wearsHat: true)
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-
-        viewModel.whack(mole: mole)
-
-        XCTAssertFalse(viewModel.moles.first?.isHit ?? true)
-        XCTAssertEqual(viewModel.moles.count, 1)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 0)
-    }
-
-    func test_whack_hatMole_secondHit_defeatsAndAwardsDoublePoints() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let position = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: position, wearsHat: true)
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-
-        viewModel.whack(mole: mole)
-        viewModel.whack(mole: mole)
-
-        XCTAssertTrue(viewModel.moles.first?.isHit ?? false)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
-        XCTAssertEqual(viewModel.scoreViewModel.points, GameConstants.basePointsPerHit * 2)
-    }
-
-    func test_hatMoleTimeout_afterCrack_registersMiss() async {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        let position = GridPosition(column: 0, row: 0)
-        viewModel.spawnMole(at: position, wearsHat: true)
-        defer { viewModel.stop() }
-
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-        viewModel.whack(mole: mole)
-
-        try? await Task.sleep(for: .seconds(GameConstants.defaultMoleVisibleDuration + 0.3))
-
-        XCTAssertTrue(viewModel.moles.isEmpty)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 0)
-    }
-
-    func test_tick_incrementsElapsedTime() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing))
-        defer { viewModel.stop() }
-
-        viewModel.tick(by: 0.1)
-
-        XCTAssertEqual(viewModel.elapsedTime, 0.1, accuracy: 0.0001)
-    }
-
-    func test_tick_reaching30Seconds_incrementsLevel() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing))
-        defer { viewModel.stop() }
-
-        viewModel.tick(by: GameConstants.levelUpInterval)
-
-        XCTAssertEqual(viewModel.level, 2)
-    }
-
-    func test_tick_beforeLevelUpInterval_doesNotIncrementLevel() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing))
-        defer { viewModel.stop() }
-
-        viewModel.tick(by: GameConstants.levelUpInterval - 1)
-
-        XCTAssertEqual(viewModel.level, 1)
-    }
-
-    func test_tick_levelingUp_shortensDifficultySpawnIntervalAndVisibleDuration() {
+    func test_scoreViewModel_persistsNewHighScore() {
+        let defaults = makeIsolatedUserDefaults()
         let viewModel = GameViewModel(
-            game: GameModel(state: .playing),
-            spawnInterval: 1.0
+            scoreViewModel: ScoreViewModel(userDefaults: defaults),
+            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            configuration: GameEngine.Configuration(spawnInterval: 1_000),
+            loop: loop
         )
-        defer { viewModel.stop() }
+        viewModel.start()
+        viewModel.spawnMole(at: topLeft)
 
-        viewModel.tick(by: GameConstants.levelUpInterval)
+        viewModel.handleTap(at: topLeft)
 
-        XCTAssertEqual(viewModel.difficulty.spawnInterval, 1.0 * GameConstants.difficultyDecayFactor, accuracy: 0.0001)
+        XCTAssertEqual(defaults.integer(forKey: "highScore"), GameConstants.basePointsPerHit)
     }
 
-    func test_effectiveBombProbability_increasesWithLevel() {
-        let viewModel = GameViewModel(
-            game: GameModel(state: .playing),
-            bombProbability: 0.15
+    // MARK: - Samples
+
+    func test_gameOverSample_hasScore_andIsOver() {
+        let viewModel = GameViewModel.makeGameOverSample(
+            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            hits: 3
         )
-        defer { viewModel.stop() }
 
-        viewModel.tick(by: GameConstants.levelUpInterval)
-
-        XCTAssertEqual(
-            viewModel.effectiveBombProbability,
-            0.15 + GameConstants.bombProbabilityIncreasePerLevel,
-            accuracy: 0.0001
-        )
-    }
-
-    func test_effectiveBombProbability_isClampedToMaximum() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing), bombProbability: 0.49)
-        defer { viewModel.stop() }
-
-        for _ in 0..<50 {
-            viewModel.tick(by: GameConstants.levelUpInterval)
-        }
-
-        XCTAssertEqual(viewModel.effectiveBombProbability, GameConstants.maxBombProbability, accuracy: 0.0001)
-    }
-
-    func test_spawnMole_usesCurrentDifficultyVisibleDuration() {
-        let viewModel = GameViewModel(game: GameModel(state: .playing), spawnInterval: 1.0)
-        defer { viewModel.stop() }
-
-        viewModel.tick(by: GameConstants.levelUpInterval)
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-
-        XCTAssertEqual(viewModel.moles.first?.visibleDuration, viewModel.difficulty.visibleDuration)
-    }
-
-    func test_restart_resetsGameStateDifficultyAndScore() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-        viewModel.whack(mole: mole)
-        viewModel.tick(by: GameConstants.levelUpInterval)
-        defer { viewModel.stop() }
-
-        viewModel.restart()
-
-        XCTAssertEqual(viewModel.state, .playing)
-        XCTAssertTrue(viewModel.moles.isEmpty)
-        XCTAssertTrue(viewModel.bombs.isEmpty)
-        XCTAssertEqual(viewModel.level, 1)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 0)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
-    }
-
-    func test_restart_preservesHighScore() {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        guard let mole = viewModel.moles.first else {
-            return XCTFail("Expected a spawned mole")
-        }
-        viewModel.whack(mole: mole)
-        let highScoreBeforeRestart = viewModel.scoreViewModel.highScore
-        defer { viewModel.stop() }
-
-        viewModel.restart()
-
-        XCTAssertEqual(viewModel.scoreViewModel.highScore, highScoreBeforeRestart)
-    }
-
-    func test_restart_cancelsStaleDespawnTasks_soTheyDontCorruptNewGameScore() async {
-        let viewModel = GameViewModel(scoreViewModel: makeIsolatedScoreViewModel())
-        viewModel.spawnMole(at: GridPosition(column: 0, row: 0))
-        defer { viewModel.stop() }
-
-        viewModel.restart()
-
-        viewModel.spawnMole(at: GridPosition(column: 1, row: 1))
-        guard let freshMole = viewModel.moles.first(where: { $0.position == GridPosition(column: 1, row: 1) }) else {
-            return XCTFail("Expected a fresh spawned mole")
-        }
-        viewModel.whack(mole: freshMole)
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
-
-        try? await Task.sleep(for: .seconds(GameConstants.defaultMoleVisibleDuration + 0.3))
-
-        XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
-    }
-
-    private func makeIsolatedScoreViewModel() -> ScoreViewModel {
-        let userDefaults = UserDefaults(suiteName: UUID().uuidString)!
-        return ScoreViewModel(userDefaults: userDefaults)
+        XCTAssertEqual(viewModel.state, .gameOver)
+        XCTAssertEqual(viewModel.scoreViewModel.points, 600)
     }
 }

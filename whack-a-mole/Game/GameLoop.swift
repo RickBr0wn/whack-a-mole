@@ -5,7 +5,7 @@ protocol FrameClock {
     func waitForNextFrame() async throws
 }
 
-struct ContinuousFrameClock: FrameClock {
+nonisolated struct ContinuousFrameClock: FrameClock {
     private let clock = ContinuousClock()
     private let origin: ContinuousClock.Instant
     private let frameDuration: Duration

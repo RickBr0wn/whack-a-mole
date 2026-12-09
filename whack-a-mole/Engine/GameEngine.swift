@@ -5,7 +5,7 @@ import Foundation
 /// `SeededGenerator`, so a given seed plus a given sequence of calls always
 /// produces the same round.
 struct GameEngine: Sendable {
-    struct Configuration: Equatable, Sendable {
+    nonisolated struct Configuration: Equatable, Sendable {
         var spawnInterval: TimeInterval = GameConstants.defaultSpawnInterval
         var bombProbability: Double = 0.15
         var hatMoleProbability: Double = 0.2
