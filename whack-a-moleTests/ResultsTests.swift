@@ -271,7 +271,7 @@ final class GameResultsFlowTests: XCTestCase {
 
     func test_roundEnd_producesResults_andRestartClearsThem() {
         let viewModel = GameViewModel.makeGameOverSample(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             hits: 2
         )

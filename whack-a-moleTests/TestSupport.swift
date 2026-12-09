@@ -18,7 +18,12 @@ func makeIsolatedUserDefaults() -> UserDefaults {
 /// A real AudioManager that stays muted: gameplay tests trigger sounds and
 /// music as a side effect, and muted means the audio engine never starts.
 func makeSilentAudioManager() -> AudioManager {
-    let userDefaults = makeIsolatedUserDefaults()
-    userDefaults.set(true, forKey: AudioManager.isMutedKey)
-    return AudioManager(userDefaults: userDefaults)
+    AudioManager(isMuted: true)
+}
+
+/// A profile store in its own temporary folder, so tests never read or write
+/// the real save file.
+func makeTemporaryProfileStore(legacyDefaults: UserDefaults = makeIsolatedUserDefaults()) -> (ProfileStore, URL) {
+    let directory = FileManager.default.temporaryDirectory.appending(path: "ProfileTests-\(UUID().uuidString)")
+    return (ProfileStore(directory: directory, legacyDefaults: legacyDefaults), directory)
 }

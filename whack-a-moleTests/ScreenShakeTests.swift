@@ -141,7 +141,7 @@ final class EffectsViewModelTests: XCTestCase {
     func test_gameViewModel_shakesOnBombHit() {
         let effects = EffectsViewModel(now: { 50 })
         let viewModel = GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             loop: GameLoop(clock: ManualFrameClock()),
             effects: effects

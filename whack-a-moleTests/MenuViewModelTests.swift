@@ -1,82 +1,65 @@
 import XCTest
 @testable import whack_a_mole
 
+private actor MuteRecorder {
+    private(set) var saved: [Bool] = []
+    func record(_ muted: Bool) { saved.append(muted) }
+}
+
 @MainActor
 final class MenuViewModelTests: XCTestCase {
 
-    private var userDefaults: UserDefaults!
-    private let suiteName = "MenuViewModelTests"
-
-    override func setUp() {
-        super.setUp()
-        userDefaults = UserDefaults(suiteName: suiteName)
-        userDefaults.removePersistentDomain(forName: suiteName)
-    }
-
-    override func tearDown() {
-        userDefaults.removePersistentDomain(forName: suiteName)
-        userDefaults = nil
-        super.tearDown()
-    }
-
     func test_init_defaultsToSoundOn() {
-        let viewModel = MenuViewModel(
-            audioManager: AudioManager(userDefaults: userDefaults),
-            scoreViewModel: ScoreViewModel(userDefaults: userDefaults),
-            userDefaults: userDefaults
-        )
+        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel())
 
         XCTAssertTrue(viewModel.isSoundOn)
     }
 
+    func test_init_reflectsTheSavedSoundSetting() {
+        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel(), isSoundOn: false)
+
+        XCTAssertFalse(viewModel.isSoundOn)
+    }
+
     func test_init_reflectsHighScore_fromScoreViewModel() {
-        userDefaults.set(650, forKey: "highScore")
-        let viewModel = MenuViewModel(
-            audioManager: AudioManager(userDefaults: userDefaults),
-            scoreViewModel: ScoreViewModel(userDefaults: userDefaults),
-            userDefaults: userDefaults
-        )
+        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel(score: ScoreModel(highScore: 650)))
 
         XCTAssertEqual(viewModel.highScore, 650)
     }
 
     func test_toggleSound_flipsIsSoundOn() async {
-        let viewModel = MenuViewModel(
-            audioManager: AudioManager(userDefaults: userDefaults),
-            scoreViewModel: ScoreViewModel(userDefaults: userDefaults),
-            userDefaults: userDefaults
-        )
+        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel())
 
         await viewModel.toggleSound()
 
         XCTAssertFalse(viewModel.isSoundOn)
     }
 
-    func test_toggleSound_mutesAudioManager() async {
-        let audioManager = AudioManager(userDefaults: userDefaults)
-        let viewModel = MenuViewModel(
-            audioManager: audioManager,
-            scoreViewModel: ScoreViewModel(userDefaults: userDefaults),
-            userDefaults: userDefaults
-        )
+    func test_toggleSound_mutesTheAudio_andSavesTheChoice() async {
+        let recorder = MuteRecorder()
+        let audioManager = AudioManager(onMuteChange: { await recorder.record($0) })
+        let viewModel = MenuViewModel(audioManager: audioManager, scoreViewModel: ScoreViewModel())
 
         await viewModel.toggleSound()
 
-        XCTAssertTrue(AudioManager.loadIsMuted(userDefaults: userDefaults))
+        let isMuted = await audioManager.isMuted
+        let saved = await recorder.saved
+        XCTAssertTrue(isMuted)
+        XCTAssertEqual(saved, [true])
     }
 
-    func test_toggleSound_twice_unmutesAudioManager() async {
-        let audioManager = AudioManager(userDefaults: userDefaults)
-        let viewModel = MenuViewModel(
-            audioManager: audioManager,
-            scoreViewModel: ScoreViewModel(userDefaults: userDefaults),
-            userDefaults: userDefaults
-        )
+    func test_toggleSound_twice_unmutes() async {
+        let recorder = MuteRecorder()
+        let audioManager = AudioManager(onMuteChange: { await recorder.record($0) })
+        let viewModel = MenuViewModel(audioManager: audioManager, scoreViewModel: ScoreViewModel())
 
         await viewModel.toggleSound()
         await viewModel.toggleSound()
 
+        let isMuted = await audioManager.isMuted
+        let saved = await recorder.saved
         XCTAssertTrue(viewModel.isSoundOn)
-        XCTAssertFalse(AudioManager.loadIsMuted(userDefaults: userDefaults))
+        XCTAssertFalse(isMuted)
+        XCTAssertEqual(saved, [true, false])
     }
 }

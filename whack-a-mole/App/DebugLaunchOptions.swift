@@ -49,7 +49,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
 @MainActor
 extension AppRouter {
     static func launching(with options: DebugLaunchOptions) -> AppRouter {
-        AppRouter { scoreViewModel, audioManager in
+        AppRouter(profileStore: options.autoplay ? DebugSampleState.scratchProfileStore() : nil) { scoreViewModel, audioManager in
             GameViewModel(
                 scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
                 audioManager: audioManager,
@@ -78,13 +78,15 @@ extension AppRouter {
 
 @MainActor
 enum DebugSampleState {
-    private static let sampleDefaultsSuite = "DebugSampleState"
-
-    /// A score store that never touches the real persisted high score.
+    /// A score that is never saved, so sample screens can't touch the real best.
     static func isolatedScoreViewModel(highScore: Int = 4_100) -> ScoreViewModel {
-        let sampleDefaults = UserDefaults(suiteName: sampleDefaultsSuite) ?? .standard
-        sampleDefaults.removePersistentDomain(forName: sampleDefaultsSuite)
-        return ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: sampleDefaults)
+        ScoreViewModel(score: ScoreModel(highScore: highScore))
+    }
+
+    /// A throwaway profile, so autoplay rounds never count toward the real one.
+    static func scratchProfileStore() -> ProfileStore {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "DebugProfile-\(UUID().uuidString)")
+        return ProfileStore(directory: directory, legacyDefaults: UserDefaults(suiteName: "DebugSampleState") ?? .standard)
     }
 
     /// Mid-round with a ×3 combo going and a couple of moles up, then paused.

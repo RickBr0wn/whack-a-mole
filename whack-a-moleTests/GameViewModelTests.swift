@@ -25,7 +25,7 @@ final class GameViewModelTests: XCTestCase {
         highScore: Int = 0,
         configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0, accuracyBonusPerPercent: 0)
     ) -> GameViewModel {
-        let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: makeIsolatedUserDefaults())
+        let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore))
         return GameViewModel(
             scoreViewModel: scoreViewModel,
             audioManager: makeSilentAudioManager(),
@@ -249,10 +249,12 @@ final class GameViewModelTests: XCTestCase {
         }
     }
 
-    func test_scoreViewModel_persistsNewHighScore() {
-        let defaults = makeIsolatedUserDefaults()
+    func test_aNewHighScore_isReportedForSaving() {
+        let scoreViewModel = ScoreViewModel()
+        var saved: [Int] = []
+        scoreViewModel.onNewHighScore = { saved.append($0) }
         let viewModel = GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: defaults),
+            scoreViewModel: scoreViewModel,
             audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0),
             loop: loop
@@ -262,14 +264,14 @@ final class GameViewModelTests: XCTestCase {
 
         viewModel.handleTap(at: topLeft)
 
-        XCTAssertEqual(defaults.integer(forKey: "highScore"), GameConstants.basePointsPerHit)
+        XCTAssertEqual(saved, [GameConstants.basePointsPerHit])
     }
 
     // MARK: - Samples
 
     func test_gameOverSample_hasScore_andIsOver() {
         let viewModel = GameViewModel.makeGameOverSample(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             hits: 3
         )
@@ -287,7 +289,7 @@ final class GameViewModelStrikeTests: XCTestCase {
 
     private func makeViewModel() -> GameViewModel {
         GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             loop: GameLoop(clock: ManualFrameClock())
         )

@@ -11,10 +11,10 @@ final class MenuViewModel {
     var isSoundOn: Bool { menu.isSoundOn }
     var highScore: Int { scoreViewModel.highScore }
 
-    init(audioManager: AudioManager, scoreViewModel: ScoreViewModel, userDefaults: UserDefaults = .standard) {
+    init(audioManager: AudioManager, scoreViewModel: ScoreViewModel, isSoundOn: Bool = true) {
         self.audioManager = audioManager
         self.scoreViewModel = scoreViewModel
-        self.menu = MenuModel(isSoundOn: !AudioManager.loadIsMuted(userDefaults: userDefaults))
+        self.menu = MenuModel(isSoundOn: isSoundOn)
     }
 
     func playMenuMusic() async {

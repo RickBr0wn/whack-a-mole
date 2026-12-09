@@ -65,7 +65,7 @@ final class HapticsDirectorTests: XCTestCase {
     func test_gameViewModel_playsHapticsForTaps() {
         let player = RecordingHapticPlayer()
         let viewModel = GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             loop: GameLoop(clock: ManualFrameClock()),
             hapticPlayer: player

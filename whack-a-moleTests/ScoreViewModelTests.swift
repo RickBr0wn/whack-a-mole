@@ -3,31 +3,24 @@ import XCTest
 
 final class ScoreViewModelTests: XCTestCase {
 
-    private var userDefaults: UserDefaults!
-    private let suiteName = "ScoreViewModelTests"
+    func test_restoreHighScore_bringsInTheSavedBest() {
+        let viewModel = ScoreViewModel()
 
-    override func setUp() {
-        super.setUp()
-        userDefaults = UserDefaults(suiteName: suiteName)
-        userDefaults.removePersistentDomain(forName: suiteName)
-    }
-
-    override func tearDown() {
-        userDefaults.removePersistentDomain(forName: suiteName)
-        userDefaults = nil
-        super.tearDown()
-    }
-
-    func test_init_loadsPersistedHighScore_fromUserDefaults() {
-        userDefaults.set(750, forKey: "highScore")
-
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
+        viewModel.restoreHighScore(750)
 
         XCTAssertEqual(viewModel.highScore, 750)
     }
 
+    func test_restoreHighScore_neverLowersIt() {
+        let viewModel = ScoreViewModel(score: ScoreModel(highScore: 900))
+
+        viewModel.restoreHighScore(100)
+
+        XCTAssertEqual(viewModel.highScore, 900)
+    }
+
     func test_apply_updatesPointsAndCombo() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
+        let viewModel = ScoreViewModel()
 
         viewModel.apply(ScoreModel(points: 300, combo: 2, highScore: 300))
 
@@ -35,26 +28,29 @@ final class ScoreViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.combo, 2)
     }
 
-    func test_apply_persistsNewHighScore_toUserDefaults() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
+    func test_apply_reportsANewHighScore_soItCanBeSaved() {
+        let viewModel = ScoreViewModel()
+        var saved: [Int] = []
+        viewModel.onNewHighScore = { saved.append($0) }
 
         viewModel.apply(ScoreModel(points: 500, combo: 3, highScore: 500))
 
-        XCTAssertEqual(userDefaults.integer(forKey: "highScore"), 500)
+        XCTAssertEqual(saved, [500])
     }
 
-    func test_apply_neverLowersHighScore() {
-        userDefaults.set(900, forKey: "highScore")
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
+    func test_apply_withoutANewBest_savesNothing() {
+        let viewModel = ScoreViewModel(score: ScoreModel(highScore: 900))
+        var saved: [Int] = []
+        viewModel.onNewHighScore = { saved.append($0) }
 
         viewModel.apply(ScoreModel(points: 100, combo: 1, highScore: 100))
 
         XCTAssertEqual(viewModel.highScore, 900)
-        XCTAssertEqual(userDefaults.integer(forKey: "highScore"), 900)
+        XCTAssertTrue(saved.isEmpty)
     }
 
     func test_reset_zeroesPointsAndCombo_keepsHighScore() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
+        let viewModel = ScoreViewModel()
         viewModel.apply(ScoreModel(points: 300, combo: 2, highScore: 300))
 
         viewModel.reset()

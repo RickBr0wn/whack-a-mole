@@ -41,7 +41,7 @@ final class GameCountdownTests: XCTestCase {
 
     private func makeViewModel() -> GameViewModel {
         GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 0.5, perfectWindow: 0, accuracyBonusPerPercent: 0),
             generator: SeededGenerator(seed: 3),
@@ -106,7 +106,7 @@ final class GameCountdownTests: XCTestCase {
 
     func test_noCountdown_startsPlayImmediately() {
         let viewModel = GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             loop: GameLoop(clock: ManualFrameClock())
         )

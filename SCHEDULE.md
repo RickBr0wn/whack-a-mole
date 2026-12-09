@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 22: Profile and settings
 
-- [ ] **ProfileStore:** `actor` persisting a versioned `Profile` (coins, best scores per mode, stars per stage, owned/equipped hammer, settings, stats, achievements) as JSON in Application Support. Migrates the existing `UserDefaults` high score and mute flag. Tests with a temp directory.
 - [ ] **Settings screen:** `SignPanel` with Music volume, SFX volume, Haptics toggle, Reduce Motion (disables shake and large particles; also honours the system setting), and Reset Progress with confirmation. View-model tests.
 - [ ] **Coins:** award coins at round end, show the total on the menu and results with a coin fly-in animation. Tests.
 

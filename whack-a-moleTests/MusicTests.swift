@@ -165,7 +165,7 @@ final class GameMusicTests: XCTestCase {
 
     private func makeViewModel(roundDuration: TimeInterval? = 60, music: MusicPlaying? = nil) -> GameViewModel {
         GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0, roundDuration: roundDuration, accuracyBonusPerPercent: 0),
             loop: GameLoop(clock: ManualFrameClock()),

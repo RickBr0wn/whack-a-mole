@@ -77,6 +77,9 @@ final class GameViewModel {
     /// A paused round keeps its state but ignores taps and stops the clock.
     private(set) var isPaused = false
     let countdown: RoundCountdown
+    /// Called once per finished round, so the profile can record it.
+    @ObservationIgnored
+    var onRoundEnded: ((RoundSummary) -> Void)?
     private let musicPlayer: MusicPlaying
     private var playingMusic: MusicState?
 
@@ -233,7 +236,9 @@ final class GameViewModel {
                 bombViewModels[id]?.explode()
             case .roundEnded:
                 loop.stop()
-                results = ResultsViewModel(summary: engine.roundSummary)
+                let summary = engine.roundSummary
+                results = ResultsViewModel(summary: summary)
+                onRoundEnded?(summary)
             case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
                 break
             }

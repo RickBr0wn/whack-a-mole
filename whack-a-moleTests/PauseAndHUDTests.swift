@@ -16,7 +16,7 @@ final class PauseTests: XCTestCase {
 
     private func makeViewModel() -> GameViewModel {
         GameViewModel(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0),
             loop: loop
@@ -89,7 +89,7 @@ final class PauseTests: XCTestCase {
         XCTAssertFalse(idle.isPaused)
 
         let over = GameViewModel.makeGameOverSample(
-            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            scoreViewModel: ScoreViewModel(),
             audioManager: makeSilentAudioManager(),
             hits: 1
         )
