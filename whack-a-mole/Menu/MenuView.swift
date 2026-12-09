@@ -4,6 +4,7 @@ struct MenuView: View {
     let viewModel: MenuViewModel
     var onStart: () -> Void = {}
     var onEndless: () -> Void = {}
+    var onDaily: () -> Void = {}
     var onSettings: () -> Void = {}
 
     var body: some View {
@@ -16,29 +17,27 @@ struct MenuView: View {
                             RestingHammerView(size: signWidth * 0.5)
                                 .offset(x: signWidth * 0.2, y: -signWidth * 0.06)
                         }
-                    CoinChip(coins: viewModel.coins)
+                    HStack(spacing: 12) {
+                        CoinChip(coins: viewModel.coins)
+                        IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
+                            Task { await viewModel.toggleSound() }
+                        }
+                        IconCandyButton(icon: .gear, variant: .secondary, diameter: 48, action: onSettings)
+                    }
                 }
 
-                VStack(spacing: 22) {
-                    MenuMoleRowView(holeSize: min(geometry.size.height * 0.28, geometry.size.width * 0.12))
+                VStack(spacing: 18) {
+                    MenuMoleRowView(holeSize: min(geometry.size.height * 0.22, geometry.size.width * 0.1))
                     HStack(alignment: .top, spacing: 18) {
                         ModeButton(title: "CLASSIC", best: viewModel.bestText(for: .classic), variant: .primary, action: onStart)
                             .accessibilityHint("Ten stages of 60-second rounds")
                         ModeButton(title: "ENDLESS", best: viewModel.bestText(for: .endless), variant: .secondary, action: onEndless)
                             .accessibilityHint("No clock. Play until your hearts run out")
                     }
+                    DailyTicketView(info: viewModel.dailyInfo, best: viewModel.bestText(for: .daily), action: onDaily)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            .overlay(alignment: .topTrailing) {
-                HStack(spacing: 12) {
-                    IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
-                        Task { await viewModel.toggleSound() }
-                    }
-                    IconCandyButton(icon: .gear, variant: .secondary, diameter: 48, action: onSettings)
-                }
-                .padding(.top, 4)
-            }
         }
         .padding(.vertical, 12)
         .background { CarnivalBackgroundView().ignoresSafeArea() }
@@ -102,6 +101,46 @@ struct CoinChip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(coins) coins")
+    }
+}
+
+/// Today's challenge on a wooden ticket: the day's twist, your streak, and a GO button.
+struct DailyTicketView: View {
+    let info: DailyMenuInfo
+    let best: String
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                CarnivalText("DAILY CHALLENGE", size: 14, fill: Theme.gold)
+                CarnivalText(info.twist.title, size: 24)
+                CarnivalText(info.twist.blurb.uppercased(), size: 12, fill: Theme.cream.opacity(0.85))
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 6) {
+                Button(action: action) {
+                    Text(info.hasPlayedToday ? "AGAIN" : "GO")
+                }
+                .buttonStyle(.candy(.danger))
+                CarnivalText(info.hasPlayedToday ? "\(info.streakText) · \(best)" : info.streakText, size: 11, fill: Theme.gold)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Theme.wood)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Theme.gold.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+                        .padding(6)
+                }
+                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
+                .background { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.outline).offset(y: 5) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Daily challenge, \(info.twist.title.capitalized): \(info.twist.blurb). \(info.streakText.capitalized)")
     }
 }
 

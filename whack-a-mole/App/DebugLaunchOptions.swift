@@ -13,6 +13,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case wideboard
     case boss
     case endless
+    case daily
     case gallery
     case characters
 }
@@ -89,6 +90,8 @@ extension AppRouter {
             startStage(ClassicStage.wideBoardFromStage)
         case .endless:
             start(.endless)
+        case .daily:
+            startDaily()
         case .boss:
             restoreDebugStageProgress()
             startStage(5)

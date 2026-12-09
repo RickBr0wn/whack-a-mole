@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 23: Modes and progression
-
-- [ ] **Daily Challenge:** seed from the calendar date (UTC), one fixed mix per day, best daily score and streak days on the menu. Tests for seed stability across launches.
-
----
-
 ## Phase 24: Shop and achievements
 
 - [ ] **Hammer cosmetics:** Wooden, Golden, Squeaky Toy, Rubber Chicken and Frying Pan as vector art, each with its own hit sound and particle tint. `HammerCatalog` model tested.
