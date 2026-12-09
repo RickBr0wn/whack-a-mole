@@ -6,13 +6,6 @@ struct MoleView: View {
     @State private var appearedAt = Date.now
     @State private var popTrigger = false
 
-    private var hatImageName: String {
-        if viewModel.isHit {
-            return "MoleHatHit"
-        }
-        return viewModel.isCracked ? "MoleHatCracks" : "MoleHat"
-    }
-
     private var hitPhase: Int {
         (viewModel.isCracked ? 1 : 0) + (viewModel.isHit ? 1 : 0)
     }
@@ -55,21 +48,15 @@ struct MoleView: View {
 }
 
 extension MoleView {
-    @ViewBuilder
     fileprivate var character: some View {
-        if viewModel.wearsHat {
-            Image(hatImageName)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-        } else {
-            GeometryReader { geometry in
+        GeometryReader { geometry in
                 let size = min(geometry.size.width, geometry.size.height)
                 TimelineView(.animation(paused: !viewModel.isIdleAnimating)) { timeline in
                     let elapsed = timeline.date.timeIntervalSince(appearedAt)
                     let motion = viewModel.idleMotion
                     MoleCharacterView(
                         expression: viewModel.expression,
-                        headgear: .hardHat,
+                        headgear: viewModel.headgear,
                         isBlinking: viewModel.isIdleAnimating && motion.isBlinking(at: elapsed),
                         size: size
                     )
@@ -78,7 +65,6 @@ extension MoleView {
                 .frame(width: geometry.size.width, height: geometry.size.height)
             }
             .aspectRatio(1, contentMode: .fit)
-        }
     }
 }
 
@@ -92,89 +78,39 @@ private struct HitAnimationValues {
     var shakeOffset: CGFloat = 0
 }
 
-#Preview("Mole in hole") {
-    ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
+private struct MoleInHolePreview: View {
+    let mole: MoleModel
 
-        MoleView(viewModel: .preview)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
+    var body: some View {
+        ZStack {
+            Image("HoleBack").resizable().aspectRatio(contentMode: .fit)
+            MoleView(viewModel: MoleViewModel(mole: mole))
+            Image("HoleFront").resizable().aspectRatio(contentMode: .fit)
+        }
+        .padding()
     }
-    .padding()
+}
+
+#Preview("Mole in hole") {
+    MoleInHolePreview(mole: MoleViewModel.preview.mole)
 }
 
 #Preview("Mole hit") {
-    let viewModel = MoleViewModel(
-        mole: MoleModel(position: GridPosition(column: 1, row: 1), isHit: true, visibleDuration: 1.5)
-    )
-    return ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-
-        MoleView(viewModel: viewModel)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-    }
-    .padding()
+    MoleInHolePreview(mole: MoleModel(position: GridPosition(column: 1, row: 1), isHit: true, visibleDuration: 1.5))
 }
 
-#Preview("Hat mole") {
-    let viewModel = MoleViewModel(
-        mole: MoleModel(position: GridPosition(column: 1, row: 1), wearsHat: true, visibleDuration: 1.5)
-    )
-    return ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-
-        MoleView(viewModel: viewModel)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-    }
-    .padding()
+#Preview("Helmet mole") {
+    MoleInHolePreview(mole: MoleModel(position: GridPosition(column: 1, row: 1), wearsHat: true, visibleDuration: 1.5))
 }
 
-#Preview("Hat mole cracked") {
-    let viewModel = MoleViewModel(
+#Preview("Helmet mole dented") {
+    MoleInHolePreview(
         mole: MoleModel(position: GridPosition(column: 1, row: 1), isCracked: true, wearsHat: true, visibleDuration: 1.5)
     )
-    return ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-
-        MoleView(viewModel: viewModel)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-    }
-    .padding()
 }
 
-#Preview("Hat mole hit") {
-    let viewModel = MoleViewModel(
+#Preview("Helmet mole hit") {
+    MoleInHolePreview(
         mole: MoleModel(position: GridPosition(column: 1, row: 1), isHit: true, wearsHat: true, visibleDuration: 1.5)
     )
-    return ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-
-        MoleView(viewModel: viewModel)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-    }
-    .padding()
 }

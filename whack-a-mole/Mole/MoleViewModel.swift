@@ -14,6 +14,10 @@ final class MoleViewModel {
 
     var isIdleAnimating: Bool { !mole.isHit }
 
+    var headgear: MoleHeadgear {
+        mole.wearsHat ? .armyHelmet(dented: mole.isCracked || mole.isHit) : .hardHat
+    }
+
     var expression: MoleExpression {
         if mole.isHit { return .hit }
         if mole.isCracked { return .surprised }
