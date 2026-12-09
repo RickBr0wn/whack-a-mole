@@ -117,6 +117,7 @@ private struct HoleOccupantView: View {
         ZStack(alignment: .top) {
             if let displayedMole {
                 MoleView(viewModel: moleViewModel(displayedMole))
+                    .id(displayedMole.id)
                     .offset(y: isMoleRisen ? 0 : visibleHeight)
             }
             if let bomb {
@@ -139,7 +140,7 @@ private struct HoleOccupantView: View {
         if let newMole {
             displayedMole = newMole
             isMoleRisen = false
-            withAnimation(.easeOut(duration: Self.popDuration)) {
+            withAnimation(.spring(response: Self.popDuration, dampingFraction: 0.62)) {
                 isMoleRisen = true
             }
         } else {
