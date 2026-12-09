@@ -3,23 +3,26 @@ import Foundation
 /// The audio front door: plays sound cues and music through the synthesizer,
 /// and owns the player's mute setting so nothing else has to check it.
 actor AudioManager: SoundPlaying, MusicPlaying {
-    nonisolated static let isMutedKey = "isSoundMuted"
-
     private let synth = AudioSynth()
-    private var isMuted: Bool
+    private(set) var isMuted: Bool
+    private let onMuteChange: @Sendable (Bool) async -> Void
     private var hasTriedToStart = false
     /// What should be playing when unmuted.
     private(set) var music: MusicState = .silent
-    private let userDefaults: UserDefaults
-
-    init(userDefaults: UserDefaults = .standard) {
-        self.userDefaults = userDefaults
-        self.isMuted = userDefaults.bool(forKey: Self.isMutedKey)
+    init(isMuted: Bool = false, onMuteChange: @escaping @Sendable (Bool) async -> Void = { _ in }) {
+        self.isMuted = isMuted
+        self.onMuteChange = onMuteChange
     }
 
+    /// The player's choice: applied and saved.
     func setMuted(_ muted: Bool) async {
+        await restoreMuted(muted)
+        await onMuteChange(muted)
+    }
+
+    /// Applies a saved setting without saving it again.
+    func restoreMuted(_ muted: Bool) async {
         isMuted = muted
-        userDefaults.set(muted, forKey: Self.isMutedKey)
         await applyMusic()
     }
 
@@ -52,9 +55,5 @@ actor AudioManager: SoundPlaying, MusicPlaying {
         guard !hasTriedToStart else { return }
         hasTriedToStart = true
         try? await synth.start()
-    }
-
-    nonisolated static func loadIsMuted(userDefaults: UserDefaults = .standard) -> Bool {
-        userDefaults.bool(forKey: isMutedKey)
     }
 }

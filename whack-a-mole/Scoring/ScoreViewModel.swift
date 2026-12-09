@@ -3,32 +3,33 @@ import Observation
 
 @Observable
 final class ScoreViewModel {
-    private static let highScoreKey = "highScore"
-
     private(set) var score: ScoreModel
 
-    private let userDefaults: UserDefaults
+    /// Called with the new best whenever the high score rises, so it can be saved.
+    @ObservationIgnored
+    var onNewHighScore: ((Int) -> Void)?
 
     var points: Int { score.points }
     var combo: Int { score.combo }
     var multiplier: Int { score.multiplier }
     var highScore: Int { score.highScore }
 
-    init(score: ScoreModel = ScoreModel(), userDefaults: UserDefaults = .standard) {
-        self.userDefaults = userDefaults
-        let persistedHighScore = userDefaults.integer(forKey: Self.highScoreKey)
-        self.score = ScoreModel(
-            points: score.points,
-            combo: score.combo,
-            highScore: max(score.highScore, persistedHighScore)
-        )
+    init(score: ScoreModel = ScoreModel()) {
+        self.score = score
     }
 
     func apply(_ newScore: ScoreModel) {
         guard newScore != score else { return }
-        let highScore = max(newScore.highScore, score.highScore)
+        let previousBest = score.highScore
+        let highScore = max(newScore.highScore, previousBest)
         score = ScoreModel(points: newScore.points, combo: newScore.combo, highScore: highScore)
-        userDefaults.set(highScore, forKey: Self.highScoreKey)
+        if highScore > previousBest { onNewHighScore?(highScore) }
+    }
+
+    /// Brings in the best score saved from earlier sessions.
+    func restoreHighScore(_ saved: Int) {
+        guard saved > score.highScore else { return }
+        score = ScoreModel(points: score.points, combo: score.combo, highScore: saved)
     }
 
     func reset() {
