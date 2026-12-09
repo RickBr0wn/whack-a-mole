@@ -25,6 +25,9 @@ struct GameBoardView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .overlay {
+                EffectsLayer(log: viewModel.effectLog, layout: layout, container: geometry.size)
+            }
+            .overlay {
                 HammerLayer(strike: viewModel.lastStrike, layout: layout, container: geometry.size)
             }
         }
