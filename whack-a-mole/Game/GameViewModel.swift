@@ -40,12 +40,13 @@ final class GameViewModel {
     }
     var timerDisplay: RoundTimerDisplay {
         RoundTimerDisplay(
-            timeRemaining: engine.roundTimeRemaining,
+            timeRemaining: engine.bossTimeRemaining ?? engine.roundTimeRemaining,
             elapsed: engine.elapsedTime,
             freezeRemaining: engine.roundFreezeRemaining
         )
     }
     var level: Int { engine.level }
+    var boss: KingMoleModel? { engine.boss }
     var gridColumns: Int { engine.configuration.gridColumns }
     var gridRows: Int { engine.configuration.gridRows }
     var difficulty: DifficultyModel { engine.difficulty }
@@ -129,6 +130,11 @@ final class GameViewModel {
     func showResults(_ results: ResultsViewModel) {
         self.results = results
     }
+
+    /// Plays out the countdown and the whole round in one go, landing on the boss.
+    func skipToBoss() {
+        advance(by: countdown.totalDuration + (engine.roundTimeRemaining ?? 0) + 0.01)
+    }
     #endif
 
     func pause() {
@@ -198,7 +204,11 @@ final class GameViewModel {
         let due = bot.dueTaps(at: engine.elapsedTime)
         autoplay = bot
         for tap in due {
-            guard let mole = engine.moles.first(where: { $0.id == tap.occupantID }), !mole.isHit else { continue }
+            if tap.occupantID == KingMoleModel.id {
+                guard engine.boss?.position == tap.position else { continue }
+            } else {
+                guard let mole = engine.moles.first(where: { $0.id == tap.occupantID }), !mole.isHit else { continue }
+            }
             handleTap(at: tap.position)
         }
     }
@@ -259,7 +269,8 @@ final class GameViewModel {
                 let summary = engine.roundSummary
                 results = ResultsViewModel(summary: summary, walletBefore: wallet.coins, thresholds: thresholds)
                 onRoundEnded?(summary)
-            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
+            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect,
+                 .bossAppeared, .bossHit, .bossHopped, .bossDefeated, .bossEscaped:
                 break
             }
         }

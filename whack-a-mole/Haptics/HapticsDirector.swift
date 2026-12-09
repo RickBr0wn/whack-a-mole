@@ -23,7 +23,11 @@ final class HapticsDirector: GameEventListener {
             [.error, .heavyImpact]
         case .feverStarted:
             [.success]
-        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect, .feverEnded:
+        case .bossAppeared, .bossHit:
+            [.heavyImpact]
+        case .bossDefeated:
+            [.success, .heavyImpact]
+        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect, .feverEnded, .bossHopped, .bossEscaped:
             []
         }
     }

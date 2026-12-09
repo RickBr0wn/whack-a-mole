@@ -61,6 +61,8 @@ nonisolated struct ModeRules: Equatable, Sendable {
     var spawnIntervalScale = 1.0
     var gridColumns = GameConstants.gridColumns
     var gridRows = GameConstants.gridRows
+    /// Hits the King Mole needs at the end of the round; nil means no boss.
+    var bossHits: Int?
     var thresholds: StarThresholds = .standard
     /// Which Classic stage this is, if any; stars are recorded against it.
     var stage: Int?
@@ -92,6 +94,7 @@ nonisolated struct ModeRules: Equatable, Sendable {
         rules.thresholds = stage.thresholds
         rules.stage = stage.number
         rules.gridColumns = stage.columns
+        rules.bossHits = stage.hasBoss ? GameConstants.bossHits : nil
         return rules
     }
 
@@ -126,6 +129,7 @@ nonisolated struct ModeRules: Equatable, Sendable {
         configuration.spawnInterval *= spawnIntervalScale
         configuration.gridColumns = gridColumns
         configuration.gridRows = gridRows
+        configuration.bossHits = bossHits
         return configuration
     }
 

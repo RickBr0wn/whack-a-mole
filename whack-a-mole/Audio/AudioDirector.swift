@@ -27,7 +27,10 @@ final class AudioDirector: GameEventListener {
         case .feverStarted: [.feverFanfare]
         case .perfect: [.perfect]
         case .roundEnded: [.roundOver]
-        case .spawned, .escaped, .comboChanged, .levelUp, .feverEnded: []
+        case .bossAppeared: [.kingRoar]
+        case .bossHit: [.hit, .helmetClank]
+        case .bossDefeated: [.bombBlast, .victoryFanfare]
+        case .spawned, .escaped, .comboChanged, .levelUp, .feverEnded, .bossHopped, .bossEscaped: []
         }
     }
 

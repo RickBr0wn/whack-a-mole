@@ -90,10 +90,12 @@ final class ComicWordTests: XCTestCase {
         XCTAssertEqual(ComicWord.allCases.filter { !$0.isLoud }, [.miss])
     }
 
-    func test_boom_isBiggest_andMiss_isSmallest() {
+    func test_knockout_isBiggest_boomLeadsTheEverydayWords_andMiss_isSmallest() {
         let scales = ComicWord.allCases.map(\.scale)
+        let everyday = ComicWord.allCases.filter { $0 != .king && $0 != .knockout }.map(\.scale)
 
-        XCTAssertEqual(ComicWord.boom.scale, scales.max())
+        XCTAssertEqual(ComicWord.knockout.scale, scales.max())
+        XCTAssertEqual(ComicWord.boom.scale, everyday.max())
         XCTAssertEqual(ComicWord.miss.scale, scales.min())
     }
 }

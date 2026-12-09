@@ -37,6 +37,14 @@ struct GameView: View {
                         GameBoardView(viewModel: viewModel)
                     }
                     .frame(width: machineWidth, height: machineHeight)
+                    .overlay(alignment: .top) {
+                        if let boss = viewModel.boss {
+                            BossHealthBarView(health: boss.health, hitsRemaining: boss.hitsRemaining)
+                                .offset(y: -12)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: viewModel.boss != nil)
                     .screenShake(viewModel.effects.shake)
 
                     VStack(alignment: .trailing, spacing: 14) {

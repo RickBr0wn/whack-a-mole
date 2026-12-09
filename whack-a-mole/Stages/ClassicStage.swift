@@ -12,6 +12,9 @@ nonisolated struct ClassicStage: Equatable, Sendable, Identifiable {
     let columns: Int
 
     static let wideBoardFromStage = 4
+    static let bossStages: Set<Int> = [5, 10]
+
+    var hasBoss: Bool { Self.bossStages.contains(number) }
 
     var id: Int { number }
 

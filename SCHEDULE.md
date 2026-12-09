@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 23: Modes and progression
 
-- [ ] **King Mole boss:** finale for stages 5 and 10. Giant crowned mole, 10 hits, hops between holes, health bar, defeat cinematic. Engine + art + tests.
 - [ ] **Endless mode:** no timer, speeds up every 20s, 5 escapes cost a heart, separate best score. Tests.
 - [ ] **Daily Challenge:** seed from the calendar date (UTC), one fixed mix per day, best daily score and streak days on the menu. Tests for seed stability across launches.
 

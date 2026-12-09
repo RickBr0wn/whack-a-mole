@@ -4,6 +4,8 @@ import Foundation
 nonisolated enum RoundEndReason: Equatable, Sendable {
     case timeUp
     case outOfHearts
+    case bossDefeated
+    case bossEscaped
 }
 
 /// Running tallies for one round, kept by the engine as it plays.
@@ -17,6 +19,7 @@ nonisolated struct RoundStats: Equatable, Sendable {
     var perfects = 0
     var goldenHits = 0
     var accuracyBonus = 0
+    var bossDefeated = false
 
     /// Whole-number accuracy, 0...100. No taps means 0, not 100: you can't be
     /// rewarded for precision you never showed.

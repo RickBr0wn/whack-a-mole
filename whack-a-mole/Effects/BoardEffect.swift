@@ -19,7 +19,12 @@ nonisolated struct BoardEffect: Identifiable, Equatable, Sendable {
             (.miss, position)
         case .bombHit(_, let position):
             (.explosion, position)
-        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect:
+        case .bossHit(let position, _):
+            (.hit, position)
+        case .bossDefeated(let position, _):
+            (.coins, position)
+        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect,
+             .bossAppeared, .bossHopped, .bossEscaped:
             nil
         }
     }
