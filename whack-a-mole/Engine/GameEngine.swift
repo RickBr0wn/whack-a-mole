@@ -10,6 +10,8 @@ struct GameEngine: Sendable {
         var bombProbability: Double = 0.15
         var hatMoleProbability: Double = 0.2
         var goldenMoleProbability: Double = 0.04
+        /// Only used in timed rounds: an untimed round has no clock to freeze.
+        var iceMoleProbability: Double = 0.05
         var gridColumns: Int = GameConstants.gridColumns
         var gridRows: Int = GameConstants.gridRows
         var levelUpInterval: TimeInterval = GameConstants.levelUpInterval
@@ -33,6 +35,8 @@ struct GameEngine: Sendable {
     private(set) var hearts = GameConstants.startingHearts
     /// Time left on the round clock, or nil for an untimed round.
     private(set) var roundTimeRemaining: TimeInterval?
+    /// While above zero the round clock stands still.
+    private(set) var roundFreezeRemaining: TimeInterval = 0
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
 
@@ -96,6 +100,7 @@ struct GameEngine: Sendable {
         elapsedTime = 0
         hitStopRemaining = 0
         roundTimeRemaining = configuration.roundDuration
+        roundFreezeRemaining = 0
         difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
@@ -129,7 +134,9 @@ struct GameEngine: Sendable {
 
         elapsedTime += seconds
         if let remaining = roundTimeRemaining {
-            let updated = remaining - seconds
+            let frozen = min(roundFreezeRemaining, seconds)
+            roundFreezeRemaining -= frozen
+            let updated = remaining - (seconds - frozen)
             roundTimeRemaining = max(0, updated)
             if updated <= 1e-9 {
                 roundTimeRemaining = 0
@@ -196,6 +203,9 @@ struct GameEngine: Sendable {
         let roll = Double.random(in: 0..<1, using: &generator)
         if roll < configuration.goldenMoleProbability {
             return spawnMole(at: position, variant: .golden)
+        }
+        if roundTimeRemaining != nil, roll < configuration.goldenMoleProbability + configuration.iceMoleProbability {
+            return spawnMole(at: position, variant: .ice)
         }
         let wearsHat = Double.random(in: 0..<1, using: &generator) < configuration.hatMoleProbability
         return spawnMole(at: position, wearsHat: wearsHat)
@@ -267,6 +277,9 @@ struct GameEngine: Sendable {
         let pointsBefore = score.points
         let basePoints = mole.variant.basePoints
         let comboEvents = registerScore(hit: true, basePoints: basePoints)
+        if roundTimeRemaining != nil {
+            roundFreezeRemaining += mole.variant.freezesRoundClock
+        }
         let hit = GameEvent.hit(id: mole.id, kind: mole.kind, position: mole.position, points: score.points - pointsBefore)
         guard isPerfect else { return [hit] + comboEvents }
         score = score.adding(bonus: GameConstants.perfectBonus)

@@ -36,9 +36,9 @@ final class ThemeTests: XCTestCase {
         )
     }
 
-    func test_palette_hasNineteenUniqueColours() {
-        XCTAssertEqual(Palette.all.count, 19)
-        XCTAssertEqual(Set(Palette.all.map(\.name)).count, 19)
+    func test_palette_hasTwentyOneUniqueColours() {
+        XCTAssertEqual(Palette.all.count, 21)
+        XCTAssertEqual(Set(Palette.all.map(\.name)).count, 21)
     }
 
     func test_primaryTextPairs_meetWCAG_AA() {

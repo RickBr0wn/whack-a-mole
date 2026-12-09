@@ -19,6 +19,7 @@ final class MoleViewModel {
         case .plain: .hardHat
         case .helmet: .armyHelmet(dented: mole.isCracked || mole.isHit)
         case .golden: .none
+        case .ice: .snowCap
         }
     }
 
@@ -26,6 +27,9 @@ final class MoleViewModel {
 
     /// Golden moles glitter while they're up for grabs.
     var hasSparkles: Bool { mole.variant == .golden && !mole.isHit }
+
+    /// Ice moles puff frosty breath while they're up.
+    var hasFrostBreath: Bool { mole.variant == .ice && !mole.isHit }
 
     var expression: MoleExpression {
         if mole.isHit { return .hit }

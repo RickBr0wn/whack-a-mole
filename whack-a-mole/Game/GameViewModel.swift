@@ -35,7 +35,11 @@ final class GameViewModel {
     var elapsedTime: TimeInterval { engine.elapsedTime }
     var hearts: Int { engine.hearts }
     var timerDisplay: RoundTimerDisplay {
-        RoundTimerDisplay(timeRemaining: engine.roundTimeRemaining, elapsed: engine.elapsedTime)
+        RoundTimerDisplay(
+            timeRemaining: engine.roundTimeRemaining,
+            elapsed: engine.elapsedTime,
+            freezeRemaining: engine.roundFreezeRemaining
+        )
     }
     var level: Int { engine.level }
     var difficulty: DifficultyModel { engine.difficulty }
@@ -163,7 +167,7 @@ final class GameViewModel {
 
     private func registerViewModel(for id: UUID, kind: OccupantKind) {
         switch kind {
-        case .mole, .hatMole, .goldenMole:
+        case .mole, .hatMole, .goldenMole, .iceMole:
             if let mole = engine.moles.first(where: { $0.id == id }) {
                 moleViewModels[id] = MoleViewModel(mole: mole)
             }

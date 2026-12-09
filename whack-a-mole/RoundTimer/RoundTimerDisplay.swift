@@ -5,6 +5,9 @@ import Foundation
 nonisolated struct RoundTimerDisplay: Equatable, Sendable {
     let timeRemaining: TimeInterval?
     let elapsed: TimeInterval
+    var freezeRemaining: TimeInterval = 0
+
+    var isFrozen: Bool { freezeRemaining > 0 && timeRemaining != nil }
 
     /// Whole seconds as m:ss. A countdown rounds up, so it reads 1:00 at the
     /// start and only shows 0:00 once time has truly run out.
@@ -15,7 +18,7 @@ nonisolated struct RoundTimerDisplay: Equatable, Sendable {
     }
 
     var isUrgent: Bool {
-        guard let timeRemaining else { return false }
+        guard let timeRemaining, !isFrozen else { return false }
         return timeRemaining > 0 && timeRemaining <= GameConstants.urgentTimeRemaining
     }
 

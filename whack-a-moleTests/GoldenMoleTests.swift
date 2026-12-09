@@ -25,8 +25,8 @@ final class MoleVariantTests: XCTestCase {
         XCTAssertEqual(MoleVariant.helmet.visibleDuration(standard: 1.4), 1.4)
     }
 
-    func test_onlyTheGoldenMole_escapesWithoutBreakingTheCombo() {
-        XCTAssertEqual(MoleVariant.allCases.filter { !$0.breaksComboOnEscape }, [.golden])
+    func test_onlyBonusMoles_escapeWithoutBreakingTheCombo() {
+        XCTAssertEqual(MoleVariant.allCases.filter { !$0.breaksComboOnEscape }, [.golden, .ice])
     }
 
     func test_moleModel_wearsHat_onlyForHelmetVariant() {

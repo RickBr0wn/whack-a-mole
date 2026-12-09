@@ -6,6 +6,7 @@ nonisolated enum ParticleKind: Equatable, Sendable {
     case dirt
     case dust
     case coin
+    case snowflake
 }
 
 /// A particle's launch conditions. Where it is later is computed from these
@@ -55,6 +56,8 @@ nonisolated enum ParticleBurst: Equatable, Sendable {
     case explosion
     /// A fountain of gold coins and stars for a golden mole.
     case coins
+    /// Snowflakes and ice glints for an ice mole.
+    case frost
 }
 
 /// All live particles. Bursts are emitted from a seeded generator so the same
@@ -72,6 +75,15 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
     var isEmpty: Bool { particles.isEmpty }
 
     /// `scale` sizes the burst to the board (1 is a 120pt-wide hole).
+    /// Dust floats up and snow drifts down; everything else falls like a rock.
+    static func gravity(for kind: ParticleKind) -> CGFloat {
+        switch kind {
+        case .dust: -40
+        case .snowflake: gravity * 0.3
+        case .star, .dirt, .coin: gravity
+        }
+    }
+
     mutating func emit(_ burst: ParticleBurst, at point: CGPoint, time: TimeInterval, scale: CGFloat = 1) {
         switch burst {
         case .hit:
@@ -79,6 +91,9 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
             emit(kind: .dirt, count: 7, at: point, time: time, scale: scale, speed: 180...340, spread: 1.4, lifetime: 0.45...0.65)
         case .miss:
             emit(kind: .dust, count: 6, at: point, time: time, scale: scale, speed: 40...110, spread: 2.6, lifetime: 0.4...0.6)
+        case .frost:
+            emit(kind: .snowflake, count: 12, at: point, time: time, scale: scale, speed: 220...400, spread: 2.2, lifetime: 0.7...1.0)
+            emit(kind: .star, count: 4, at: point, time: time, scale: scale, speed: 240...380, spread: 1.4, lifetime: 0.5...0.7)
         case .coins:
             emit(kind: .coin, count: 10, at: point, time: time, scale: scale, speed: 340...520, spread: 1.3, lifetime: 0.7...0.95)
             emit(kind: .star, count: 6, at: point, time: time, scale: scale, speed: 260...420, spread: 1.6, lifetime: 0.55...0.75)
@@ -117,12 +132,13 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
             case .dirt: 13
             case .dust: 22
             case .coin: 20
+            case .snowflake: 22
             }
             particles.append(Particle(
                 kind: kind,
                 origin: point,
                 velocity: CGVector(dx: cos(angle) * launchSpeed, dy: sin(angle) * launchSpeed),
-                gravity: kind == .dust ? -40 * scale : Self.gravity * scale,
+                gravity: Self.gravity(for: kind) * scale,
                 spin: Double.random(in: -9...9, using: &generator),
                 size: baseSize * scale * CGFloat(Double.random(in: 0.7...1.2, using: &generator)),
                 birth: time,

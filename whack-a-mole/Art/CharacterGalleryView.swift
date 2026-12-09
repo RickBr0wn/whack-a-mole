@@ -32,6 +32,15 @@ struct CharacterGalleryView: View {
                     MoleCharacterView(headgear: .none, coat: .gold, hasSparkles: true, size: 68)
                 }
             }
+            label("Ice mole: frosty · surprised · hit · in hole")
+            HStack(spacing: 18) {
+                MoleCharacterView(headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 72)
+                MoleCharacterView(expression: .surprised, headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 72)
+                MoleCharacterView(expression: .hit, headgear: .snowCap, coat: .ice, size: 72)
+                InHolePreview(size: 68) {
+                    MoleCharacterView(headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 68)
+                }
+            }
             label("Bomb mole: lit · blink off · exploded · blurred vs mole")
             HStack(spacing: 18) {
                 BombMoleCharacterView(size: 72)
