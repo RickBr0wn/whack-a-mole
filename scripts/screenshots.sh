@@ -44,7 +44,7 @@ settle_seconds() {
   case "$1" in
     loading) echo 1.5 ;;
     gallery|characters) echo 2.5 ;;
-    game) echo 6 ;;
+    game|wideboard) echo 6 ;;
     countdown) echo "${COUNTDOWN_SETTLE:-1.2}" ;;
     results|gameover) echo 7 ;;
     autoplay) echo 9 ;;

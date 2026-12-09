@@ -46,6 +46,8 @@ final class GameViewModel {
         )
     }
     var level: Int { engine.level }
+    var gridColumns: Int { engine.configuration.gridColumns }
+    var gridRows: Int { engine.configuration.gridRows }
     var difficulty: DifficultyModel { engine.difficulty }
 
     init(

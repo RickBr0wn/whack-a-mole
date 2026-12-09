@@ -8,6 +8,10 @@ nonisolated struct ClassicStage: Equatable, Sendable, Identifiable {
     let startingLevel: Int
     /// Multiplies the gap between spawns, so later stages are busier.
     let spawnIntervalScale: Double
+    /// Holes per row; the board widens to four from stage 4.
+    let columns: Int
+
+    static let wideBoardFromStage = 4
 
     var id: Int { number }
 
@@ -24,7 +28,8 @@ nonisolated enum StageCatalog {
             number: number,
             thresholds: StarThresholds(one: 4_000 + 1_000 * number, two: 10_000 + 2_000 * number, three: 19_000 + 3_000 * number),
             startingLevel: 1 + (number - 1) / 3,
-            spawnIntervalScale: 1 - 0.025 * Double(number - 1)
+            spawnIntervalScale: 1 - 0.025 * Double(number - 1),
+            columns: number >= ClassicStage.wideBoardFromStage ? 4 : GameConstants.gridColumns
         )
     }
 
