@@ -18,8 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 20: HUD and screen redesign
 
-- [ ] **Game HUD:** top bar with `CarnivalText` score, multiplier badge (×2/×3/×4 with a bounce on tier change), hearts, round timer and a pause button, all on the design system. Replaces `ScoreView` and the system "Menu" button.
-- [ ] **Pause menu:** pause button and auto-pause on backgrounding (scenePhase) pause the `GameLoop`. `SignPanel` overlay with Resume / Restart / Quit. Tests for the pause state.
 - [ ] **Results screen:** replaces `GameOverView`. Shows score count-up, stars awarded one by one with a sound, accuracy %, best combo, Perfects, coins earned and a "NEW BEST!" ribbon. Solid backdrop (no HUD bleed-through). View-model tests.
 - [ ] **Main menu redesign:** vector carnival scene with a title sign, big Play `CandyButton`, mode buttons, coins and settings gear. Moles peek out of holes on the menu. Retires `LoadingScreenBackground` from the menu.
 - [ ] **Loading screen redesign:** vector title with a mole popping out of the progress bar, then delete the `LoadingScreenBackground` imageset.

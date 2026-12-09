@@ -4,6 +4,8 @@ struct GameView: View {
     let viewModel: GameViewModel
     var onExitToMenu: () -> Void = {}
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         ZStack {
             GeometryReader { geometry in
@@ -16,20 +18,16 @@ struct GameView: View {
                 )
                 let machineWidth = min(geometry.size.width * 0.66, gridWidth + MachineView<EmptyView>.frameThickness * 2 + 28)
 
-                HStack(spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
                     SignPanel {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HeartsView(hearts: viewModel.hearts)
-                            RoundTimerView(display: viewModel.timerDisplay)
-                            if viewModel.fever.isActive {
-                                FeverBadgeView(fever: viewModel.fever)
-                                    .transition(.scale.combined(with: .opacity))
-                            }
-                            ScoreView(viewModel: viewModel.scoreViewModel)
-                        }
-                        .foregroundStyle(Theme.cream)
+                        ScoreHUDView(scoreViewModel: viewModel.scoreViewModel, fever: viewModel.fever)
                     }
                     .fixedSize()
+                    .overlay(alignment: .topTrailing) {
+                        MultiplierBadgeView(multiplier: viewModel.scoreViewModel.multiplier, size: 54)
+                            .rotationEffect(.degrees(12))
+                            .offset(x: 16, y: -14)
+                    }
                     .frame(maxWidth: .infinity)
 
                     MachineView(fever: viewModel.fever) {
@@ -38,9 +36,13 @@ struct GameView: View {
                     .frame(width: machineWidth, height: machineHeight)
                     .screenShake(viewModel.effects.shake)
 
-                    VStack {
-                        Button("Menu", action: onExitToMenu)
-                            .buttonStyle(.candy(.secondary))
+                    VStack(alignment: .trailing, spacing: 14) {
+                        IconCandyButton(icon: .pause) { viewModel.pause() }
+                            .disabled(viewModel.state != .playing)
+                        SignPanel {
+                            RoundStatusHUDView(timer: viewModel.timerDisplay, hearts: viewModel.hearts)
+                        }
+                        .fixedSize()
                         Spacer()
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -49,6 +51,15 @@ struct GameView: View {
             }
             .padding(.vertical, 8)
             .background { CarnivalBackgroundView() }
+
+            if viewModel.isPaused {
+                PauseMenuView(
+                    onResume: { viewModel.resume() },
+                    onRestart: { viewModel.restart() },
+                    onQuit: onExitToMenu
+                )
+                .transition(.opacity)
+            }
 
             if viewModel.state == .gameOver {
                 Color.black.opacity(0.6)
@@ -60,6 +71,10 @@ struct GameView: View {
                     onMainMenu: onExitToMenu
                 )
             }
+        }
+        .animation(.easeOut(duration: 0.15), value: viewModel.isPaused)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { viewModel.pause() }
         }
     }
 }
