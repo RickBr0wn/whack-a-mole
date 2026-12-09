@@ -29,6 +29,8 @@ final class AppRouter {
     private let makeGameViewModel: GameViewModelFactory
     @ObservationIgnored
     private let now: () -> Date
+    @ObservationIgnored
+    let gameCenter: GameCenterReporting
 
     /// The Daily Challenge's day, in UTC.
     var today: DailyDate { DailyDate(now()) }
@@ -39,9 +41,11 @@ final class AppRouter {
         scoreViewModel: ScoreViewModel? = nil,
         profileStore: ProfileStore? = nil,
         makeGameViewModel: GameViewModelFactory? = nil,
-        now: @escaping () -> Date = { .now }
+        now: @escaping () -> Date = { .now },
+        gameCenter: GameCenterReporting? = nil
     ) {
         self.now = now
+        self.gameCenter = gameCenter ?? NoGameCenter()
         let store = profileStore ?? ProfileStore()
         self.profileStore = store
         self.loadingViewModel = loadingViewModel ?? LoadingViewModel()
@@ -57,6 +61,7 @@ final class AppRouter {
     /// Reads the profile while the loading bar fills, so it costs no extra time.
     func runLaunchSequence() async {
         guard screen == .loading else { return }
+        gameCenter.authenticate { [weak self] in self?.syncGameCenter() }
         let store = profileStore
         async let loaded = store.load()
         await loadingViewModel.start()
@@ -148,6 +153,8 @@ final class AppRouter {
         let store = profileStore
         Task { await store.update(record) }
         announce(AchievementEvaluator.unlocked(by: summary, mode: mode, profile: profile, today: day))
+        let gameCenter = gameCenter
+        Task { await gameCenter.submit(score: summary.finalScore, mode: mode) }
     }
 
     /// Saves and queues newly earned achievements.
@@ -156,7 +163,25 @@ final class AppRouter {
         profile.unlock(earned)
         achievementToasts += earned
         let store = profileStore
-        Task { await store.update { $0.unlock(earned) } }
+        let gameCenter = gameCenter
+        Task {
+            await store.update { $0.unlock(earned) }
+            await gameCenter.report(earned)
+        }
+    }
+
+    /// Everything already earned, sent again: Game Center ignores repeats,
+    /// and this covers anything unlocked while signed out.
+    func syncGameCenter() {
+        let unlocked = Achievement.allCases.filter(profile.hasUnlocked)
+        let bests = [GameMode.endless, .daily].map { ($0, profile.best(for: $0)) }
+        let gameCenter = gameCenter
+        Task {
+            await gameCenter.report(unlocked)
+            for (mode, best) in bests {
+                await gameCenter.submit(score: best, mode: mode)
+            }
+        }
     }
 
     func dismissAchievementToast() {
