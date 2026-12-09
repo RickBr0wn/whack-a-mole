@@ -118,9 +118,7 @@ Everything in the game is drawn in code, not images. The mole, Helmet Mole and B
 
 Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the fairground scene (`Scenery/`) are vector too.
 
-The only remaining raster imageset in `Assets.xcassets` is `LoadingScreenBackground` (loading screen art), until the loading and menu screens are redesigned in Phase 20.
-
-Reference images using `Image("AssetName")`.
+There are no raster images: `Assets.xcassets` holds only the app icon and accent colour. Add new art as SwiftUI shapes, not imagesets.
 
 ## General rules
 
