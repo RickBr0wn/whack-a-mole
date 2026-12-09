@@ -6,6 +6,7 @@ import Observation
 final class GameViewModel {
     private(set) var engine: GameEngine
     let scoreViewModel: ScoreViewModel
+    let effects: EffectsViewModel
     private(set) var lastPop: ComicPop?
     private(set) var lastStrike: HammerStrike?
     private(set) var effectLog = BoardEffectLog()
@@ -43,10 +44,12 @@ final class GameViewModel {
         generator: SeededGenerator = .randomlySeeded(),
         loop: GameLoop? = nil,
         additionalListeners: [any GameEventListener] = [],
-        autoplay: AutoplayBot? = nil
+        autoplay: AutoplayBot? = nil,
+        effects: EffectsViewModel? = nil
     ) {
         self.autoplay = autoplay
         self.scoreViewModel = scoreViewModel
+        self.effects = effects ?? EffectsViewModel()
         self.loop = loop ?? GameLoop()
         self.listeners = [AudioDirector(player: audioManager)] + additionalListeners
         self.engine = GameEngine(configuration: configuration, generator: generator, highScore: scoreViewModel.highScore)
@@ -117,6 +120,7 @@ final class GameViewModel {
         guard !events.isEmpty else { return }
         scoreViewModel.apply(engine.score)
         effectLog.record(events)
+        effects.handle(events)
         for event in events {
             if let pop = comicPops.pop(for: event) {
                 lastPop = pop
@@ -166,6 +170,7 @@ final class GameViewModel {
     }
 
     private func clearOccupantViewModels() {
+        effects.reset()
         moleViewModels.removeAll()
         bombViewModels.removeAll()
         lastPop = nil
