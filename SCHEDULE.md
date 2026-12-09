@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 21: Synthesized audio
-
-- [ ] **Remove placeholder audio:** delete the WAV files and the `AVAudioPlayer` code. `AudioManager` is folded into `AudioDirector`/`AudioSynth`.
-
----
-
 ## Phase 22: Profile and settings
 
 - [ ] **ProfileStore:** `actor` persisting a versioned `Profile` (coins, best scores per mode, stars per stage, owned/equipped hammer, settings, stats, achievements) as JSON in Application Support. Migrates the existing `UserDefaults` high score and mute flag. Tests with a temp directory.

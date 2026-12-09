@@ -15,8 +15,8 @@ func makeIsolatedUserDefaults() -> UserDefaults {
     UserDefaults(suiteName: "test-\(UUID().uuidString)")!
 }
 
-/// A real AudioManager that never plays: gameplay tests trigger sound cues as a
-/// side effect, and real AVAudioPlayers outliving their test can crash the run.
+/// A real AudioManager that stays muted: gameplay tests trigger sounds and
+/// music as a side effect, and muted means the audio engine never starts.
 func makeSilentAudioManager() -> AudioManager {
     let userDefaults = makeIsolatedUserDefaults()
     userDefaults.set(true, forKey: AudioManager.isMutedKey)

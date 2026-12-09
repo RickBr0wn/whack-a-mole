@@ -126,8 +126,10 @@ Effects/
   EffectsViewModel        particles, pops, screen shake driven by GameEvent
   HapticsDirector         GameEvent -> haptics
 Audio/
-  AudioSynth (actor)      AVAudioEngine voices
-  AudioDirector           GameEvent -> sounds, music state
+  AudioManager (actor)    front door: mute setting, plays cues and music
+  AudioSynth (actor)      AVAudioEngine voices, sequencer on the audio thread
+  AudioDirector           GameEvent -> sounds (combo-pitched hits)
+  SoundBank, Songs        the sound design and music, as data
 Profile/
   ProfileStore (actor)    coins, stars, unlocks, settings, stats; JSON in Application Support; migrates old UserDefaults high score
 Router/

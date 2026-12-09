@@ -13,7 +13,7 @@ This is an iOS game built with SwiftUI and pure Apple frameworks. It starts as a
 - **Language:** Swift (latest)
 - **UI:** SwiftUI
 - **Concurrency:** async/await and actors — never use callbacks or DispatchQueue unless bridging legacy APIs
-- **Audio:** AVFoundation
+- **Audio:** AVFoundation (`AVAudioEngine`): every sound and all music is synthesized in code by `Audio/Synth` and `Audio/Music`. There are no audio files; add new sounds as `SoundBank` recipes.
 - **No third-party packages** — use only Apple frameworks
 
 ## Architecture: MVVM
