@@ -69,8 +69,24 @@ final class GameViewModel {
         self.engine = GameEngine(configuration: configuration, generator: generator, highScore: scoreViewModel.highScore)
     }
 
+    /// A paused round keeps its state but ignores taps and stops the clock.
+    private(set) var isPaused = false
+
+    func pause() {
+        guard state == .playing, !isPaused else { return }
+        isPaused = true
+        loop.pause()
+    }
+
+    func resume() {
+        guard isPaused else { return }
+        isPaused = false
+        loop.resume()
+    }
+
     func start() {
         guard state != .playing else { return }
+        isPaused = false
         clearOccupantViewModels()
         engine.start()
         scoreViewModel.apply(engine.score)
@@ -80,6 +96,7 @@ final class GameViewModel {
     }
 
     func stop() {
+        isPaused = false
         loop.stop()
         engine.stop()
         clearOccupantViewModels()
@@ -108,6 +125,7 @@ final class GameViewModel {
     }
 
     func handleTap(at position: GridPosition, touch: CGPoint? = nil) {
+        guard !isPaused else { return }
         if engine.state == .playing {
             lastStrike = HammerStrike(position: position, touch: touch)
         }

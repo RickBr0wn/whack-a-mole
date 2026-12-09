@@ -6,6 +6,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case menu
     case game
     case gameover
+    case paused
     case gallery
     case characters
 }
@@ -63,6 +64,8 @@ extension AppRouter {
             startGame()
         case .gameover:
             show(DebugSampleState.gameOverViewModel(audioManager: audioManager))
+        case .paused:
+            show(DebugSampleState.pausedViewModel(audioManager: audioManager))
         case .loading, .menu, .gallery, .characters, nil:
             break
         }
@@ -78,6 +81,15 @@ enum DebugSampleState {
         let sampleDefaults = UserDefaults(suiteName: sampleDefaultsSuite) ?? .standard
         sampleDefaults.removePersistentDomain(forName: sampleDefaultsSuite)
         return ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: sampleDefaults)
+    }
+
+    /// Mid-round with a ×3 combo going and a couple of moles up, then paused.
+    static func pausedViewModel(audioManager: AudioManager) -> GameViewModel {
+        let viewModel = GameViewModel.makeSample(scoreViewModel: isolatedScoreViewModel(), audioManager: audioManager, hits: 12)
+        viewModel.spawnMole(at: GridPosition(column: 0, row: 1))
+        viewModel.spawnMole(at: GridPosition(column: 2, row: 2), variant: .golden)
+        viewModel.pause()
+        return viewModel
     }
 
     static func gameOverViewModel(audioManager: AudioManager) -> GameViewModel {
