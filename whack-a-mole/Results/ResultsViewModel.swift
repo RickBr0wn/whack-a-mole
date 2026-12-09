@@ -5,6 +5,13 @@ import Observation
 /// it opened: the score counts up, then the stars land one by one, then the
 /// "NEW BEST!" ribbon slaps on.
 nonisolated struct ResultsTimeline: Equatable, Sendable {
+    /// Each star dings a step higher (root, major third, fifth), so three
+    /// stars land as a little rising chord.
+    static func starDingPitch(star: Int) -> Double {
+        let semitones = [0, 4, 7]
+        return pow(2, Double(semitones[min(max(star, 1), semitones.count) - 1]) / 12)
+    }
+
     let finalScore: Int
     let stars: Int
     let isNewBest: Bool

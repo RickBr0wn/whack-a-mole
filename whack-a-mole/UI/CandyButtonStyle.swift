@@ -67,6 +67,7 @@ private struct CandyButtonBody: View {
             .saturation(isEnabled ? 1 : 0.2)
             .animation(.spring(response: 0.18, dampingFraction: 0.55), value: isPressed)
             .sensoryFeedback(.selection, trigger: isPressed) { _, pressed in pressed }
+            .modifier(PressClickSound(isPressed: isPressed))
             .contentShape(Capsule())
     }
 
