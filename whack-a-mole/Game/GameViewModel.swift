@@ -209,7 +209,7 @@ extension GameViewModel {
         for _ in 0..<hits {
             viewModel.spawnMole(at: spot)
             viewModel.handleTap(at: spot)
-            viewModel.advance(by: GameConstants.moleHitDisplayDuration)
+            viewModel.advance(by: GameConstants.moleHitDisplayDuration + GameConstants.hitStopOnHit)
         }
         return viewModel
     }

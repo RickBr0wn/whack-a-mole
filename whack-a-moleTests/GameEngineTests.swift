@@ -238,7 +238,7 @@ final class GameEngineTests: XCTestCase {
         engine.spawnMole(at: topLeft)
         let escapee = engine.moles.first { $0.position == topLeft }!
 
-        let events = engine.advance(by: escapee.visibleDuration)
+        let events = engine.advance(by: escapee.visibleDuration + GameConstants.hitStopOnHit)
 
         XCTAssertFalse(engine.moles.contains { $0.id == escapee.id })
         XCTAssertEqual(engine.score.combo, 0)
@@ -252,7 +252,7 @@ final class GameEngineTests: XCTestCase {
         _ = engine.tap(at: centre)
         engine.spawnBomb(at: topLeft)
 
-        let events = engine.advance(by: GameConstants.defaultBombVisibleDuration)
+        let events = engine.advance(by: GameConstants.defaultBombVisibleDuration + GameConstants.hitStopOnHit + 0.001)
 
         XCTAssertTrue(engine.bombs.isEmpty)
         XCTAssertEqual(engine.score.combo, 1)
@@ -290,7 +290,7 @@ final class GameEngineTests: XCTestCase {
         engine.spawnMole(at: topLeft)
         _ = engine.tap(at: topLeft)
 
-        let events = engine.advance(by: GameConstants.moleHitDisplayDuration)
+        let events = engine.advance(by: GameConstants.moleHitDisplayDuration + GameConstants.hitStopOnHit)
 
         XCTAssertFalse(engine.moles.contains { $0.position == topLeft })
         XCTAssertEqual(engine.score.combo, 1)
@@ -367,7 +367,7 @@ final class GameEngineTests: XCTestCase {
         _ = engine.advance(by: visibleDuration / 2)
         _ = engine.tap(at: topLeft)
 
-        let events = engine.advance(by: visibleDuration / 2)
+        let events = engine.advance(by: visibleDuration / 2 + GameConstants.hitStopOnHit)
 
         XCTAssertTrue(engine.moles.isEmpty)
         XCTAssertTrue(events.contains { if case .escaped(_, .hatMole, _) = $0 { true } else { false } })
@@ -381,7 +381,7 @@ final class GameEngineTests: XCTestCase {
         _ = engine.tap(at: centre)
         engine.spawnBomb(at: topLeft)
         let bomb = engine.bombs[0]
-        _ = engine.advance(by: GameConstants.bombRiseDuration)
+        _ = engine.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnHit)
 
         let events = engine.tap(at: topLeft)
 
@@ -447,5 +447,99 @@ final class GameEngineTests: XCTestCase {
 
         XCTAssertEqual(UUID(using: &first), UUID(using: &second))
         XCTAssertNotEqual(UUID(using: &first), UUID(using: &first))
+    }
+
+    // MARK: - Hit-stop
+
+    func test_hit_freezesGameTime_forTheHitStop() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+        let before = engine.elapsedTime
+
+        _ = engine.advance(by: GameConstants.hitStopOnHit)
+
+        XCTAssertEqual(engine.elapsedTime, before, accuracy: 1e-9)
+        XCTAssertEqual(engine.hitStopRemaining, 0, accuracy: 1e-9)
+    }
+
+    func test_hitStop_onlySwallowsItsOwnLength() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+        let before = engine.elapsedTime
+
+        _ = engine.advance(by: 0.2)
+
+        XCTAssertEqual(engine.elapsedTime - before, 0.2 - GameConstants.hitStopOnHit, accuracy: 1e-9)
+    }
+
+    func test_hitStop_isSpentAcrossSeveralShortFrames() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+        let before = engine.elapsedTime
+
+        _ = engine.advance(by: 0.016)
+        _ = engine.advance(by: 0.016)
+
+        XCTAssertEqual(engine.elapsedTime, before, accuracy: 1e-9)
+        XCTAssertEqual(engine.hitStopRemaining, GameConstants.hitStopOnHit - 0.032, accuracy: 1e-9)
+    }
+
+    func test_crackingAHelmet_alsoHitStops() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft, wearsHat: true)
+
+        _ = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.hitStopRemaining, GameConstants.hitStopOnHit, accuracy: 1e-9)
+    }
+
+    func test_miss_doesNotHitStop() {
+        var engine = makeEngine()
+
+        _ = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.hitStopRemaining, 0)
+    }
+
+    func test_bomb_hitStopsLonger() {
+        XCTAssertEqual(HitStop.duration(for: [.bombHit(id: UUID(), position: topLeft)]), GameConstants.hitStopOnBomb)
+        XCTAssertGreaterThan(GameConstants.hitStopOnBomb, GameConstants.hitStopOnHit)
+    }
+
+    func test_hitStop_takesTheLongest_ofOneTapsEvents() {
+        let events: [GameEvent] = [
+            .hit(id: UUID(), kind: .mole, position: topLeft, points: 100),
+            .bombHit(id: UUID(), position: topLeft),
+            .comboChanged(from: 0, to: 1),
+        ]
+
+        XCTAssertEqual(HitStop.duration(for: events), GameConstants.hitStopOnBomb)
+        XCTAssertEqual(HitStop.duration(for: [.emptyTap(position: topLeft)]), 0)
+    }
+
+    func test_newHit_duringAHitStop_doesNotShortenIt() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: topLeft)
+        _ = engine.advance(by: 0.03)
+
+        _ = engine.tap(at: centre)
+
+        XCTAssertEqual(engine.hitStopRemaining, GameConstants.hitStopOnHit, accuracy: 1e-9)
+    }
+
+    func test_start_clearsAnyHitStop() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+        engine.stop()
+
+        engine.start()
+
+        XCTAssertEqual(engine.hitStopRemaining, 0)
     }
 }
