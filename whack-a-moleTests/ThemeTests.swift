@@ -53,3 +53,27 @@ final class ThemeTests: XCTestCase {
         }
     }
 }
+
+final class OutlineGeometryTests: XCTestCase {
+
+    func test_offsets_areEvenlySpacedOnTheCircle() {
+        let offsets = OutlineGeometry.offsets(radius: 3, count: 8)
+
+        XCTAssertEqual(offsets.count, 8)
+        for offset in offsets {
+            XCTAssertEqual(hypot(offset.width, offset.height), 3, accuracy: 0.0001)
+        }
+        XCTAssertEqual(offsets[0].width, 3, accuracy: 0.0001)
+        XCTAssertEqual(offsets[2].height, 3, accuracy: 0.0001)
+    }
+
+    func test_offsets_areEmpty_forZeroRadiusOrCount() {
+        XCTAssertTrue(OutlineGeometry.offsets(radius: 0, count: 8).isEmpty)
+        XCTAssertTrue(OutlineGeometry.offsets(radius: 3, count: 0).isEmpty)
+    }
+
+    func test_sampleCount_growsWithRadius_withAMinimumOfEight() {
+        XCTAssertEqual(OutlineGeometry.sampleCount(forRadius: 1), 8)
+        XCTAssertGreaterThan(OutlineGeometry.sampleCount(forRadius: 5), OutlineGeometry.sampleCount(forRadius: 3))
+    }
+}

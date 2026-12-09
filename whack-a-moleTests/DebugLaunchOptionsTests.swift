@@ -30,6 +30,11 @@ final class DebugLaunchOptionsTests: XCTestCase {
         XCTAssertNil(options.screen)
     }
 
+    func test_showsGallery_isTrue_onlyForGalleryScreen() {
+        XCTAssertTrue(DebugLaunchOptions(environment: ["DEBUG_SCREEN": "gallery"]).showsGallery)
+        XCTAssertFalse(DebugLaunchOptions(environment: ["DEBUG_SCREEN": "game"]).showsGallery)
+    }
+
     func test_holdsOnLoading_isTrue_onlyForLoadingScreen() {
         XCTAssertTrue(DebugLaunchOptions(environment: ["DEBUG_SCREEN": "loading"]).holdsOnLoading)
         XCTAssertFalse(DebugLaunchOptions(environment: ["DEBUG_SCREEN": "menu"]).holdsOnLoading)

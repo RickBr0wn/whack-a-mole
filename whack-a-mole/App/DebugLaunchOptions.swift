@@ -6,6 +6,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case menu
     case game
     case gameover
+    case gallery
 }
 
 struct DebugLaunchOptions: Equatable, Sendable {
@@ -39,6 +40,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
     }
 
     var holdsOnLoading: Bool { screen == .loading }
+    var showsGallery: Bool { screen == .gallery }
 }
 
 @MainActor
@@ -60,7 +62,7 @@ extension AppRouter {
             startGame()
         case .gameover:
             show(DebugSampleState.gameOverViewModel(audioManager: audioManager))
-        case .loading, .menu, nil:
+        case .loading, .menu, .gallery, nil:
             break
         }
     }
