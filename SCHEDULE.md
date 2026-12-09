@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 19: New rules
 
-- [ ] **Round timer:** a 60s countdown replaces the count-up timer, with a final-10s urgency state (red pulse). Round ends at 0. Engine tests.
 - [ ] **Golden Mole:** gold variant with sparkle particles and a 0.6s window, +500, coin burst. Art + engine + tests.
 - [ ] **Ice Mole:** frosty variant that freezes the round timer for 3s on hit, with a frost-overlay effect on the timer. Art + engine + tests.
 - [ ] **Fever mode:** combo 15 triggers 8s Fever (×2 points, glowing board border, ends early on a combo break). Engine + effects + tests.

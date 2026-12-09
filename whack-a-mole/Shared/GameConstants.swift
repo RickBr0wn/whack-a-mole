@@ -11,8 +11,8 @@ enum GameConstants {
     /// How long an exploded bomb stays on the board before clearing.
     nonisolated static let bombExplodedDisplayDuration: TimeInterval = 0.6
     /// Game time freezes briefly on impact so blows feel weighty.
-    static let hitStopOnHit: TimeInterval = 0.05
-    static let hitStopOnBomb: TimeInterval = 0.12
+    nonisolated static let hitStopOnHit: TimeInterval = 0.05
+    nonisolated static let hitStopOnBomb: TimeInterval = 0.12
     nonisolated static let defaultSpawnInterval: TimeInterval = 1.0
     nonisolated static let moleHitDisplayDuration: TimeInterval = 0.3
 
@@ -27,6 +27,9 @@ enum GameConstants {
     nonisolated static let minimumMoleVisibleDuration: TimeInterval = 0.5
 
     nonisolated static let levelUpInterval: TimeInterval = 30
+    nonisolated static let roundDuration: TimeInterval = 60
+    /// The last stretch of a round, when the timer turns red and pulses.
+    nonisolated static let urgentTimeRemaining: TimeInterval = 10
     nonisolated static let bombProbabilityIncreasePerLevel: Double = 0.02
     nonisolated static let maxBombProbability: Double = 0.5
 

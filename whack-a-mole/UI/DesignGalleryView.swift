@@ -53,6 +53,12 @@ struct DesignGalleryView: View {
                         BrokenHeartView(size: 30, spread: 7, spin: 18, drop: 6)
                     }
                 }
+                section("Round timer: normal · urgent") {
+                    HStack(spacing: 24) {
+                        RoundTimerView(display: RoundTimerDisplay(timeRemaining: 42.3, elapsed: 17.7))
+                        RoundTimerView(display: RoundTimerDisplay(timeRemaining: 7.6, elapsed: 52.4))
+                    }
+                }
                 section("Comic pops") {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {

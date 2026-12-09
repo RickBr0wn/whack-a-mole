@@ -16,6 +16,8 @@ struct GameEngine: Sendable {
         var bombVisibleDuration: TimeInterval = GameConstants.defaultBombVisibleDuration
         /// How soon after appearing a hit counts as Perfect; 0 turns Perfects off.
         var perfectWindow: TimeInterval = GameConstants.perfectWindow
+        /// Length of a round; nil for an untimed round that only ends when the hearts run out.
+        var roundDuration: TimeInterval? = GameConstants.roundDuration
 
         static let standard = Configuration()
     }
@@ -28,6 +30,8 @@ struct GameEngine: Sendable {
     /// Game time still to be swallowed by the current hit-stop.
     private(set) var hitStopRemaining: TimeInterval = 0
     private(set) var hearts = GameConstants.startingHearts
+    /// Time left on the round clock, or nil for an untimed round.
+    private(set) var roundTimeRemaining: TimeInterval?
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
 
@@ -90,6 +94,7 @@ struct GameEngine: Sendable {
         remainingLifetimes.removeAll()
         elapsedTime = 0
         hitStopRemaining = 0
+        roundTimeRemaining = configuration.roundDuration
         difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
@@ -122,6 +127,15 @@ struct GameEngine: Sendable {
         var events: [GameEvent] = []
 
         elapsedTime += seconds
+        if let remaining = roundTimeRemaining {
+            let updated = remaining - seconds
+            roundTimeRemaining = max(0, updated)
+            if updated <= 1e-9 {
+                roundTimeRemaining = 0
+                state = .gameOver
+                return [.roundEnded(finalScore: score.points)]
+            }
+        }
         while elapsedTime >= nextLevelUpTime {
             difficulty = difficulty.nextLevel()
             nextLevelUpTime += configuration.levelUpInterval
