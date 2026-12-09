@@ -114,13 +114,11 @@ Write unit tests alongside every new piece of game logic. Tests live in the `wha
 
 ## Assets
 
-Characters are drawn in code, not images. The mole, Helmet Mole and Bomb Mole live in `Art/Characters/` as SwiftUI shapes (see `Design/GAME_DESIGN.md` for the art direction). Check them with `scripts/screenshots.sh characters`.
+Everything in the game is drawn in code, not images. The mole, Helmet Mole and Bomb Mole live in `Art/Characters/` as SwiftUI shapes (see `Design/GAME_DESIGN.md` for the art direction). Check them with `scripts/screenshots.sh characters`.
 
-The remaining raster imagesets in `Assets.xcassets` are temporary until the scenery is redrawn in Phase 17:
+Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the fairground scene (`Scenery/`) are vector too.
 
-- `HoleFront` -- foreground of a hole
-- `HoleBack` -- background of a hole
-- `LoadingScreenBackground` -- loading screen art
+The only remaining raster imageset in `Assets.xcassets` is `LoadingScreenBackground` (loading screen art), until the loading and menu screens are redesigned in Phase 20.
 
 Reference images using `Image("AssetName")`.
 
