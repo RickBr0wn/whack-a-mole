@@ -18,19 +18,17 @@ final class AudioManagerTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_playWhack_doesNotCrash() async {
-        let manager = AudioManager()
-        await manager.playWhack()
+    func test_play_everyCue_doesNotCrash() async {
+        let manager = AudioManager(userDefaults: userDefaults)
+        for cue in SoundCue.allCases {
+            await manager.play(cue)
+        }
     }
 
-    func test_playBombExplosion_doesNotCrash() async {
-        let manager = AudioManager()
-        await manager.playBombExplosion()
-    }
-
-    func test_playGameOver_doesNotCrash() async {
-        let manager = AudioManager()
-        await manager.playGameOver()
+    func test_everyCue_hasABundledSoundFile() {
+        for cue in SoundCue.allCases {
+            XCTAssertNotNil(Bundle.main.url(forResource: cue.resourceName, withExtension: "wav"), "\(cue)")
+        }
     }
 
     func test_init_defaultsToNotMuted() {
