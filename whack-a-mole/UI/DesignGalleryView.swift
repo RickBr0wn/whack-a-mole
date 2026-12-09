@@ -46,6 +46,20 @@ struct DesignGalleryView: View {
                         HammerView(squash: 0.72, size: 80)
                     }
                 }
+                section("Comic pops") {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
+                            ForEach(ComicWord.hitWords, id: \.self) { word in
+                                ComicBurstView(word: word, width: 62)
+                            }
+                        }
+                        HStack(spacing: 4) {
+                            ForEach([ComicWord.clank, .boom, .miss], id: \.self) { word in
+                                ComicBurstView(word: word, width: 62)
+                            }
+                        }
+                    }
+                }
                 section("SignPanel") {
                     HStack(alignment: .top, spacing: 20) {
                         SignPanel(title: "PAUSED") {
