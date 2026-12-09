@@ -27,6 +27,9 @@ enum GameConstants {
     nonisolated static let feverComboStep: Int = 15
     nonisolated static let feverDuration: TimeInterval = 8
     nonisolated static let feverPointsMultiplier: Int = 2
+    nonisolated static let accuracyBonusPerPercent: Int = 10
+    nonisolated static let pointsPerCoin: Int = 100
+    nonisolated static let coinsPerGoldenMole: Int = 5
     /// A hit this soon after a mole appears is a Perfect, worth a flat bonus.
     nonisolated static let perfectWindow: TimeInterval = 0.25
     nonisolated static let perfectBonus: Int = 50

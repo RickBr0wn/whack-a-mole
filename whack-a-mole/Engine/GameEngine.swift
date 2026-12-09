@@ -17,6 +17,8 @@ struct GameEngine: Sendable {
         var perfectWindow: TimeInterval = GameConstants.perfectWindow
         /// Length of a round; nil for an untimed round that only ends when the hearts run out.
         var roundDuration: TimeInterval? = GameConstants.roundDuration
+        /// Points per accuracy percent added when a round ends; 0 turns the bonus off.
+        var accuracyBonusPerPercent: Int = GameConstants.accuracyBonusPerPercent
 
         static let standard = Configuration()
 
@@ -42,6 +44,9 @@ struct GameEngine: Sendable {
     /// While above zero the round clock stands still.
     private(set) var roundFreezeRemaining: TimeInterval = 0
     private(set) var feverRemaining: TimeInterval = 0
+    private(set) var stats = RoundStats()
+    private(set) var endReason: RoundEndReason?
+    private var highScoreAtStart = 0
     var isFeverActive: Bool { feverRemaining > 0 }
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
@@ -106,6 +111,9 @@ struct GameEngine: Sendable {
         roundTimeRemaining = configuration.roundDuration
         roundFreezeRemaining = 0
         feverRemaining = 0
+        stats = RoundStats()
+        endReason = nil
+        highScoreAtStart = score.highScore
         difficulty = configuration.spawnDirector.difficulty(atLevel: 1)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
@@ -145,8 +153,7 @@ struct GameEngine: Sendable {
             roundTimeRemaining = max(0, updated)
             if updated <= 1e-9 {
                 roundTimeRemaining = 0
-                state = .gameOver
-                return [.roundEnded(finalScore: score.points)]
+                return endRound(.timeUp)
             }
         }
         if feverRemaining > 0 {
@@ -255,7 +262,11 @@ struct GameEngine: Sendable {
     // MARK: - Input
 
     mutating func tap(at position: GridPosition) -> [GameEvent] {
-        let events = resolveTap(at: position)
+        var events = resolveTap(at: position)
+        recordTap(events)
+        if state == .playing, hearts == 0 {
+            events += endRound(.outOfHearts)
+        }
         hitStopRemaining = max(hitStopRemaining, HitStop.duration(for: events))
         return events
     }
@@ -317,17 +328,55 @@ struct GameEngine: Sendable {
         hearts = max(0, hearts - 1)
         var events: [GameEvent] = [.bombHit(id: bomb.id, position: bomb.position), .heartLost(remaining: hearts)]
         events += registerScore(hit: false)
-        if hearts == 0 {
-            state = .gameOver
-            events.append(.roundEnded(finalScore: score.points))
-        }
         return events
+    }
+
+    /// Taps that landed on nothing new (an already-hit mole, a bomb still
+    /// rising) don't count either way.
+    private mutating func recordTap(_ events: [GameEvent]) {
+        for event in events {
+            switch event {
+            case .hit(_, let kind, _, _):
+                stats.successfulTaps += 1
+                stats.totalTaps += 1
+                stats.molesHit += 1
+                if kind == .goldenMole { stats.goldenHits += 1 }
+            case .cracked:
+                stats.successfulTaps += 1
+                stats.totalTaps += 1
+            case .emptyTap, .bombHit:
+                stats.totalTaps += 1
+            case .perfect:
+                stats.perfects += 1
+            case .spawned, .escaped, .heartLost, .comboChanged, .levelUp, .roundEnded, .feverStarted, .feverEnded:
+                break
+            }
+        }
+    }
+
+    private mutating func endRound(_ reason: RoundEndReason) -> [GameEvent] {
+        state = .gameOver
+        endReason = reason
+        let bonus = stats.accuracyPercent * configuration.accuracyBonusPerPercent
+        stats.accuracyBonus = bonus
+        score = score.adding(bonus: bonus)
+        return [.roundEnded(finalScore: score.points)]
+    }
+
+    var roundSummary: RoundSummary {
+        RoundSummary(
+            finalScore: score.points,
+            previousBest: highScoreAtStart,
+            stats: stats,
+            endReason: endReason ?? .timeUp
+        )
     }
 
     private mutating func registerScore(hit: Bool, basePoints: Int = GameConstants.basePointsPerHit) -> [GameEvent] {
         let previousCombo = score.combo
         let feverMultiplier = isFeverActive ? GameConstants.feverPointsMultiplier : 1
         score = score.adding(hit: hit, basePoints: basePoints * feverMultiplier)
+        stats.bestCombo = max(stats.bestCombo, score.combo)
         guard score.combo != previousCombo else { return [] }
         var events: [GameEvent] = [.comboChanged(from: previousCombo, to: score.combo)]
         if score.combo == 0, isFeverActive {

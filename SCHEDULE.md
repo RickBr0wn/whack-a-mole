@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 20: HUD and screen redesign
 
-- [ ] **Results screen:** replaces `GameOverView`. Shows score count-up, stars awarded one by one with a sound, accuracy %, best combo, Perfects, coins earned and a "NEW BEST!" ribbon. Solid backdrop (no HUD bleed-through). View-model tests.
 - [ ] **Main menu redesign:** vector carnival scene with a title sign, big Play `CandyButton`, mode buttons, coins and settings gear. Moles peek out of holes on the menu. Retires `LoadingScreenBackground` from the menu.
 - [ ] **Loading screen redesign:** vector title with a mole popping out of the progress bar, then delete the `LoadingScreenBackground` imageset.
 - [ ] **Countdown intro:** "3, 2, 1, WHACK!" before every round, with the engine paused until it finishes.

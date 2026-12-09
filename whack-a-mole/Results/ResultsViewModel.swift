@@ -1,0 +1,101 @@
+import Foundation
+import Observation
+
+/// When each part of the results screen appears, as a function of time since
+/// it opened: the score counts up, then the stars land one by one, then the
+/// "NEW BEST!" ribbon slaps on.
+nonisolated struct ResultsTimeline: Equatable, Sendable {
+    let finalScore: Int
+    let stars: Int
+    let isNewBest: Bool
+
+    static let countUpStart: TimeInterval = 0.35
+    static let countUpDuration: TimeInterval = 1.1
+    static let starGap: TimeInterval = 0.4
+
+    func displayedScore(at elapsed: TimeInterval) -> Int {
+        let progress = min(1, max(0, (elapsed - Self.countUpStart) / Self.countUpDuration))
+        let eased = 1 - pow(1 - progress, 3)
+        return Int((Double(finalScore) * eased).rounded(.down))
+    }
+
+    func starRevealTime(_ index: Int) -> TimeInterval {
+        Self.countUpStart + Self.countUpDuration + 0.15 + Double(index) * Self.starGap
+    }
+
+    func revealedStars(at elapsed: TimeInterval) -> Int {
+        (0..<stars).filter { elapsed >= starRevealTime($0) }.count
+    }
+
+    var ribbonTime: TimeInterval { starRevealTime(stars) + 0.05 }
+
+    func showsRibbon(at elapsed: TimeInterval) -> Bool {
+        isNewBest && elapsed >= ribbonTime
+    }
+
+    var totalDuration: TimeInterval { ribbonTime + 0.3 }
+}
+
+@MainActor
+@Observable
+final class ResultsViewModel {
+    let summary: RoundSummary
+    let thresholds: StarThresholds
+    let timeline: ResultsTimeline
+    private(set) var openedAt: Date
+
+    init(summary: RoundSummary, thresholds: StarThresholds = .standard, openedAt: Date = .now) {
+        self.summary = summary
+        self.thresholds = thresholds
+        self.openedAt = openedAt
+        self.timeline = ResultsTimeline(
+            finalScore: summary.finalScore,
+            stars: thresholds.stars(for: summary.finalScore),
+            isNewBest: summary.isNewBest
+        )
+    }
+
+    var title: String {
+        switch summary.endReason {
+        case .timeUp: "TIME'S UP!"
+        case .outOfHearts: "OUT OF HEARTS!"
+        }
+    }
+
+    var stars: Int { timeline.stars }
+    var accuracyText: String { "\(summary.stats.accuracyPercent)%" }
+    var bestComboText: String { "\(summary.stats.bestCombo)" }
+    var perfectsText: String { "\(summary.stats.perfects)" }
+    var coinsText: String { "+\(summary.coinsEarned)" }
+
+    /// The score you'd need for the next star, or nil once you have all three.
+    var nextStarTarget: Int? {
+        [thresholds.one, thresholds.two, thresholds.three].first { summary.finalScore < $0 }
+    }
+
+    func elapsed(at date: Date) -> TimeInterval {
+        date.timeIntervalSince(openedAt)
+    }
+
+    /// Jump straight to the end of the reveal, for an impatient tap.
+    func skip(now: Date = .now) {
+        guard elapsed(at: now) < timeline.totalDuration else { return }
+        openedAt = now.addingTimeInterval(-timeline.totalDuration)
+    }
+}
+
+extension ResultsViewModel {
+    /// A strong round that set a new best, already fully revealed.
+    static var preview: ResultsViewModel {
+        var stats = RoundStats()
+        stats.successfulTaps = 87
+        stats.totalTaps = 94
+        stats.molesHit = 81
+        stats.bestCombo = 34
+        stats.perfects = 12
+        stats.goldenHits = 2
+        stats.accuracyBonus = 920
+        let summary = RoundSummary(finalScore: 24_650, previousBest: 19_200, stats: stats, endReason: .timeUp)
+        return ResultsViewModel(summary: summary, openedAt: .distantPast)
+    }
+}

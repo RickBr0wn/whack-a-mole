@@ -34,6 +34,7 @@ final class GameViewModel {
     var bombs: [BombModel] { engine.bombs }
     var elapsedTime: TimeInterval { engine.elapsedTime }
     var hearts: Int { engine.hearts }
+    var roundSummary: RoundSummary { engine.roundSummary }
     var fever: FeverDisplay {
         FeverDisplay(remaining: engine.feverRemaining, duration: GameConstants.feverDuration)
     }
@@ -71,6 +72,14 @@ final class GameViewModel {
 
     /// A paused round keeps its state but ignores taps and stops the clock.
     private(set) var isPaused = false
+    /// Set when a round ends; cleared when the next one starts.
+    private(set) var results: ResultsViewModel?
+
+    #if DEBUG
+    func showResults(_ results: ResultsViewModel) {
+        self.results = results
+    }
+    #endif
 
     func pause() {
         guard state == .playing, !isPaused else { return }
@@ -87,6 +96,7 @@ final class GameViewModel {
     func start() {
         guard state != .playing else { return }
         isPaused = false
+        results = nil
         clearOccupantViewModels()
         engine.start()
         scoreViewModel.apply(engine.score)
@@ -175,6 +185,7 @@ final class GameViewModel {
                 bombViewModels[id]?.explode()
             case .roundEnded:
                 loop.stop()
+                results = ResultsViewModel(summary: engine.roundSummary)
             case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
                 break
             }

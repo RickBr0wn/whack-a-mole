@@ -13,7 +13,8 @@ final class GameEngineTests: XCTestCase {
         hatMoleProbability: Double = 0.2,
         highScore: Int = 0,
         perfectWindow: TimeInterval = 0,
-        roundDuration: TimeInterval? = nil
+        roundDuration: TimeInterval? = nil,
+        accuracyBonusPerPercent: Int = 0
     ) -> GameEngine {
         var configuration = GameEngine.Configuration()
         configuration.spawnTable = SpawnTable.classic.withWeights(
@@ -21,6 +22,7 @@ final class GameEngineTests: XCTestCase {
         )
         configuration.perfectWindow = perfectWindow
         configuration.roundDuration = roundDuration
+        configuration.accuracyBonusPerPercent = accuracyBonusPerPercent
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: seed), highScore: highScore)
         engine.start()
         return engine
