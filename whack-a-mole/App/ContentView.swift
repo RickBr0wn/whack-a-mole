@@ -24,6 +24,8 @@ struct ContentView: View {
             CharacterGalleryView()
         } else if debugOptions.screen == .lineup {
             CharacterLineupView()
+        } else if debugOptions.screen == .icon {
+            AppIconPreviewScreen(exportDirectory: debugOptions.iconExportDirectory)
         } else {
             screens
         }
