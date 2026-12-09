@@ -15,9 +15,13 @@ final class MoleViewModel {
     var isIdleAnimating: Bool { !mole.isHit }
 
     var headgear: MoleHeadgear {
-        switch mole.variant {
+        Self.headgear(for: mole.variant, dented: mole.isCracked || mole.isHit)
+    }
+
+    nonisolated static func headgear(for variant: MoleVariant, dented: Bool = false) -> MoleHeadgear {
+        switch variant {
         case .plain: .hardHat
-        case .helmet: .armyHelmet(dented: mole.isCracked || mole.isHit)
+        case .helmet: .armyHelmet(dented: dented)
         case .golden: .none
         case .ice: .snowCap
         }

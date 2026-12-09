@@ -19,7 +19,7 @@ struct CharacterGalleryView: View {
                 MoleCharacterView(headgear: .armyHelmet(dented: false), size: 72)
                 MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 72)
                 MoleCharacterView(expression: .hit, headgear: .armyHelmet(dented: true), size: 72)
-                InHolePreview(size: 68) {
+                OccupantInHoleView(size: 68) {
                     MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 68)
                 }
             }
@@ -28,7 +28,7 @@ struct CharacterGalleryView: View {
                 MoleCharacterView(headgear: .none, coat: .gold, hasSparkles: true, size: 72)
                 MoleCharacterView(expression: .surprised, headgear: .none, coat: .gold, hasSparkles: true, size: 72)
                 MoleCharacterView(expression: .hit, headgear: .none, coat: .gold, size: 72)
-                InHolePreview(size: 68) {
+                OccupantInHoleView(size: 68) {
                     MoleCharacterView(headgear: .none, coat: .gold, hasSparkles: true, size: 68)
                 }
             }
@@ -37,7 +37,7 @@ struct CharacterGalleryView: View {
                 MoleCharacterView(headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 72)
                 MoleCharacterView(expression: .surprised, headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 72)
                 MoleCharacterView(expression: .hit, headgear: .snowCap, coat: .ice, size: 72)
-                InHolePreview(size: 68) {
+                OccupantInHoleView(size: 68) {
                     MoleCharacterView(headgear: .snowCap, coat: .ice, hasFrostBreath: true, size: 68)
                 }
             }
@@ -46,27 +46,27 @@ struct CharacterGalleryView: View {
                 BombMoleCharacterView(size: 72)
                 BombMoleCharacterView(eyesGlowing: false, sparkScale: 0.75, size: 72)
                 BombMoleCharacterView(expression: .exploded, size: 72)
-                InHolePreview(size: 68) { BombMoleCharacterView(size: 68) }
+                OccupantInHoleView(size: 68) { BombMoleCharacterView(size: 68) }
                     .blur(radius: 5)
-                InHolePreview(size: 68) { MoleCharacterView(size: 68) }
+                OccupantInHoleView(size: 68) { MoleCharacterView(size: 68) }
                     .blur(radius: 5)
-                InHolePreview(size: 68) { MoleCharacterView(headgear: .armyHelmet(dented: false), size: 68) }
+                OccupantInHoleView(size: 68) { MoleCharacterView(headgear: .armyHelmet(dented: false), size: 68) }
                     .blur(radius: 5)
             }
             label("In a hole (board size)")
             HStack(spacing: 28) {
                 ForEach([MoleExpression.idle, .surprised, .hit], id: \.self) { expression in
-                    InHolePreview(size: 68) {
+                    OccupantInHoleView(size: 68) {
                         MoleCharacterView(expression: expression, size: 68)
                     }
                 }
-                InHolePreview(size: 70) {
+                OccupantInHoleView(size: 70) {
                     MoleCharacterView(size: 70)
                 }
-                InHolePreview(size: 68) {
+                OccupantInHoleView(size: 68) {
                     BombMoleCharacterView(size: 68)
                 }
-                InHolePreview(size: 68) {
+                OccupantInHoleView(size: 68) {
                     BombMoleCharacterView(expression: .exploded, size: 68)
                 }
             }
@@ -85,28 +85,6 @@ struct CharacterGalleryView: View {
 }
 
 /// Mirrors the board cell's layering (hole back, clipped occupant, hole front).
-private struct InHolePreview<Occupant: View>: View {
-    let size: CGFloat
-    @ViewBuilder var occupant: Occupant
-
-    var body: some View {
-        let holeHeight = size / HoleGeometry.aspectRatio
-        let holeTop = (size - holeHeight) / 2
-        ZStack(alignment: .top) {
-            HoleBackView()
-                .frame(width: size, height: holeHeight).offset(y: holeTop)
-            occupant
-                .frame(width: size, height: holeTop + holeHeight - 2, alignment: .top)
-                .padding(.top, size * 0.35)
-                .clipped()
-                .offset(y: -size * 0.35)
-            HoleFrontView()
-                .frame(width: size, height: holeHeight).offset(y: holeTop)
-        }
-        .frame(width: size, height: size, alignment: .top)
-    }
-}
-
 #Preview {
     CharacterGalleryView()
 }
