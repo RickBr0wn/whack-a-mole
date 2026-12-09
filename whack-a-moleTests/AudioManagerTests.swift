@@ -21,7 +21,7 @@ final class AudioManagerTests: XCTestCase {
     func test_play_everyCue_doesNotCrash() async {
         let manager = AudioManager(userDefaults: userDefaults)
         for cue in SoundCue.allCases {
-            await manager.play(cue)
+            await manager.play(SoundRequest(cue: cue))
         }
     }
 

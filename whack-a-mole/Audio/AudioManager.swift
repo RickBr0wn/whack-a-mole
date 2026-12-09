@@ -1,7 +1,7 @@
 import Foundation
 
-/// Plays sound cues through the synthesizer, and remembers whether the
-/// player has muted the game.
+/// The audio front door: plays sound cues and music through the synthesizer,
+/// and owns the player's mute setting so nothing else has to check it.
 actor AudioManager: SoundPlaying, MusicPlaying {
     nonisolated static let isMutedKey = "isSoundMuted"
 
@@ -44,10 +44,6 @@ actor AudioManager: SoundPlaying, MusicPlaying {
         for note in SoundBank.notes(for: request.cue) {
             await synth.play(note.patch, pitch: pitch, delay: note.delay)
         }
-    }
-
-    func play(_ cue: SoundCue) async {
-        await play(SoundRequest(cue: cue))
     }
 
     /// The engine starts on the first sound rather than at launch, so a
