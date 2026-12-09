@@ -8,6 +8,7 @@ final class GameViewModel {
     let scoreViewModel: ScoreViewModel
     private(set) var lastScorePop: ScorePopEvent?
     private(set) var lastStrike: HammerStrike?
+    private(set) var effectLog = BoardEffectLog()
 
     @ObservationIgnored
     private let loop: GameLoop
@@ -112,6 +113,7 @@ final class GameViewModel {
     private func handle(_ events: [GameEvent]) {
         guard !events.isEmpty else { return }
         scoreViewModel.apply(engine.score)
+        effectLog.record(events)
 
         for event in events {
             switch event {

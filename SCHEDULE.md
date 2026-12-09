@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 18: Juice
 
-- [ ] **Hit particles:** `Canvas`-based particle system in `Effects/` (stars + dirt chunks on hit, dust on miss), driven by `GameEvent`. Particle model tested (lifetime, velocity, gravity).
 - [ ] **Comic pops:** "POW!", "BONK!", "OW!", "MISS" speech-burst shapes on hits and misses, replacing the plain `+N` score pop. Points still float up.
 - [ ] **Screen shake:** `EffectsViewModel` trauma-based shake (trauma decays, offset = trauma²) on bomb hit and King Mole hits. Tested.
 - [ ] **Haptics:** `HapticsDirector` maps `GameEvent` to haptics per the Design Bible, with a settings toggle stored for later. Tests on the mapping.
