@@ -24,7 +24,11 @@ struct GameBoardView: View {
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
+            .overlay {
+                HammerLayer(strike: viewModel.lastStrike, layout: layout, container: geometry.size)
+            }
         }
+        .sensoryFeedback(.impact(weight: .medium), trigger: viewModel.lastStrike?.id)
     }
 
     @ViewBuilder
@@ -64,8 +68,10 @@ struct GameBoardView: View {
         }
         .frame(width: size, height: size * BoardLayout.cellHeightRatio, alignment: .top)
         .contentShape(Rectangle())
-        .onTapGesture {
-            viewModel.handleTap(at: position)
+        .onTapDown { location in
+            let cellHeight = size * BoardLayout.cellHeightRatio
+            let touch = CGPoint(x: location.x / size, y: location.y / max(cellHeight, 1))
+            viewModel.handleTap(at: position, touch: touch)
         }
     }
 }
@@ -155,6 +161,40 @@ private struct HoleOccupantView: View {
                     displayedMole = nil
                 }
             }
+        }
+    }
+}
+
+/// Draws a hammer swing for each recent strike, at the finger's point (or the
+/// hole's centre for taps without one).
+private struct HammerLayer: View {
+    let strike: HammerStrike?
+    let layout: BoardLayout
+    let container: CGSize
+
+    @State private var queue = HammerStrikeQueue()
+
+    var body: some View {
+        let hammerSize = layout.cellWidth * 0.9
+        ZStack {
+            ForEach(queue.strikes) { strike in
+                let point = layout.strikePoint(
+                    column: strike.position.column,
+                    row: strike.position.row,
+                    touch: strike.touch,
+                    in: container
+                )
+                HammerSwingView(size: hammerSize)
+                    .position(
+                        x: point.x + (0.5 - HammerView.impactPoint.x) * hammerSize,
+                        y: point.y + (0.5 - HammerView.impactPoint.y) * hammerSize
+                    )
+            }
+        }
+        .frame(width: container.width, height: container.height)
+        .allowsHitTesting(false)
+        .onChange(of: strike) { _, newStrike in
+            if let newStrike { queue.add(newStrike) }
         }
     }
 }

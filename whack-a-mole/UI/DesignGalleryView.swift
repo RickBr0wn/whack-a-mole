@@ -39,6 +39,13 @@ struct DesignGalleryView: View {
                         }
                     }
                 }
+                section("Hammer: raised · impact · squash") {
+                    HStack(spacing: 18) {
+                        HammerView(angle: HammerSwingCurve.raisedAngle, size: 80)
+                        HammerView(size: 80)
+                        HammerView(squash: 0.72, size: 80)
+                    }
+                }
                 section("SignPanel") {
                     HStack(alignment: .top, spacing: 20) {
                         SignPanel(title: "PAUSED") {

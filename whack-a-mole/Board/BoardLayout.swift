@@ -35,6 +35,23 @@ nonisolated struct BoardLayout: Equatable, Sendable {
         cellWidth = min(byWidth, byHeight)
     }
 
+    /// Top-left corner of a cell when the grid is centred in `container`.
+    func cellOrigin(column: Int, row: Int, in container: CGSize) -> CGPoint {
+        let grid = gridSize
+        return CGPoint(
+            x: (container.width - grid.width) / 2 + CGFloat(column) * (cellWidth + horizontalSpacing),
+            y: (container.height - grid.height) / 2 + CGFloat(row) * (cellHeight + verticalSpacing)
+        )
+    }
+
+    /// Where a strike lands: the finger's point if there was one, otherwise
+    /// the centre of the hole.
+    func strikePoint(column: Int, row: Int, touch: CGPoint?, in container: CGSize) -> CGPoint {
+        let origin = cellOrigin(column: column, row: row, in: container)
+        let unit = touch ?? CGPoint(x: 0.5, y: 0.5 / Self.cellHeightRatio)
+        return CGPoint(x: origin.x + unit.x * cellWidth, y: origin.y + unit.y * cellHeight)
+    }
+
     /// Width of the grid whose height exactly fills `height`.
     static func gridWidth(forHeight height: CGFloat, columns: Int, rows: Int) -> CGFloat {
         BoardLayout(fitting: CGSize(width: .greatestFiniteMagnitude, height: height), columns: columns, rows: rows)

@@ -256,3 +256,44 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.scoreViewModel.points, 600)
     }
 }
+
+@MainActor
+final class GameViewModelStrikeTests: XCTestCase {
+
+    private func makeViewModel() -> GameViewModel {
+        GameViewModel(
+            scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
+            loop: GameLoop(clock: ManualFrameClock())
+        )
+    }
+
+    func test_tap_recordsAStrike_withItsTouch() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+
+        viewModel.handleTap(at: GridPosition(column: 1, row: 2), touch: CGPoint(x: 0.3, y: 0.6))
+
+        XCTAssertEqual(viewModel.lastStrike?.position, GridPosition(column: 1, row: 2))
+        XCTAssertEqual(viewModel.lastStrike?.touch, CGPoint(x: 0.3, y: 0.6))
+    }
+
+    func test_eachTap_isANewStrike() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+
+        viewModel.handleTap(at: GridPosition(column: 0, row: 0))
+        let first = viewModel.lastStrike?.id
+        viewModel.handleTap(at: GridPosition(column: 0, row: 0))
+
+        XCTAssertNotEqual(viewModel.lastStrike?.id, first)
+    }
+
+    func test_noStrike_whenNotPlaying() {
+        let viewModel = makeViewModel()
+
+        viewModel.handleTap(at: GridPosition(column: 0, row: 0))
+
+        XCTAssertNil(viewModel.lastStrike)
+    }
+}
