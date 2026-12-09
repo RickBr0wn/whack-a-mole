@@ -49,6 +49,7 @@ final class GameEngineTests: XCTestCase {
         _ = engine.advance(by: GameConstants.levelUpInterval)
         let bombSpot = engine.freePositions[0]
         engine.spawnBomb(at: bombSpot)
+        _ = engine.advance(by: GameConstants.bombRiseDuration)
         _ = engine.tap(at: bombSpot)
         let highScore = engine.score.highScore
 
@@ -380,6 +381,7 @@ final class GameEngineTests: XCTestCase {
         _ = engine.tap(at: centre)
         engine.spawnBomb(at: topLeft)
         let bomb = engine.bombs[0]
+        _ = engine.advance(by: GameConstants.bombRiseDuration)
 
         let events = engine.tap(at: topLeft)
 
@@ -391,11 +393,50 @@ final class GameEngineTests: XCTestCase {
     func test_afterGameOver_timeAndTapsAreIgnored() {
         var engine = makeEngine()
         engine.spawnBomb(at: topLeft)
+        _ = engine.advance(by: GameConstants.bombRiseDuration)
         _ = engine.tap(at: topLeft)
+        let elapsedAtGameOver = engine.elapsedTime
 
         XCTAssertTrue(engine.advance(by: 5).isEmpty)
         XCTAssertTrue(engine.tap(at: centre).isEmpty)
-        XCTAssertEqual(engine.elapsedTime, 0)
+        XCTAssertEqual(engine.elapsedTime, elapsedAtGameOver)
+    }
+
+    // MARK: - Bomb telegraph
+
+    func test_tapOnRisingBomb_isIgnored_andKeepsCombo() {
+        var engine = makeEngine()
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: centre)
+        engine.spawnBomb(at: topLeft)
+        _ = engine.advance(by: GameConstants.bombRiseDuration / 2)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(events.isEmpty)
+        XCTAssertEqual(engine.state, .playing)
+        XCTAssertFalse(engine.bombs[0].isExploded)
+        XCTAssertEqual(engine.score.combo, 1)
+    }
+
+    func test_bombArms_onceFullyRisen() {
+        var engine = makeEngine()
+        engine.spawnBomb(at: topLeft)
+        XCTAssertFalse(engine.isBombArmed(engine.bombs[0]))
+
+        _ = engine.advance(by: GameConstants.bombRiseDuration)
+
+        XCTAssertTrue(engine.isBombArmed(engine.bombs[0]))
+    }
+
+    func test_tapOnArmedBomb_detonates() {
+        var engine = makeEngine()
+        engine.spawnBomb(at: topLeft)
+        _ = engine.advance(by: GameConstants.bombRiseDuration)
+
+        _ = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.state, .gameOver)
     }
 
     // MARK: - UUID

@@ -62,6 +62,7 @@ final class GameViewModelTests: XCTestCase {
         viewModel.spawnMole(at: topLeft)
         viewModel.handleTap(at: topLeft)
         viewModel.spawnBomb(at: centre)
+        viewModel.advance(by: GameConstants.bombRiseDuration)
         viewModel.handleTap(at: centre)
 
         viewModel.start()
@@ -217,6 +218,7 @@ final class GameViewModelTests: XCTestCase {
         viewModel.start()
         viewModel.spawnBomb(at: centre)
         let bombViewModel = viewModel.bombViewModel(for: viewModel.bombs[0])
+        viewModel.advance(by: GameConstants.bombRiseDuration)
 
         viewModel.handleTap(at: centre)
 
