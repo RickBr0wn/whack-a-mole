@@ -61,9 +61,8 @@ final class GameViewModelTests: XCTestCase {
         viewModel.start()
         viewModel.spawnMole(at: topLeft)
         viewModel.handleTap(at: topLeft)
-        viewModel.spawnBomb(at: centre)
-        viewModel.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnHit)
-        viewModel.handleTap(at: centre)
+        viewModel.advance(by: GameConstants.hitStopOnHit)
+        loseAllHearts(viewModel)
 
         viewModel.start()
 
@@ -215,7 +214,7 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.scoreViewModel.combo, 0)
     }
 
-    func test_tapOnBomb_explodesBombViewModel_endsGame_andStopsLoop() {
+    func test_tapOnBomb_explodesBombViewModel_andCostsAHeart() {
         let viewModel = makeViewModel()
         viewModel.start()
         viewModel.spawnBomb(at: centre)
@@ -225,8 +224,29 @@ final class GameViewModelTests: XCTestCase {
         viewModel.handleTap(at: centre)
 
         XCTAssertTrue(bombViewModel.isExploded)
+        XCTAssertEqual(viewModel.hearts, GameConstants.startingHearts - 1)
+        XCTAssertEqual(viewModel.state, .playing)
+        XCTAssertTrue(loop.isRunning)
+    }
+
+    func test_losingAllHearts_endsGame_andStopsLoop() {
+        let viewModel = makeViewModel()
+        viewModel.start()
+
+        loseAllHearts(viewModel)
+
+        XCTAssertEqual(viewModel.hearts, 0)
         XCTAssertEqual(viewModel.state, .gameOver)
         XCTAssertFalse(loop.isRunning)
+    }
+
+    private func loseAllHearts(_ viewModel: GameViewModel) {
+        let spots = [GridPosition(column: 2, row: 2), GridPosition(column: 0, row: 2), GridPosition(column: 2, row: 0)]
+        for spot in spots.prefix(GameConstants.startingHearts) {
+            viewModel.spawnBomb(at: spot)
+            viewModel.advance(by: GameConstants.bombRiseDuration + GameConstants.hitStopOnBomb)
+            viewModel.handleTap(at: spot)
+        }
     }
 
     func test_scoreViewModel_persistsNewHighScore() {

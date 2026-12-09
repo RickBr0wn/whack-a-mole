@@ -19,6 +19,7 @@ struct GameView: View {
                 HStack(spacing: 12) {
                     SignPanel {
                         VStack(alignment: .leading, spacing: 10) {
+                            HeartsView(hearts: viewModel.hearts)
                             Text(String(format: "Time: %.1fs", viewModel.elapsedTime))
                                 .font(.carnivalBody.monospacedDigit())
                             ScoreView(viewModel: viewModel.scoreViewModel)

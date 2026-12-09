@@ -7,6 +7,9 @@ enum GameConstants {
     nonisolated static let defaultMoleVisibleDuration: TimeInterval = 1.5
     nonisolated static let defaultBombVisibleDuration: TimeInterval = 2.0
     nonisolated static let bombRiseDuration: TimeInterval = 0.25
+    nonisolated static let startingHearts = 3
+    /// How long an exploded bomb stays on the board before clearing.
+    nonisolated static let bombExplodedDisplayDuration: TimeInterval = 0.6
     /// Game time freezes briefly on impact so blows feel weighty.
     static let hitStopOnHit: TimeInterval = 0.05
     static let hitStopOnBomb: TimeInterval = 0.12

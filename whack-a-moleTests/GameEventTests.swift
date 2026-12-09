@@ -26,6 +26,7 @@ final class GameEventTests: XCTestCase {
         XCTAssertNil(GameEvent.comboChanged(from: 1, to: 2).position)
         XCTAssertNil(GameEvent.levelUp(level: 2).position)
         XCTAssertNil(GameEvent.roundEnded(finalScore: 900).position)
+        XCTAssertNil(GameEvent.heartLost(remaining: 2).position)
     }
 
     func test_isComboBreak_isTrue_whenComboDropsToZero() {
