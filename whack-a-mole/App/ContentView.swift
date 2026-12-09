@@ -40,7 +40,7 @@ struct ContentView: View {
                     .task { await launch() }
             case .menu:
                 if let menuViewModel = router.menuViewModel {
-                    MenuView(viewModel: menuViewModel, onStart: router.showStageMap, onSettings: router.showSettings)
+                    MenuView(viewModel: menuViewModel, onStart: router.showStageMap, onEndless: router.startEndless, onSettings: router.showSettings)
                         .transition(.opacity)
                 }
             case .stageMap:

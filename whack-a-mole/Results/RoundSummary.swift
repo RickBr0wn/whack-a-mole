@@ -57,4 +57,7 @@ nonisolated struct StarThresholds: Equatable, Sendable {
     /// skilled bot: 0.15-0.4s reactions, never taps a bomb) the median was
     /// about 30,000, so a strong player earns two stars and a great round three.
     static let standard = StarThresholds(one: 8_000, two: 20_000, three: 35_000)
+
+    /// Endless has no clock, so a score here also measures how long you lasted.
+    static let endless = StarThresholds(one: 15_000, two: 40_000, three: 80_000)
 }

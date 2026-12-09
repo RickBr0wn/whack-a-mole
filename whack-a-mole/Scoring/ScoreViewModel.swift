@@ -32,6 +32,11 @@ final class ScoreViewModel {
         score = ScoreModel(points: score.points, combo: score.combo, highScore: saved)
     }
 
+    /// Switches to another mode's best, which may be lower than the current one.
+    func setHighScore(_ best: Int) {
+        score = ScoreModel(points: score.points, combo: score.combo, highScore: best)
+    }
+
     func resetHighScore() {
         score = ScoreModel(points: score.points, combo: score.combo, highScore: 0)
     }
