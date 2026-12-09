@@ -88,7 +88,7 @@ struct BombMoleCharacterView: View {
                         .frame(width: size * 0.035, height: size * 0.035)
                 }
                 .frame(width: size * 0.12, height: size * 0.11)
-                .shadow(color: eyesGlowing ? Theme.tentRed.opacity(0.9) : .clear, radius: size * 0.04)
+                .shadow(color: eyesGlowing ? Theme.tentRed.opacity(0.9) : .clear, radius: eyesGlowing ? size * 0.04 : 0)
             Capsule()
                 .fill(Theme.outline)
                 .frame(width: size * 0.15, height: size * 0.035)

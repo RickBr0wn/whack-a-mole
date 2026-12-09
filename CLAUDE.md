@@ -120,6 +120,10 @@ Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the
 
 There are no hand-made raster images: `Assets.xcassets` holds only the app icon and accent colour. The icon PNGs are rendered from `AppIcon/AppIconView.swift`: change the view, then run `scripts/render-app-icon.sh` to regenerate them. Add new art as SwiftUI shapes, not imagesets.
 
+## Performance
+
+Profile with Time Profiler on the simulator: launch with `DEBUG_SCREEN=game DEBUG_AUTOPLAY=expert` (a bot that never misses, so Fever runs most of the round). Avoid effects that SwiftUI renders on the CPU every frame: `.blur`, a `.shadow` with a non-zero radius on animating content (use radius 0 when a glow is off), `.contentTransition(.numericText)` on outlined text, and gradients that change every frame without `.drawingGroup()`.
+
 ## Localisation
 
 The app ships in English, Spanish and French from `whack-a-mole/Localizable.xcstrings`.

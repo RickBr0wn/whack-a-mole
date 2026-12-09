@@ -20,11 +20,16 @@ struct CarnivalBackgroundView: View {
                     endPoint: UnitPoint(x: 0.5, y: 0.65)
                 )
 
-                Circle()
-                    .fill(Theme.gold.opacity(0.9))
-                    .frame(width: size.height * 0.22)
-                    .shadow(color: Theme.gold.opacity(0.6), radius: 24)
-                    .position(x: size.width * 0.12, y: size.height * 0.2)
+                let sun = size.height * 0.22
+                ZStack {
+                    Circle()
+                        .fill(RadialGradient(colors: [Theme.gold.opacity(0.6), Theme.gold.opacity(0)], center: .center, startRadius: sun * 0.4, endRadius: sun * 0.5 + 30))
+                        .frame(width: sun + 60, height: sun + 60)
+                    Circle()
+                        .fill(Theme.gold.opacity(0.9))
+                        .frame(width: sun)
+                }
+                .position(x: size.width * 0.12, y: size.height * 0.2)
 
                 TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
                     let elapsed = timeline.date.timeIntervalSince(startedAt)

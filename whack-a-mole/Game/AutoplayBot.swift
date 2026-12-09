@@ -17,6 +17,9 @@ struct AutoplayBot: Sendable {
         var followUpDelay: TimeInterval = 0.12
 
         static let human = Skill()
+        /// Never misses, so combos keep climbing into Fever: for profiling
+        /// the busiest rounds.
+        static let expert = Skill(reactionRange: 0.12...0.25, missChance: 0)
     }
 
     let skill: Skill

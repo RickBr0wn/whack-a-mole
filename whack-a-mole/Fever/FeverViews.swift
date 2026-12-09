@@ -15,11 +15,15 @@ struct FeverGlowView: View {
                 angle: .degrees(time * 160)
             )
             let flicker = isEnding ? 0.45 + 0.55 * abs(sin(time * 12)) : 1
+            // Plain gold strokes fake the glow (a blur would be recomputed
+            // every frame), and drawingGroup shades the spinning gradient on
+            // the GPU instead of the CPU.
             ZStack {
-                shape.strokeBorder(gradient, lineWidth: 7)
-                    .blur(radius: 9)
+                shape.strokeBorder(Theme.gold.opacity(0.2), lineWidth: 18)
+                shape.strokeBorder(Theme.gold.opacity(0.35), lineWidth: 12)
                 shape.strokeBorder(gradient, lineWidth: 5)
             }
+            .drawingGroup()
             .padding(-5)
             .opacity(flicker)
         }
