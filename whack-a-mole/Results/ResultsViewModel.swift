@@ -40,7 +40,12 @@ nonisolated struct ResultsTimeline: Equatable, Sendable {
         isNewBest && elapsed >= ribbonTime
     }
 
-    var totalDuration: TimeInterval { ribbonTime + 0.3 }
+    /// Coins start flying once the stars and ribbon have had their moment.
+    var coinFlightStart: TimeInterval { ribbonTime + (isNewBest ? 0.35 : 0.1) }
+
+    func totalDuration(coinFlight: CoinFlight) -> TimeInterval {
+        max(ribbonTime + 0.3, coinFlight.endTime + 0.1)
+    }
 }
 
 @MainActor
@@ -49,17 +54,26 @@ final class ResultsViewModel {
     let summary: RoundSummary
     let thresholds: StarThresholds
     let timeline: ResultsTimeline
+    let coinFlight: CoinFlight
     private(set) var openedAt: Date
 
-    init(summary: RoundSummary, thresholds: StarThresholds = .standard, openedAt: Date = .now) {
+    init(summary: RoundSummary, walletBefore: Int = 0, thresholds: StarThresholds = .standard, openedAt: Date = .now) {
         self.summary = summary
         self.thresholds = thresholds
         self.openedAt = openedAt
-        self.timeline = ResultsTimeline(
+        let timeline = ResultsTimeline(
             finalScore: summary.finalScore,
             stars: thresholds.stars(for: summary.finalScore),
             isNewBest: summary.isNewBest
         )
+        self.timeline = timeline
+        self.coinFlight = CoinFlight(earned: summary.coinsEarned, walletBefore: walletBefore, start: timeline.coinFlightStart)
+    }
+
+    var totalDuration: TimeInterval { timeline.totalDuration(coinFlight: coinFlight) }
+
+    func walletText(at elapsed: TimeInterval) -> String {
+        HUDFormatting.score(coinFlight.displayedWallet(at: elapsed))
     }
 
     var title: String {
@@ -86,8 +100,8 @@ final class ResultsViewModel {
 
     /// Jump straight to the end of the reveal, for an impatient tap.
     func skip(now: Date = .now) {
-        guard elapsed(at: now) < timeline.totalDuration else { return }
-        openedAt = now.addingTimeInterval(-timeline.totalDuration)
+        guard elapsed(at: now) < totalDuration else { return }
+        openedAt = now.addingTimeInterval(-totalDuration)
     }
 }
 
@@ -103,6 +117,6 @@ extension ResultsViewModel {
         stats.goldenHits = 2
         stats.accuracyBonus = 920
         let summary = RoundSummary(finalScore: 24_650, previousBest: 19_200, stats: stats, endReason: .timeUp)
-        return ResultsViewModel(summary: summary, openedAt: .distantPast)
+        return ResultsViewModel(summary: summary, walletBefore: 1_180, openedAt: .distantPast)
     }
 }

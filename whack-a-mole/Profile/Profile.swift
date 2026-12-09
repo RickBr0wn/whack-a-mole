@@ -88,6 +88,7 @@ nonisolated struct Profile: Codable, Equatable, Sendable {
 
     mutating func recordRound(_ summary: RoundSummary, mode: GameMode) {
         recordBest(summary.finalScore, for: mode)
+        coins += summary.coinsEarned
         stats.roundsPlayed += 1
         stats.molesWhacked += summary.stats.molesHit
         stats.goldenMolesHit += summary.stats.goldenHits

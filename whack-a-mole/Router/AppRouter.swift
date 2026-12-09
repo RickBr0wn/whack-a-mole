@@ -4,7 +4,7 @@ import Observation
 @Observable
 @MainActor
 final class AppRouter {
-    typealias GameViewModelFactory = (ScoreViewModel, AudioManager, AppSettings) -> GameViewModel
+    typealias GameViewModelFactory = (ScoreViewModel, AudioManager, AppSettings, Wallet) -> GameViewModel
 
     private(set) var screen: AppScreen = .loading
     private(set) var menuViewModel: MenuViewModel?
@@ -16,6 +16,7 @@ final class AppRouter {
     let scoreViewModel: ScoreViewModel
     let profileStore: ProfileStore
     let settings = AppSettings()
+    let wallet = Wallet()
     /// The profile as last loaded or saved.
     private(set) var profile = Profile()
 
@@ -36,8 +37,8 @@ final class AppRouter {
             await store.update { $0.settings.isMuted = muted }
         })
         self.scoreViewModel = scoreViewModel ?? ScoreViewModel()
-        self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager, settings in
-            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard, settings: settings)
+        self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager, settings, wallet in
+            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard, settings: settings, wallet: wallet)
         }
     }
 
@@ -60,6 +61,7 @@ final class AppRouter {
         }
         await audioManager.restoreMuted(saved.settings.isMuted)
         settings.restore(saved.settings)
+        wallet.restore(saved.coins)
         await audioManager.setVolumes(music: saved.settings.musicVolume, effects: saved.settings.effectsVolume)
         settings.onChange = { [weak self] values in self?.settingsChanged(values) }
     }
@@ -91,6 +93,7 @@ final class AppRouter {
     /// Wipes coins, stars, bests and stats but keeps the player's settings.
     func resetProgress() {
         scoreViewModel.resetHighScore()
+        wallet.restore(0)
         let store = profileStore
         Task {
             profile = await store.update { profile in
@@ -108,10 +111,11 @@ final class AppRouter {
     }
 
     private func makeMenuViewModel() -> MenuViewModel {
-        MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel, isSoundOn: !profile.settings.isMuted)
+        MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel, wallet: wallet, isSoundOn: !profile.settings.isMuted)
     }
 
     private func recordRound(_ summary: RoundSummary) {
+        wallet.deposit(summary.coinsEarned)
         Task {
             profile = await profileStore.update { $0.recordRound(summary, mode: .classic) }
         }
@@ -119,7 +123,7 @@ final class AppRouter {
 
     func startGame() {
         gameViewModel?.stop()
-        let viewModel = makeGameViewModel(scoreViewModel, audioManager, settings)
+        let viewModel = makeGameViewModel(scoreViewModel, audioManager, settings, wallet)
         viewModel.onRoundEnded = { [weak self] summary in self?.recordRound(summary) }
         viewModel.start()
         show(viewModel)

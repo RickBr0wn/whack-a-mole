@@ -46,7 +46,7 @@ settle_seconds() {
     gallery|characters) echo 2.5 ;;
     game) echo 6 ;;
     countdown) echo "${COUNTDOWN_SETTLE:-1.2}" ;;
-    results|gameover) echo 5 ;;
+    results|gameover) echo 7 ;;
     autoplay) echo 9 ;;
     *) echo 3.5 ;;
   esac
