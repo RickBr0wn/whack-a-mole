@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 15: Visual design system
-
-- [ ] **Icon set:** vector heart (full/empty), coin, star (filled/empty), pause, speaker, music note, gear, all as SwiftUI shapes in `UI/Icons/`. Preview grid.
-
----
-
 ## Phase 16: Vector characters
 
 - [ ] **Mole character:** vector mole in `Art/Characters/` (body, belly, teeth, eyes, nose, hard hat) with expression states idle, surprised, hit (X eyes + stars), dazed. Replaces the `Mole`/`MoleHit` sprites in `MoleView`. Preview every expression.
