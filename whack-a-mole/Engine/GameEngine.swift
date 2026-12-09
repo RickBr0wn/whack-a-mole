@@ -7,11 +7,7 @@ import Foundation
 struct GameEngine: Sendable {
     nonisolated struct Configuration: Equatable, Sendable {
         var spawnInterval: TimeInterval = GameConstants.defaultSpawnInterval
-        var bombProbability: Double = 0.15
-        var hatMoleProbability: Double = 0.2
-        var goldenMoleProbability: Double = 0.04
-        /// Only used in timed rounds: an untimed round has no clock to freeze.
-        var iceMoleProbability: Double = 0.05
+        var spawnTable: SpawnTable = .classic
         var gridColumns: Int = GameConstants.gridColumns
         var gridRows: Int = GameConstants.gridRows
         var levelUpInterval: TimeInterval = GameConstants.levelUpInterval
@@ -23,6 +19,14 @@ struct GameEngine: Sendable {
         var roundDuration: TimeInterval? = GameConstants.roundDuration
 
         static let standard = Configuration()
+
+        var spawnDirector: SpawnDirector {
+            SpawnDirector(
+                table: spawnTable,
+                baseSpawnInterval: spawnInterval,
+                baseVisibleDuration: GameConstants.defaultMoleVisibleDuration
+            )
+        }
     }
 
     let configuration: Configuration
@@ -54,7 +58,7 @@ struct GameEngine: Sendable {
     ) {
         self.configuration = configuration
         self.generator = generator
-        self.difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
+        self.difficulty = configuration.spawnDirector.difficulty(atLevel: 1)
         self.score = ScoreModel(highScore: highScore)
         self.timeUntilNextSpawn = configuration.spawnInterval
         self.nextLevelUpTime = configuration.levelUpInterval
@@ -62,11 +66,9 @@ struct GameEngine: Sendable {
 
     var level: Int { difficulty.level }
 
-    var effectiveBombProbability: Double {
-        min(
-            GameConstants.maxBombProbability,
-            configuration.bombProbability + Double(difficulty.level - 1) * GameConstants.bombProbabilityIncreasePerLevel
-        )
+    /// The current odds of each kind of spawn.
+    var spawnWeights: SpawnWeights {
+        configuration.spawnDirector.weights(atLevel: difficulty.level, isTimed: roundTimeRemaining != nil)
     }
 
     var allPositions: [GridPosition] {
@@ -104,7 +106,7 @@ struct GameEngine: Sendable {
         roundTimeRemaining = configuration.roundDuration
         roundFreezeRemaining = 0
         feverRemaining = 0
-        difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
+        difficulty = configuration.spawnDirector.difficulty(atLevel: 1)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
     }
@@ -154,8 +156,8 @@ struct GameEngine: Sendable {
                 events.append(.feverEnded)
             }
         }
-        while elapsedTime >= nextLevelUpTime {
-            difficulty = difficulty.nextLevel()
+        while elapsedTime + 1e-9 >= nextLevelUpTime {
+            difficulty = configuration.spawnDirector.difficulty(atLevel: difficulty.level + 1)
             nextLevelUpTime += configuration.levelUpInterval
             events.append(.levelUp(level: difficulty.level))
         }
@@ -207,18 +209,15 @@ struct GameEngine: Sendable {
 
     private mutating func spawnRandomOccupant() -> [GameEvent] {
         guard let position = freePositions.randomElement(using: &generator) else { return [] }
-        if Double.random(in: 0..<1, using: &generator) < effectiveBombProbability {
-            return spawnBomb(at: position)
+        let choice = configuration.spawnDirector.choose(
+            atLevel: difficulty.level,
+            isTimed: roundTimeRemaining != nil,
+            using: &generator
+        )
+        switch choice {
+        case .bomb: return spawnBomb(at: position)
+        case .mole(let variant): return spawnMole(at: position, variant: variant)
         }
-        let roll = Double.random(in: 0..<1, using: &generator)
-        if roll < configuration.goldenMoleProbability {
-            return spawnMole(at: position, variant: .golden)
-        }
-        if roundTimeRemaining != nil, roll < configuration.goldenMoleProbability + configuration.iceMoleProbability {
-            return spawnMole(at: position, variant: .ice)
-        }
-        let wearsHat = Double.random(in: 0..<1, using: &generator) < configuration.hatMoleProbability
-        return spawnMole(at: position, wearsHat: wearsHat)
     }
 
     @discardableResult

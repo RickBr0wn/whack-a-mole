@@ -130,7 +130,7 @@ final class GameViewModelTests: XCTestCase {
     }
 
     func test_advance_spawnsFromEngine_andCreatesOccupantViewModels() {
-        let viewModel = makeViewModel(configuration: GameEngine.Configuration(spawnInterval: 0.5, bombProbability: 0))
+        let viewModel = makeViewModel(configuration: GameEngine.Configuration(spawnInterval: 0.5, spawnTable: .uniform(.shares())))
         viewModel.start()
 
         viewModel.advance(by: 0.5)
