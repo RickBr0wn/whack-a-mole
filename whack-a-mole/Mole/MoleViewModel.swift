@@ -15,8 +15,17 @@ final class MoleViewModel {
     var isIdleAnimating: Bool { !mole.isHit }
 
     var headgear: MoleHeadgear {
-        mole.wearsHat ? .armyHelmet(dented: mole.isCracked || mole.isHit) : .hardHat
+        switch mole.variant {
+        case .plain: .hardHat
+        case .helmet: .armyHelmet(dented: mole.isCracked || mole.isHit)
+        case .golden: .none
+        }
     }
+
+    var coat: MoleCoat { mole.variant.coat }
+
+    /// Golden moles glitter while they're up for grabs.
+    var hasSparkles: Bool { mole.variant == .golden && !mole.isHit }
 
     var expression: MoleExpression {
         if mole.isHit { return .hit }

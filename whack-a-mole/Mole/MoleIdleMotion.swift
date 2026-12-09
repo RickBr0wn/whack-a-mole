@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// The small, per-mole motions that make a mole feel alive while it's up:
@@ -58,4 +59,27 @@ nonisolated enum MolePopCurve {
     ]
 
     static var totalDuration: TimeInterval { steps.map(\.duration).reduce(0, +) }
+}
+
+/// Where a golden mole's glints are and how bright, over time. Each glint
+/// grows and shrinks on its own beat so they never all flash at once.
+nonisolated enum SparkleField {
+    struct Sparkle: Equatable {
+        let x: CGFloat
+        let y: CGFloat
+        let scale: CGFloat
+    }
+
+    static let anchors: [(x: CGFloat, y: CGFloat, phase: Double)] = [
+        (0.16, 0.22, 0), (0.86, 0.3, 0.35), (0.22, 0.62, 0.6), (0.82, 0.7, 0.15), (0.5, 0.02, 0.8),
+    ]
+    static let period: TimeInterval = 0.9
+
+    static func sparkles(at time: TimeInterval) -> [Sparkle] {
+        anchors.map { anchor in
+            let cycle = (time / period + anchor.phase).truncatingRemainder(dividingBy: 1)
+            let progress = cycle < 0 ? cycle + 1 : cycle
+            return Sparkle(x: anchor.x, y: anchor.y, scale: CGFloat(max(0, sin(progress * .pi))))
+        }
+    }
 }

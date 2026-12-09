@@ -58,6 +58,8 @@ extension MoleView {
                         expression: viewModel.expression,
                         headgear: viewModel.headgear,
                         isBlinking: viewModel.isIdleAnimating && motion.isBlinking(at: elapsed),
+                        coat: viewModel.coat,
+                        hasSparkles: viewModel.hasSparkles,
                         size: size
                     )
                     .offset(y: viewModel.isIdleAnimating ? motion.bobOffset(at: elapsed) * size : 0)

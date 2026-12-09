@@ -9,6 +9,8 @@ nonisolated struct BoardEffect: Identifiable, Equatable, Sendable {
     /// Which burst (if any) a game event should produce.
     static func burst(for event: GameEvent) -> (ParticleBurst, GridPosition)? {
         switch event {
+        case .hit(_, .goldenMole, let position, _):
+            (.coins, position)
         case .hit(_, _, let position, _), .cracked(_, let position):
             (.hit, position)
         case .emptyTap(let position):

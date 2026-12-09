@@ -112,6 +112,10 @@ final class GameViewModel {
         handle(engine.spawnMole(at: position, wearsHat: wearsHat))
     }
 
+    func spawnMole(at position: GridPosition, variant: MoleVariant) {
+        handle(engine.spawnMole(at: position, variant: variant))
+    }
+
     func spawnBomb(at position: GridPosition) {
         handle(engine.spawnBomb(at: position))
     }
@@ -159,7 +163,7 @@ final class GameViewModel {
 
     private func registerViewModel(for id: UUID, kind: OccupantKind) {
         switch kind {
-        case .mole, .hatMole:
+        case .mole, .hatMole, .goldenMole:
             if let mole = engine.moles.first(where: { $0.id == id }) {
                 moleViewModels[id] = MoleViewModel(mole: mole)
             }

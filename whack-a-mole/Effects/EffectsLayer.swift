@@ -61,6 +61,13 @@ struct EffectsLayer: View {
             local.stroke(chunk, with: .color(Theme.outline), lineWidth: max(1, size * 0.12))
         case .dust:
             local.fill(Path(ellipseIn: rect), with: .color(Theme.cream.opacity(0.7)))
+        case .coin:
+            let width = size * CGFloat(abs(cos(state.rotation * 0.6))) * 0.9 + size * 0.1
+            let face = CGRect(x: -width / 2, y: -size / 2, width: width, height: size)
+            local.rotate(by: .radians(-state.rotation))
+            local.fill(Path(ellipseIn: face), with: .color(Theme.gold))
+            local.fill(Path(ellipseIn: face.insetBy(dx: width * 0.22, dy: size * 0.22)), with: .color(Theme.mustard))
+            local.stroke(Path(ellipseIn: face), with: .color(Theme.outline), lineWidth: max(1, size * 0.1))
         }
     }
 }
