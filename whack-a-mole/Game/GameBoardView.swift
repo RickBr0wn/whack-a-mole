@@ -95,6 +95,10 @@ private struct HoleOccupantView: View {
 
     private static let popDuration: TimeInterval = 0.3
 
+    /// Room above the cell so hats, fuses and the pop-up stretch aren't
+    /// clipped; the window only needs to mask the bottom, at the hole's lip.
+    private var headroom: CGFloat { size * 0.35 }
+
     init(
         mole: MoleModel?,
         bomb: BombModel?,
@@ -122,10 +126,14 @@ private struct HoleOccupantView: View {
             }
             if let bomb {
                 BombView(viewModel: bombViewModel(bomb))
+                    .modifier(TelegraphedRise(distance: visibleHeight, duration: GameConstants.bombRiseDuration))
+                    .id(bomb.id)
             }
         }
         .frame(width: size, height: visibleHeight, alignment: .top)
+        .padding(.top, headroom)
         .clipped()
+        .offset(y: -headroom)
         .onChange(of: mole) { _, newMole in
             syncMole(newMole)
         }
@@ -155,6 +163,25 @@ private struct HoleOccupantView: View {
                 }
             }
         }
+    }
+}
+
+/// Slides an occupant up from below the hole over `duration`. Used for the
+/// bomb, whose rise matches the engine's window in which it can't be detonated.
+private struct TelegraphedRise: ViewModifier {
+    let distance: CGFloat
+    let duration: TimeInterval
+
+    @State private var isRisen = false
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: isRisen ? 0 : distance)
+            .onAppear {
+                withAnimation(.easeOut(duration: duration)) {
+                    isRisen = true
+                }
+            }
     }
 }
 

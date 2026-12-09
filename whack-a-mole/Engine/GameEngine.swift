@@ -225,9 +225,16 @@ struct GameEngine: Sendable {
         return [hit] + comboEvents
     }
 
+    /// A bomb can't be detonated while it's still rising out of its hole, so a
+    /// tap already on its way to a hole the bomb just appeared in is forgiven.
+    func isBombArmed(_ bomb: BombModel) -> Bool {
+        guard let remaining = remainingLifetimes[bomb.id] else { return false }
+        return bomb.visibleDuration - remaining >= GameConstants.bombRiseDuration - 1e-9
+    }
+
     private mutating func detonateBomb(at index: Int) -> [GameEvent] {
         let bomb = bombs[index]
-        guard !bomb.isExploded else { return [] }
+        guard !bomb.isExploded, isBombArmed(bomb) else { return [] }
 
         bombs[index].isExploded = true
         remainingLifetimes[bomb.id] = nil

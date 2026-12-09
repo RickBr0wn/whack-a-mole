@@ -3,29 +3,30 @@ import SwiftUI
 struct BombView: View {
     let viewModel: BombViewModel
 
-    @State private var isPulsing = false
-
-    private static let pulseScale: CGFloat = 1.15
-    private static let pulseDuration: TimeInterval = 0.4
+    @State private var appearedAt = Date.now
 
     var body: some View {
-        Image(viewModel.currentImageName)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .scaleEffect(isPulsing ? Self.pulseScale : 1.0)
-            .onAppear {
-                viewModel.startAnimating()
-                withAnimation(.easeInOut(duration: Self.pulseDuration).repeatForever(autoreverses: true)) {
-                    isPulsing = true
-                }
+        GeometryReader { geometry in
+            let size = min(geometry.size.width, geometry.size.height)
+            TimelineView(.animation(paused: viewModel.isExploded)) { timeline in
+                let elapsed = timeline.date.timeIntervalSince(appearedAt)
+                BombMoleCharacterView(
+                    expression: viewModel.expression,
+                    eyesGlowing: BombSignals.eyesGlowing(at: elapsed),
+                    sparkScale: BombSignals.sparkScale(at: elapsed),
+                    size: size
+                )
             }
-            .onDisappear { viewModel.stopAnimating() }
-            .onChange(of: viewModel.isExploded) { _, isExploded in
-                guard isExploded else { return }
-                withAnimation(.easeOut(duration: 0.1)) {
-                    isPulsing = false
-                }
-            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .keyframeAnimator(initialValue: 1.0, trigger: viewModel.isExploded) { content, scale in
+            content.scaleEffect(scale)
+        } keyframes: { _ in
+            CubicKeyframe(1.3, duration: 0.08)
+            CubicKeyframe(0.95, duration: 0.12)
+            CubicKeyframe(1.0, duration: 0.1)
+        }
     }
 }
 

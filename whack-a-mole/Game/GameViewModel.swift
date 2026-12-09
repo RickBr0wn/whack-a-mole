@@ -195,6 +195,7 @@ extension GameViewModel {
         let viewModel = makeSample(scoreViewModel: scoreViewModel, audioManager: audioManager, hits: hits)
         let bombPosition = GridPosition(column: 1, row: 1)
         viewModel.spawnBomb(at: bombPosition)
+        viewModel.advance(by: GameConstants.bombRiseDuration)
         viewModel.handleTap(at: bombPosition)
         return viewModel
     }

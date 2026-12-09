@@ -5,38 +5,56 @@ import SwiftUI
 /// hole, for screenshot checks with `DEBUG_SCREEN=characters`.
 struct CharacterGalleryView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 6) {
             label("Mole: idle · blink · surprised · hit · dazed")
             HStack(spacing: 18) {
-                MoleCharacterView(expression: .idle, size: 88)
-                MoleCharacterView(isBlinking: true, size: 88)
-                MoleCharacterView(expression: .surprised, size: 88)
-                MoleCharacterView(expression: .hit, size: 88)
-                MoleCharacterView(expression: .dazed, size: 88)
+                MoleCharacterView(expression: .idle, size: 72)
+                MoleCharacterView(isBlinking: true, size: 72)
+                MoleCharacterView(expression: .surprised, size: 72)
+                MoleCharacterView(expression: .hit, size: 72)
+                MoleCharacterView(expression: .dazed, size: 72)
             }
             label("Helmet mole: fresh · dented · hit")
             HStack(spacing: 18) {
-                MoleCharacterView(headgear: .armyHelmet(dented: false), size: 88)
-                MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 88)
-                MoleCharacterView(expression: .hit, headgear: .armyHelmet(dented: true), size: 88)
-                InHolePreview(size: 80) {
-                    MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 80)
+                MoleCharacterView(headgear: .armyHelmet(dented: false), size: 72)
+                MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 72)
+                MoleCharacterView(expression: .hit, headgear: .armyHelmet(dented: true), size: 72)
+                InHolePreview(size: 68) {
+                    MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 68)
                 }
+            }
+            label("Bomb mole: lit · blink off · exploded · blurred vs mole")
+            HStack(spacing: 18) {
+                BombMoleCharacterView(size: 72)
+                BombMoleCharacterView(eyesGlowing: false, sparkScale: 0.75, size: 72)
+                BombMoleCharacterView(expression: .exploded, size: 72)
+                InHolePreview(size: 68) { BombMoleCharacterView(size: 68) }
+                    .blur(radius: 5)
+                InHolePreview(size: 68) { MoleCharacterView(size: 68) }
+                    .blur(radius: 5)
+                InHolePreview(size: 68) { MoleCharacterView(headgear: .armyHelmet(dented: false), size: 68) }
+                    .blur(radius: 5)
             }
             label("In a hole (board size)")
             HStack(spacing: 28) {
                 ForEach([MoleExpression.idle, .surprised, .hit], id: \.self) { expression in
-                    InHolePreview(size: 80) {
-                        MoleCharacterView(expression: expression, size: 80)
+                    InHolePreview(size: 68) {
+                        MoleCharacterView(expression: expression, size: 68)
                     }
                 }
                 InHolePreview(size: 70) {
                     MoleCharacterView(size: 70)
                 }
+                InHolePreview(size: 68) {
+                    BombMoleCharacterView(size: 68)
+                }
+                InHolePreview(size: 68) {
+                    BombMoleCharacterView(expression: .exploded, size: 68)
+                }
             }
         }
         .padding(.horizontal, 28)
-        .padding(.top, 20)
+        .padding(.top, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Theme.sky.ignoresSafeArea())
     }
@@ -61,7 +79,9 @@ private struct InHolePreview<Occupant: View>: View {
                 .frame(width: size, height: holeHeight).offset(y: holeTop)
             occupant
                 .frame(width: size, height: holeTop + holeHeight - 2, alignment: .top)
+                .padding(.top, size * 0.35)
                 .clipped()
+                .offset(y: -size * 0.35)
             Image("HoleFront").resizable().aspectRatio(contentMode: .fit)
                 .frame(width: size, height: holeHeight).offset(y: holeTop)
         }

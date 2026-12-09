@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 16: Vector characters
 
-- [ ] **Bomb Mole:** black body, lit fuse with animated spark, blinking red eyes, slower 0.25s telegraphed rise. Replaces `Bomb1–4`. Engine: bomb not hittable until fully risen (tests). Blur-readability check via screenshot.
 - [ ] **Remove raster character assets:** delete `Mole`, `MoleHit`, `MoleHat`, `MoleHatHit`, `MoleHatCracks`, `Bomb1–4` imagesets and update the asset list in `CLAUDE.md`.
 
 ---
