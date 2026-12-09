@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 14: Deterministic engine foundation
 
-- [ ] **Event-driven audio:** route audio through an `AudioDirector` that consumes `GameEvent`s instead of `GameViewModel` calling `AudioManager` directly.
 - [ ] **Debug autoplay + seed:** `DEBUG_AUTOPLAY=1` bot (taps visible non-bomb occupants after a 150–400ms human-ish delay, occasionally misses) and `DEBUG_SEED`. Extend `screenshots.sh` with a mid-game autoplay capture. Tests for the bot's target choice.
 - [ ] **AppRouter:** `@Observable` router in `Router/` replacing the screen switching in `ContentView`, with cross-fade/slide transitions between screens. Tests for navigation state.
 

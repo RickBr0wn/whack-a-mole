@@ -6,11 +6,13 @@ import Observation
 final class GameViewModel {
     private(set) var engine: GameEngine
     let scoreViewModel: ScoreViewModel
-    let audioManager: AudioManager
     private(set) var lastScorePop: ScorePopEvent?
 
     @ObservationIgnored
     private let loop: GameLoop
+
+    @ObservationIgnored
+    private let listeners: [any GameEventListener]
 
     @ObservationIgnored
     private var moleViewModels: [UUID: MoleViewModel] = [:]
@@ -31,11 +33,12 @@ final class GameViewModel {
         audioManager: AudioManager,
         configuration: GameEngine.Configuration = .standard,
         generator: SeededGenerator = .randomlySeeded(),
-        loop: GameLoop? = nil
+        loop: GameLoop? = nil,
+        additionalListeners: [any GameEventListener] = []
     ) {
         self.scoreViewModel = scoreViewModel
-        self.audioManager = audioManager
         self.loop = loop ?? GameLoop()
+        self.listeners = [AudioDirector(player: audioManager)] + additionalListeners
         self.engine = GameEngine(configuration: configuration, generator: generator, highScore: scoreViewModel.highScore)
     }
 
@@ -94,23 +97,20 @@ final class GameViewModel {
                 registerViewModel(for: id, kind: kind)
             case .cracked(let id, _):
                 moleViewModels[id]?.markCracked()
-                Task { await audioManager.playWhack() }
             case .hit(let id, _, let position, let points):
                 moleViewModels[id]?.markHit()
                 lastScorePop = ScorePopEvent(position: position, points: points)
-                Task { await audioManager.playWhack() }
             case .bombHit(let id, _):
                 bombViewModels[id]?.explode()
-                Task { await audioManager.playBombExplosion() }
             case .roundEnded:
                 loop.stop()
-                Task { await audioManager.playGameOver() }
             case .escaped, .emptyTap, .comboChanged, .levelUp:
                 break
             }
         }
 
         pruneOccupantViewModels()
+        listeners.forEach { $0.handle(events) }
     }
 
     private func registerViewModel(for id: UUID, kind: OccupantKind) {

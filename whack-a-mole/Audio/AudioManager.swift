@@ -1,20 +1,18 @@
 import AVFoundation
 
-actor AudioManager {
+actor AudioManager: SoundPlaying {
     private static let isMutedKey = "isSoundMuted"
 
-    private var whackPlayer: AVAudioPlayer?
-    private var bombExplosionPlayer: AVAudioPlayer?
-    private var gameOverPlayer: AVAudioPlayer?
+    private var players: [SoundCue: AVAudioPlayer] = [:]
     private var isMuted: Bool
     private let userDefaults: UserDefaults
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
         self.isMuted = userDefaults.bool(forKey: Self.isMutedKey)
-        whackPlayer = Self.loadPlayer(named: "whack")
-        bombExplosionPlayer = Self.loadPlayer(named: "bomb_explosion")
-        gameOverPlayer = Self.loadPlayer(named: "game_over")
+        for cue in SoundCue.allCases {
+            players[cue] = Self.loadPlayer(named: cue.resourceName)
+        }
     }
 
     func setMuted(_ muted: Bool) {
@@ -22,20 +20,8 @@ actor AudioManager {
         userDefaults.set(muted, forKey: Self.isMutedKey)
     }
 
-    func playWhack() {
-        play(whackPlayer)
-    }
-
-    func playBombExplosion() {
-        play(bombExplosionPlayer)
-    }
-
-    func playGameOver() {
-        play(gameOverPlayer)
-    }
-
-    private func play(_ player: AVAudioPlayer?) {
-        guard !isMuted, let player else { return }
+    func play(_ cue: SoundCue) {
+        guard !isMuted, let player = players[cue] else { return }
         player.stop()
         player.currentTime = 0
         player.play()
