@@ -59,6 +59,8 @@ nonisolated struct ModeRules: Equatable, Sendable {
     let seedSource: SeedSource
     var startingLevel = 1
     var spawnIntervalScale = 1.0
+    var gridColumns = GameConstants.gridColumns
+    var gridRows = GameConstants.gridRows
     var thresholds: StarThresholds = .standard
     /// Which Classic stage this is, if any; stars are recorded against it.
     var stage: Int?
@@ -89,6 +91,7 @@ nonisolated struct ModeRules: Equatable, Sendable {
         rules.spawnIntervalScale = stage.spawnIntervalScale
         rules.thresholds = stage.thresholds
         rules.stage = stage.number
+        rules.gridColumns = stage.columns
         return rules
     }
 
@@ -121,6 +124,8 @@ nonisolated struct ModeRules: Equatable, Sendable {
         configuration.levelUpInterval = levelUpInterval
         configuration.startingLevel = startingLevel
         configuration.spawnInterval *= spawnIntervalScale
+        configuration.gridColumns = gridColumns
+        configuration.gridRows = gridRows
         return configuration
     }
 

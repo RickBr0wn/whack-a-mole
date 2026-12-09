@@ -10,13 +10,13 @@ struct GameBoardView: View {
         GeometryReader { geometry in
             let layout = BoardLayout(
                 fitting: geometry.size,
-                columns: GameConstants.gridColumns,
-                rows: GameConstants.gridRows
+                columns: viewModel.gridColumns,
+                rows: viewModel.gridRows
             )
             VStack(spacing: layout.verticalSpacing) {
-                ForEach(0..<GameConstants.gridRows, id: \.self) { row in
+                ForEach(0..<viewModel.gridRows, id: \.self) { row in
                     HStack(spacing: layout.horizontalSpacing) {
-                        ForEach(0..<GameConstants.gridColumns, id: \.self) { column in
+                        ForEach(0..<viewModel.gridColumns, id: \.self) { column in
                             cell(at: GridPosition(column: column, row: row), size: layout.cellWidth)
                                 .frame(height: layout.cellHeight, alignment: .top)
                         }

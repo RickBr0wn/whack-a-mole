@@ -13,22 +13,25 @@ struct GameView: View {
                 let deckHeight = machineHeight - MachineView<EmptyView>.marqueeHeight - MachineView<EmptyView>.frameThickness - 34
                 let gridWidth = BoardLayout.gridWidth(
                     forHeight: deckHeight,
-                    columns: GameConstants.gridColumns,
-                    rows: GameConstants.gridRows
+                    columns: viewModel.gridColumns,
+                    rows: viewModel.gridRows
                 )
-                let machineWidth = min(geometry.size.width * 0.66, gridWidth + MachineView<EmptyView>.frameThickness * 2 + 28)
+                let screen = GameScreenLayout(
+                    screenWidth: geometry.size.width,
+                    naturalMachineWidth: gridWidth + MachineView<EmptyView>.frameThickness * 2 + 28
+                )
+                let machineWidth = screen.machineWidth
 
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: GameScreenLayout.spacing) {
                     SignPanel {
                         ScoreHUDView(scoreViewModel: viewModel.scoreViewModel, fever: viewModel.fever)
                     }
-                    .fixedSize()
                     .overlay(alignment: .topTrailing) {
                         MultiplierBadgeView(multiplier: viewModel.scoreViewModel.multiplier, size: 54)
                             .rotationEffect(.degrees(12))
                             .offset(x: 16, y: -14)
                     }
-                    .frame(maxWidth: .infinity)
+                    .fitToWidth(screen.sideWidth)
 
                     MachineView(fever: viewModel.fever) {
                         GameBoardView(viewModel: viewModel)
@@ -42,10 +45,10 @@ struct GameView: View {
                         SignPanel {
                             RoundStatusHUDView(timer: viewModel.timerDisplay, hearts: viewModel.hearts)
                         }
-                        .fixedSize()
+                        .fitToWidth(screen.sideWidth)
                         Spacer()
                     }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(width: screen.sideWidth, alignment: .trailing)
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height)
             }
