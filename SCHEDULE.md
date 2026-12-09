@@ -16,14 +16,8 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 14: Deterministic engine foundation
-
-
----
-
 ## Phase 15: Visual design system
 
-- [ ] **Theme palette + typography:** replace `Theme` with the full palette from the Design Bible plus `Font` helpers for SF Rounded black. Preview swatch sheet.
 - [ ] **CarnivalText:** outlined, drop-shadowed text view for titles and big numbers. Preview at several sizes.
 - [ ] **CandyButton style:** chunky `ButtonStyle` (green primary, mustard secondary, red danger) with a 4pt sink on press and a selection haptic. Preview all variants.
 - [ ] **SignPanel:** wooden signboard container (planks, nails, outline) for menus and dialogs. Preview with sample content.
