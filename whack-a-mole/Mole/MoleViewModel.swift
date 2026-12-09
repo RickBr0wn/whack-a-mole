@@ -4,12 +4,15 @@ import Observation
 @Observable
 final class MoleViewModel {
     private(set) var mole: MoleModel
+    let idleMotion: MoleIdleMotion
 
     var isHit: Bool { mole.isHit }
     var isCracked: Bool { mole.isCracked }
     var wearsHat: Bool { mole.wearsHat }
     var position: GridPosition { mole.position }
     var visibleDuration: TimeInterval { mole.visibleDuration }
+
+    var isIdleAnimating: Bool { !mole.isHit }
 
     var expression: MoleExpression {
         if mole.isHit { return .hit }
@@ -19,6 +22,7 @@ final class MoleViewModel {
 
     init(mole: MoleModel) {
         self.mole = mole
+        self.idleMotion = MoleIdleMotion(moleID: mole.id)
     }
 
     func markHit() {
