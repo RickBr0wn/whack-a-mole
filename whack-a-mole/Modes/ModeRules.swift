@@ -100,14 +100,16 @@ nonisolated struct ModeRules: Equatable, Sendable {
     }
 
     static func daily(_ date: DailyDate) -> ModeRules {
-        ModeRules(
+        let twist = DailyTwist.of(date)
+        return ModeRules(
             mode: .daily,
             roundDuration: GameConstants.roundDuration,
             startingHearts: GameConstants.startingHearts,
             escapesPerHeart: nil,
-            spawnTable: .classic,
+            spawnTable: twist.apply(to: .classic),
             levelUpInterval: GameConstants.levelUpInterval,
-            seedSource: .day(date)
+            seedSource: .day(date),
+            spawnIntervalScale: twist.spawnIntervalScale
         )
     }
 
@@ -131,6 +133,9 @@ nonisolated struct ModeRules: Equatable, Sendable {
         configuration.gridColumns = gridColumns
         configuration.gridRows = gridRows
         configuration.bossHits = bossHits
+        if case .day = seedSource {
+            configuration.replaysSameRound = true
+        }
         return configuration
     }
 

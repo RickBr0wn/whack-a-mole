@@ -29,6 +29,9 @@ struct GameEngine: Sendable {
         var bossDuration: TimeInterval = GameConstants.bossDuration
         var bossHopInterval: TimeInterval = GameConstants.bossHopInterval
         var bossBonus: Int = GameConstants.bossBonus
+        /// Every start replays the same spawns, so retries of a Daily
+        /// Challenge are the same round everyone else gets.
+        var replaysSameRound = false
 
         static let standard = Configuration()
 
@@ -68,6 +71,7 @@ struct GameEngine: Sendable {
     private(set) var score: ScoreModel
 
     private var generator: SeededGenerator
+    private let startingGenerator: SeededGenerator
     private var timeUntilNextSpawn: TimeInterval
     private var nextLevelUpTime: TimeInterval
     private var remainingLifetimes: [UUID: TimeInterval] = [:]
@@ -79,6 +83,7 @@ struct GameEngine: Sendable {
     ) {
         self.configuration = configuration
         self.generator = generator
+        self.startingGenerator = generator
         self.difficulty = configuration.spawnDirector.difficulty(atLevel: configuration.startingLevel)
         self.score = ScoreModel(highScore: highScore)
         self.timeUntilNextSpawn = configuration.spawnInterval
@@ -108,6 +113,9 @@ struct GameEngine: Sendable {
 
     mutating func start() {
         guard state != .playing else { return }
+        if configuration.replaysSameRound {
+            generator = startingGenerator
+        }
         resetBoard()
         score = ScoreModel(highScore: score.highScore)
         hearts = configuration.startingHearts

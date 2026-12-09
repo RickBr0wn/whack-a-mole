@@ -23,14 +23,21 @@ final class AppRouter {
 
     @ObservationIgnored
     private let makeGameViewModel: GameViewModelFactory
+    @ObservationIgnored
+    private let now: () -> Date
+
+    /// The Daily Challenge's day, in UTC.
+    var today: DailyDate { DailyDate(now()) }
 
     init(
         loadingViewModel: LoadingViewModel? = nil,
         audioManager: AudioManager? = nil,
         scoreViewModel: ScoreViewModel? = nil,
         profileStore: ProfileStore? = nil,
-        makeGameViewModel: GameViewModelFactory? = nil
+        makeGameViewModel: GameViewModelFactory? = nil,
+        now: @escaping () -> Date = { .now }
     ) {
+        self.now = now
         let store = profileStore ?? ProfileStore()
         self.profileStore = store
         self.loadingViewModel = loadingViewModel ?? LoadingViewModel()
@@ -112,16 +119,23 @@ final class AppRouter {
             audioManager: audioManager,
             wallet: wallet,
             isSoundOn: !profile.settings.isMuted,
-            best: { [weak self] mode in self?.profile.best(for: mode) ?? 0 }
+            best: { [weak self] mode in self?.best(for: mode) ?? 0 },
+            daily: { [weak self] in
+                guard let self else { return DailyMenuInfo(day: DailyDate(.now), record: DailyRecord()) }
+                return DailyMenuInfo(day: today, record: profile.daily)
+            }
         )
     }
 
     /// Applied here at once, so the stage map is up to date the moment the
     /// player leaves the results, and saved in the background.
-    private func recordRound(_ summary: RoundSummary, mode: GameMode, stage: Int?, thresholds: StarThresholds) {
+    private func recordRound(_ summary: RoundSummary, mode: GameMode, stage: Int?, thresholds: StarThresholds, day: DailyDate) {
         wallet.deposit(summary.coinsEarned)
         let record: @Sendable (inout Profile) -> Void = { profile in
             profile.recordRound(summary, mode: mode)
+            if mode == .daily {
+                profile.daily.record(summary.finalScore, on: day)
+            }
             if let stage {
                 profile.recordStageStars(thresholds.stars(for: summary.finalScore), stage: stage)
             }
@@ -157,9 +171,9 @@ final class AppRouter {
         gameViewModel?.stop()
         trackBest(for: rules.mode)
         let viewModel = makeGameViewModel(rules, scoreViewModel, audioManager, settings, wallet)
-        let (mode, stage, thresholds) = (viewModel.mode, viewModel.stage, viewModel.thresholds)
+        let (mode, stage, thresholds, day) = (viewModel.mode, viewModel.stage, viewModel.thresholds, today)
         viewModel.onRoundEnded = { [weak self] summary in
-            self?.recordRound(summary, mode: mode, stage: stage, thresholds: thresholds)
+            self?.recordRound(summary, mode: mode, stage: stage, thresholds: thresholds, day: day)
         }
         viewModel.start()
         show(viewModel)
@@ -169,10 +183,21 @@ final class AppRouter {
         start(.endless)
     }
 
+    /// Today's challenge, fixed for the whole UTC day even across midnight
+    /// locally, so a retry is always the same round.
+    func startDaily() {
+        start(.daily(today))
+    }
+
+    /// Daily's HUD best is today's, since the round changes every day.
+    func best(for mode: GameMode) -> Int {
+        mode == .daily ? profile.daily.best(on: today) : profile.best(for: mode)
+    }
+
     /// Each mode keeps its own best: the HUD shows, and a new best saves to,
     /// the mode being played.
     private func trackBest(for mode: GameMode) {
-        scoreViewModel.setHighScore(profile.best(for: mode))
+        scoreViewModel.setHighScore(best(for: mode))
         let store = profileStore
         scoreViewModel.onNewHighScore = { [weak self] best in
             self?.profile.recordBest(best, for: mode)

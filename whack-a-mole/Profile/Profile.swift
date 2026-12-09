@@ -22,6 +22,7 @@ nonisolated struct Profile: Codable, Equatable, Sendable {
     var settings = Settings()
     var stats = Stats()
     var achievements: Set<String> = []
+    var daily = DailyRecord()
 
     nonisolated struct Settings: Codable, Equatable, Sendable {
         var musicVolume = 1.0
@@ -76,6 +77,7 @@ nonisolated struct Profile: Codable, Equatable, Sendable {
         settings = try container.decodeIfPresent(Settings.self, forKey: .settings) ?? defaults.settings
         stats = try container.decodeIfPresent(Stats.self, forKey: .stats) ?? defaults.stats
         achievements = try container.decodeIfPresent(Set<String>.self, forKey: .achievements) ?? defaults.achievements
+        daily = try container.decodeIfPresent(DailyRecord.self, forKey: .daily) ?? defaults.daily
     }
 
     func best(for mode: GameMode) -> Int {
