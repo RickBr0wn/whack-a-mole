@@ -86,6 +86,16 @@ final class ResultsViewModel {
     }
 
     var stars: Int { timeline.stars }
+
+    /// The whole result in one sentence, read out by VoiceOver when the
+    /// screen opens, since the reveal is all animation.
+    var spokenSummary: String {
+        var parts = [title.capitalized.replacingOccurrences(of: "'S", with: "'s"), "Score \(HUDFormatting.score(summary.finalScore))."]
+        if timeline.isNewBest { parts.append("New best!") }
+        parts.append("\(stars) \(stars == 1 ? "star" : "stars").")
+        parts.append("Accuracy \(accuracyText), best combo \(bestComboText), \(summary.coinsEarned) coins earned.")
+        return parts.joined(separator: " ")
+    }
     var accuracyText: String { "\(summary.stats.accuracyPercent)%" }
     var bestComboText: String { "\(summary.stats.bestCombo)" }
     var perfectsText: String { "\(summary.stats.perfects)" }

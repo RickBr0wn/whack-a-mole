@@ -47,6 +47,22 @@ final class GameViewModel {
     }
     var level: Int { engine.level }
     var boss: KingMoleModel? { engine.boss }
+
+    /// The latest thing for VoiceOver to call out, such as "Golden mole, top left".
+    private(set) var spokenHint: SpokenHint?
+
+    func accessibilityLabel(at position: GridPosition) -> String {
+        HoleAccessibility.label(for: occupant(at: position), at: position, columns: gridColumns, rows: gridRows)
+    }
+
+    private func occupant(at position: GridPosition) -> HoleAccessibility.Occupant {
+        if let boss, boss.position == position { return .king(hitsRemaining: boss.hitsRemaining) }
+        if bombs.contains(where: { $0.position == position }) { return .bomb }
+        if let mole = moles.first(where: { $0.position == position }) {
+            return .mole(mole.variant, isCracked: mole.isCracked, isHit: mole.isHit)
+        }
+        return .empty
+    }
     /// The equipped hammer: how swings look and hits sound and sparkle.
     var hammer: HammerStyle = .wooden {
         didSet { listeners.compactMap { $0 as? AudioDirector }.forEach { $0.hammer = hammer } }
@@ -258,6 +274,9 @@ final class GameViewModel {
         for event in events {
             if let pop = comicPops.pop(for: event) {
                 lastPop = pop
+            }
+            if let hint = HoleAccessibility.hint(for: event, columns: gridColumns, rows: gridRows) {
+                spokenHint = SpokenHint(text: hint)
             }
         }
 

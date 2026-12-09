@@ -26,6 +26,9 @@ struct ShopView: View {
         .onChange(of: viewModel.purchaseCount) {
             playSound(.victoryFanfare)
         }
+        .onChange(of: viewModel.message) { _, message in
+            if let message { AccessibilityNotification.Announcement(message.capitalized).post() }
+        }
     }
 
     private var header: some View {

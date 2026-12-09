@@ -48,6 +48,10 @@ struct ResultsView: View {
                 .onTapGesture { viewModel.skip() }
             }
         }
+        .task {
+            try? await Task.sleep(for: .seconds(0.6))
+            AccessibilityNotification.Announcement(viewModel.spokenSummary).post()
+        }
     }
 
     private func scoreColumn(elapsed: TimeInterval, revealed: Int) -> some View {
