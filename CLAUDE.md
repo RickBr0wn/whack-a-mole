@@ -114,7 +114,7 @@ Write unit tests alongside every new piece of game logic. Tests live in the `wha
 
 ## Assets
 
-Everything in the game is drawn in code, not images. The mole, Helmet Mole and Bomb Mole live in `Art/Characters/` as SwiftUI shapes (see `Design/GAME_DESIGN.md` for the art direction). Check them with `scripts/screenshots.sh characters`.
+Everything in the game is drawn in code, not images. The mole, Helmet Mole and Bomb Mole live in `Art/Characters/` as SwiftUI shapes (see `Design/GAME_DESIGN.md` for the art direction). Check them with `scripts/screenshots.sh characters`, and check every character stays recognisable by shape alone with `scripts/screenshots.sh lineup` (colour, greyscale and blurred rows).
 
 Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the fairground scene (`Scenery/`) are vector too.
 

@@ -24,7 +24,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 25: Accessibility and polish
 
-- [ ] **Colour-blind safety:** every character distinguishable by shape alone (hat, helmet, fuse, crown, crystals). Screenshot check with a greyscale filter.
 - [ ] **App icon:** vector mole-in-hard-hat icon rendered from a SwiftUI view to a 1024 PNG, with light, dark and tinted variants.
 - [ ] **Localisation:** move every user-facing string to a String Catalog and add Spanish and French.
 - [ ] **Performance pass:** profile a 60s Fever-heavy autoplay round. No dropped frames on iPhone 17e sim, cap the particle count, verify no task leaks after 20 restarts (test).

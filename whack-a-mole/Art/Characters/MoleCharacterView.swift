@@ -184,6 +184,14 @@ struct MoleCharacterView: View {
                 .position(x: size * 0.5, y: size * 0.1)
                 .rotationEffect(.degrees(expression == .hit ? -10 : 0), anchor: .center)
         case .armyHelmet(let dented):
+            ChinStrapShape()
+                .stroke(Theme.outline, style: StrokeStyle(lineWidth: line * 2.6, lineCap: .round, lineJoin: .round))
+                .overlay {
+                    ChinStrapShape()
+                        .stroke(Color(Palette.helmet.darkened(by: 0.3)), style: StrokeStyle(lineWidth: line * 1.2, lineCap: .round, lineJoin: .round))
+                }
+                .frame(width: size, height: size)
+                .rotationEffect(.degrees(helmetTilt(dented: dented)), anchor: .center)
             ArmyHelmetView(size: size, lineWidth: line, isDented: dented)
                 .position(x: size * 0.5, y: size * 0.12)
                 .rotationEffect(.degrees(helmetTilt(dented: dented)), anchor: .center)
@@ -322,8 +330,8 @@ private struct HardHatView: View {
             Circle()
                 .fill(Theme.cream)
                 .overlay { Circle().stroke(Theme.outline, lineWidth: lineWidth * 0.8) }
-                .frame(width: size * 0.08, height: size * 0.08)
-                .offset(y: -size * 0.01)
+                .frame(width: size * 0.13, height: size * 0.13)
+                .offset(y: -size * 0.02)
         }
     }
 }
@@ -357,8 +365,8 @@ private struct ArmyHelmetView: View {
                 .overlay {
                     if isDented { cracks }
                 }
-                .frame(width: size * 0.62, height: size * 0.25)
-                .offset(y: -size * 0.04)
+                .frame(width: size * 0.62, height: size * 0.31)
+                .offset(y: -size * 0.07)
             Capsule()
                 .fill(dark)
                 .overlay { Capsule().stroke(Theme.outline, lineWidth: lineWidth) }
@@ -383,6 +391,26 @@ private struct ArmyHelmetView: View {
 
 /// The helmet's dome: a half-ellipse sitting on a flat base. `dentDepth`
 /// (0...1, as a fraction of the height) pushes a notch into the crown.
+/// The helmet's strap, from each end of the brim down round under the chin.
+/// It gives the helmet mole an outline the hard hat doesn't have, so the two
+/// can be told apart without colour.
+struct ChinStrapShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + w * 0.2, y: rect.minY + h * 0.2))
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.minY + h * 0.6),
+            control: CGPoint(x: rect.minX + w * 0.2, y: rect.minY + h * 0.6)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: rect.maxX - w * 0.2, y: rect.minY + h * 0.2),
+            control: CGPoint(x: rect.maxX - w * 0.2, y: rect.minY + h * 0.6)
+        )
+        return path
+    }
+}
+
 struct HelmetDomeShape: Shape {
     var dentDepth: CGFloat = 0
 
