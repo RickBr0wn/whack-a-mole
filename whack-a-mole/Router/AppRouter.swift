@@ -145,6 +145,10 @@ final class AppRouter {
         Task { await store.update(record) }
     }
 
+    var equippedHammer: HammerStyle {
+        HammerCatalog.style(id: profile.equippedHammer)
+    }
+
     var stageProgress: StageProgress {
         StageProgress(stars: profile.stageStars)
     }
@@ -171,6 +175,7 @@ final class AppRouter {
         gameViewModel?.stop()
         trackBest(for: rules.mode)
         let viewModel = makeGameViewModel(rules, scoreViewModel, audioManager, settings, wallet)
+        viewModel.hammer = equippedHammer
         let (mode, stage, thresholds, day) = (viewModel.mode, viewModel.stage, viewModel.thresholds, today)
         viewModel.onRoundEnded = { [weak self] summary in
             self?.recordRound(summary, mode: mode, stage: stage, thresholds: thresholds, day: day)

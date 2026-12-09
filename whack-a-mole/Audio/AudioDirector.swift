@@ -7,18 +7,19 @@ final class AudioDirector: GameEventListener {
     nonisolated static let maxComboSemitones = 7
 
     private let player: SoundPlaying
+    var hammer: HammerStyle = .wooden
 
     init(player: SoundPlaying) {
         self.player = player
     }
 
-    nonisolated static func cues(for event: GameEvent) -> [SoundCue] {
+    nonisolated static func cues(for event: GameEvent, hammer: HammerStyle = .wooden) -> [SoundCue] {
         switch event {
         case .hit(_, let kind, _, _):
             switch kind {
-            case .goldenMole: [.hit, .goldenChime]
-            case .iceMole: [.hit, .iceShimmer]
-            case .mole, .hatMole, .bomb: [.hit]
+            case .goldenMole: hammer.hitCues + [.goldenChime]
+            case .iceMole: hammer.hitCues + [.iceShimmer]
+            case .mole, .hatMole, .bomb: hammer.hitCues
             }
         case .cracked: [.helmetClank]
         case .bombHit: [.bombBlast]
@@ -28,7 +29,7 @@ final class AudioDirector: GameEventListener {
         case .perfect: [.perfect]
         case .roundEnded: [.roundOver]
         case .bossAppeared: [.kingRoar]
-        case .bossHit: [.hit, .helmetClank]
+        case .bossHit: hammer.hitCues + [.helmetClank]
         case .bossDefeated: [.bombBlast, .victoryFanfare]
         case .spawned, .escaped, .comboChanged, .levelUp, .feverEnded, .bossHopped, .bossEscaped: []
         }
@@ -41,20 +42,21 @@ final class AudioDirector: GameEventListener {
 
     /// The sounds for one batch of events. A hit is pitched by the combo it
     /// produced, which arrives in the same batch.
-    nonisolated static func requests(for events: [GameEvent]) -> [SoundRequest] {
+    nonisolated static func requests(for events: [GameEvent], hammer: HammerStyle = .wooden) -> [SoundRequest] {
         let combo = events.reduce(nil as Int?) { latest, event in
             if case .comboChanged(_, let to) = event { return to }
             return latest
         }
+        let pitchedCue = hammer.hitCues[0]
         return events.flatMap { event in
-            cues(for: event).map { cue in
-                SoundRequest(cue: cue, pitch: cue == .hit ? comboPitch(combo ?? 0) : 1)
+            cues(for: event, hammer: hammer).map { cue in
+                SoundRequest(cue: cue, pitch: cue == pitchedCue ? comboPitch(combo ?? 0) : 1)
             }
         }
     }
 
     func handle(_ events: [GameEvent]) {
-        let requests = Self.requests(for: events)
+        let requests = Self.requests(for: events, hammer: hammer)
         guard !requests.isEmpty else { return }
         let player = player
         Task {

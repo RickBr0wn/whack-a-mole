@@ -46,6 +46,13 @@ struct DesignGalleryView: View {
                         HammerView(squash: 0.72, size: 80)
                     }
                 }
+                section("Hammers: mallet · squeaky · pan · chicken · golden") {
+                    HStack(spacing: 14) {
+                        ForEach(HammerCatalog.all) { style in
+                            HammerView(style: style, size: 80)
+                        }
+                    }
+                }
                 section("Hearts: full · lost · breaking") {
                     HStack(spacing: 18) {
                         HeartsView(hearts: 2, size: 30)
