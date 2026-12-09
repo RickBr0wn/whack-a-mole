@@ -35,7 +35,8 @@ extension View {
 }
 
 /// Carnival text that grows with Dynamic Type when there's room, and falls
-/// back to its design size when there isn't.
+/// back to its design size, then smaller, when there isn't: long
+/// translations such as "POULET EN CAOUTCHOUC" still fit their card.
 struct FittingCarnivalText: View {
     let text: String
     var size: CGFloat
@@ -51,6 +52,10 @@ struct FittingCarnivalText: View {
         ViewThatFits(in: .horizontal) {
             CarnivalText(text, size: size, fill: fill)
             CarnivalText(text, size: size, fill: fill)
+                .carnivalTextCap(.large)
+            CarnivalText(text, size: size * 0.82, fill: fill)
+                .carnivalTextCap(.large)
+            CarnivalText(text, size: size * 0.68, fill: fill)
                 .carnivalTextCap(.large)
         }
     }

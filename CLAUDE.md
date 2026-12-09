@@ -120,6 +120,16 @@ Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the
 
 There are no hand-made raster images: `Assets.xcassets` holds only the app icon and accent colour. The icon PNGs are rendered from `AppIcon/AppIconView.swift`: change the view, then run `scripts/render-app-icon.sh` to regenerate them. Add new art as SwiftUI shapes, not imagesets.
 
+## Localisation
+
+The app ships in English, Spanish and French from `whack-a-mole/Localizable.xcstrings`.
+
+- Every player-facing string must be localisable: a string literal passed to a SwiftUI view (`Text("…")`, `Button("…")`, `.accessibilityLabel("…")`) already is; anywhere else (models, view models, `CarnivalText`, `SignPanel` titles) use `String(localized: "…")`.
+- Translate whole phrases, never glue words together: word order differs between languages.
+- Use a plural variation in the catalog for any count ("1 coin" / "3 coins"), not `count == 1 ? … : …`.
+- Add the Spanish and French for every new key in the same commit. `LocalisationTests` fails if a language is missing a key or a translation drops a placeholder.
+- Check layouts with `LANGUAGE=fr DEVICE_NAME="iPhone 17e" scripts/screenshots.sh`: French runs about 30% longer than English.
+
 ## General rules
 
 - Never use `var` when `let` will do.

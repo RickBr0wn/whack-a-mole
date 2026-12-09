@@ -30,7 +30,7 @@ struct TitleSignView: View {
         .carnivalTextCap(.large)
         .frame(width: width, height: height)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Whack-a-Mole")
+        .accessibilityLabel(Text(verbatim: "Whack-a-Mole"))
         .accessibilityAddTraits(.isHeader)
     }
 

@@ -7,13 +7,13 @@ nonisolated enum CountdownBeat: Equatable, Sendable {
     var text: String {
         switch self {
         case .number(let value): "\(value)"
-        case .whack: "WHACK!"
+        case .whack: String(localized: "WHACK!")
         }
     }
 }
 
 /// "3, 2, 1, WHACK!" before a round. The engine is held for the numbers and
-/// released the moment "WHACK!" lands, so the word and the first spawn arrive
+/// released the moment String(localized: "WHACK!") lands, so the word and the first spawn arrive
 /// together.
 nonisolated struct RoundCountdown: Equatable, Sendable {
     let count: Int

@@ -33,9 +33,9 @@ struct MenuView: View {
                 VStack(spacing: 18) {
                     MenuMoleRowView(holeSize: min(geometry.size.height * 0.22, geometry.size.width * 0.1))
                     HStack(alignment: .top, spacing: 18) {
-                        ModeButton(title: "CLASSIC", best: viewModel.bestText(for: .classic), variant: .primary, action: onStart)
+                        ModeButton(title: String(localized: "CLASSIC"), best: viewModel.bestText(for: .classic), variant: .primary, action: onStart)
                             .accessibilityHint("Ten stages of 60-second rounds")
-                        ModeButton(title: "ENDLESS", best: viewModel.bestText(for: .endless), variant: .secondary, action: onEndless)
+                        ModeButton(title: String(localized: "ENDLESS"), best: viewModel.bestText(for: .endless), variant: .secondary, action: onEndless)
                             .accessibilityHint("No clock. Play until your hearts run out")
                     }
                     DailyTicketView(info: viewModel.dailyInfo, best: viewModel.bestText(for: .daily), action: onDaily)
@@ -117,14 +117,14 @@ struct DailyTicketView: View {
     var body: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
-                CarnivalText("DAILY CHALLENGE", size: 14, fill: Theme.gold)
+                CarnivalText(String(localized: "DAILY CHALLENGE"), size: 14, fill: Theme.gold)
                 CarnivalText(info.twist.title, size: 24)
                 CarnivalText(info.twist.blurb.uppercased(), size: 12, fill: Theme.cream.opacity(0.85))
             }
             Spacer(minLength: 0)
             VStack(spacing: 6) {
                 Button(action: action) {
-                    Text(info.hasPlayedToday ? "AGAIN" : "GO")
+                    Text(info.hasPlayedToday ? String(localized: "AGAIN") : String(localized: "GO"))
                 }
                 .buttonStyle(.candy(.danger))
                 CarnivalText(info.hasPlayedToday ? "\(info.streakText) · \(best)" : info.streakText, size: 11, fill: Theme.gold)

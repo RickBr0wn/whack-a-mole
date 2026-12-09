@@ -19,6 +19,23 @@ nonisolated enum ComicWord: String, CaseIterable, Equatable, Sendable {
 
     var isLoud: Bool { self != .miss }
 
+    /// The word as shown, in the player's language. The raw value stays
+    /// English because it's an identifier.
+    var text: String {
+        switch self {
+        case .pow: String(localized: "POW!")
+        case .bonk: String(localized: "BONK!")
+        case .wham: String(localized: "WHAM!")
+        case .ow: String(localized: "OW!")
+        case .clank: String(localized: "CLANK!")
+        case .boom: String(localized: "BOOM!")
+        case .miss: String(localized: "MISS")
+        case .perfect: String(localized: "PERFECT!")
+        case .king: String(localized: "THE KING!")
+        case .knockout: String(localized: "K.O.!")
+        }
+    }
+
     /// Size relative to a normal hit burst.
     var scale: CGFloat {
         switch self {

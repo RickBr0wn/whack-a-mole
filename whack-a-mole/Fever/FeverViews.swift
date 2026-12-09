@@ -39,7 +39,7 @@ struct FeverBadgeView: View {
                     .fill(LinearGradient(colors: [Theme.gold, Theme.tentRed], startPoint: .top, endPoint: .bottom))
                     .overlay { FlameShape().stroke(Theme.outline, lineWidth: max(1.5, size * 0.08)) }
                     .frame(width: size * 0.8, height: size)
-                CarnivalText("FEVER ×\(GameConstants.feverPointsMultiplier)", size: size, fill: Theme.gold, outlineWidth: max(1.5, size * 0.08))
+                CarnivalText(String(localized: "FEVER ×\(GameConstants.feverPointsMultiplier)"), size: size, fill: Theme.gold, outlineWidth: max(1.5, size * 0.08))
             }
             GeometryReader { geometry in
                 Capsule()

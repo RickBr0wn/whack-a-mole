@@ -10,30 +10,68 @@ nonisolated enum HoleAccessibility {
         case king(hitsRemaining: Int)
     }
 
-    /// "top left", "centre", "bottom far right". Rows and columns are named
-    /// from the player's view; the middle of an odd grid is just "centre".
+    /// "top left", "centre", "bottom far right", named from the player's view.
+    /// Each whole phrase is one translation, because word order differs by
+    /// language ("arriba a la izquierda", "en haut à gauche").
     static func place(of position: GridPosition, columns: Int, rows: Int) -> String {
-        let row = rowName(position.row, of: rows)
-        let column = columnName(position.column, of: columns)
-        switch (row, column) {
-        case ("middle", "centre"): return "centre"
-        case (let row, "centre"): return "\(row) centre"
-        case ("middle", let column): return "middle \(column)"
-        default: return "\(row) \(column)"
+        let row = Row(position.row, of: rows)
+        switch (row, Column(position.column, of: columns)) {
+        case (.top, .farLeft): return String(localized: "top far left")
+        case (.top, .left): return String(localized: "top left")
+        case (.top, .centre): return String(localized: "top centre")
+        case (.top, .right): return String(localized: "top right")
+        case (.top, .farRight): return String(localized: "top far right")
+        case (.middle, .farLeft): return String(localized: "middle far left")
+        case (.middle, .left): return String(localized: "middle left")
+        case (.middle, .centre): return String(localized: "centre")
+        case (.middle, .right): return String(localized: "middle right")
+        case (.middle, .farRight): return String(localized: "middle far right")
+        case (.bottom, .farLeft): return String(localized: "bottom far left")
+        case (.bottom, .left): return String(localized: "bottom left")
+        case (.bottom, .centre): return String(localized: "bottom centre")
+        case (.bottom, .right): return String(localized: "bottom right")
+        case (.bottom, .farRight): return String(localized: "bottom far right")
+        case (_, .other(let number)): return String(localized: "row \(position.row + 1), column \(number)")
+        }
+    }
+
+    private enum Row {
+        case top, middle, bottom
+
+        init(_ row: Int, of rows: Int) {
+            if row == 0 { self = .top } else if row == rows - 1 { self = .bottom } else { self = .middle }
+        }
+    }
+
+    private enum Column {
+        case farLeft, left, centre, right, farRight
+        case other(Int)
+
+        init(_ column: Int, of columns: Int) {
+            switch (columns, column) {
+            case (_, 0) where columns <= 3: self = .left
+            case (_, let c) where c == columns - 1 && columns <= 3: self = .right
+            case (3, 1): self = .centre
+            case (4, 0): self = .farLeft
+            case (4, 1): self = .left
+            case (4, 2): self = .right
+            case (4, 3): self = .farRight
+            default: self = .other(column + 1)
+            }
         }
     }
 
     static func describe(_ occupant: Occupant) -> String {
         switch occupant {
-        case .empty: "Empty hole"
-        case .mole(_, _, isHit: true): "Whacked mole"
-        case .mole(.plain, _, _): "Mole"
-        case .mole(.helmet, isCracked: true, _): "Helmet mole, helmet cracked"
-        case .mole(.helmet, isCracked: false, _): "Helmet mole, needs two hits"
-        case .mole(.golden, _, _): "Golden mole"
-        case .mole(.ice, _, _): "Ice mole"
-        case .bomb: "Bomb, don't tap"
-        case .king(let hits): "King Mole, \(hits) \(hits == 1 ? "hit" : "hits") left"
+        case .empty: String(localized: "Empty hole")
+        case .mole(_, _, isHit: true): String(localized: "Whacked mole")
+        case .mole(.plain, _, _): String(localized: "Mole")
+        case .mole(.helmet, isCracked: true, _): String(localized: "Helmet mole, helmet cracked")
+        case .mole(.helmet, isCracked: false, _): String(localized: "Helmet mole, needs two hits")
+        case .mole(.golden, _, _): String(localized: "Golden mole")
+        case .mole(.ice, _, _): String(localized: "Ice mole")
+        case .bomb: String(localized: "Bomb, don't tap")
+        case .king(let hits): String(localized: "King Mole, \(hits) hits left")
         }
     }
 
@@ -49,37 +87,18 @@ nonisolated enum HoleAccessibility {
         switch event {
         case .spawned(_, let kind, let position):
             let what = switch kind {
-            case .mole: "Mole"
-            case .hatMole: "Helmet mole"
-            case .goldenMole: "Golden mole"
-            case .iceMole: "Ice mole"
-            case .bomb: "Bomb"
+            case .mole: String(localized: "Mole")
+            case .hatMole: String(localized: "Helmet mole")
+            case .goldenMole: String(localized: "Golden mole")
+            case .iceMole: String(localized: "Ice mole")
+            case .bomb: String(localized: "Bomb")
             }
             return "\(what), \(place(of: position, columns: columns, rows: rows))"
         case .bossAppeared(let position, _), .bossHopped(_, let position):
-            return "King Mole, \(place(of: position, columns: columns, rows: rows))"
+            return String(localized: "King Mole, \(place(of: position, columns: columns, rows: rows))")
         case .cracked, .hit, .escaped, .bombHit, .heartLost, .perfect, .emptyTap, .comboChanged, .levelUp,
              .roundEnded, .feverStarted, .feverEnded, .bossHit, .bossDefeated, .bossEscaped:
             return nil
-        }
-    }
-
-    private static func rowName(_ row: Int, of rows: Int) -> String {
-        if row == 0 { return "top" }
-        if row == rows - 1 { return "bottom" }
-        return "middle"
-    }
-
-    private static func columnName(_ column: Int, of columns: Int) -> String {
-        switch (columns, column) {
-        case (_, 0) where columns <= 3: "left"
-        case (_, let c) where c == columns - 1 && columns <= 3: "right"
-        case (3, 1): "centre"
-        case (4, 0): "far left"
-        case (4, 1): "left"
-        case (4, 2): "right"
-        case (4, 3): "far right"
-        default: "column \(column + 1)"
         }
     }
 }

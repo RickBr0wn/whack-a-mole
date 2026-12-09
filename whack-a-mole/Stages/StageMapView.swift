@@ -38,7 +38,7 @@ struct StageMapView: View {
         HStack {
             IconCandyButton(icon: .back, variant: .secondary, diameter: 48, action: onBack)
             Spacer()
-            CarnivalText("CLASSIC", size: 34)
+            CarnivalText(String(localized: "CLASSIC"), size: 34)
             Spacer()
             HStack(spacing: 6) {
                 IconView(icon: .star, size: 24)

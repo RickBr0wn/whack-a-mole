@@ -78,10 +78,10 @@ final class ResultsViewModel {
 
     var title: String {
         switch summary.endReason {
-        case .timeUp: "TIME'S UP!"
-        case .outOfHearts: "OUT OF HEARTS!"
-        case .bossDefeated: "KING DOWN!"
-        case .bossEscaped: "THE KING ESCAPED!"
+        case .timeUp: String(localized: "TIME'S UP!")
+        case .outOfHearts: String(localized: "OUT OF HEARTS!")
+        case .bossDefeated: String(localized: "KING DOWN!")
+        case .bossEscaped: String(localized: "THE KING ESCAPED!")
         }
     }
 
@@ -90,10 +90,10 @@ final class ResultsViewModel {
     /// The whole result in one sentence, read out by VoiceOver when the
     /// screen opens, since the reveal is all animation.
     var spokenSummary: String {
-        var parts = [title.capitalized.replacingOccurrences(of: "'S", with: "'s"), "Score \(HUDFormatting.score(summary.finalScore))."]
-        if timeline.isNewBest { parts.append("New best!") }
-        parts.append("\(stars) \(stars == 1 ? "star" : "stars").")
-        parts.append("Accuracy \(accuracyText), best combo \(bestComboText), \(summary.coinsEarned) coins earned.")
+        var parts = [title.sentenceCased, String(localized: "Score \(HUDFormatting.score(summary.finalScore)).")]
+        if timeline.isNewBest { parts.append(String(localized: "New best!")) }
+        parts.append(String(localized: "\(stars) stars."))
+        parts.append(String(localized: "Accuracy \(accuracyText), best combo \(bestComboText), \(summary.coinsEarned) coins earned."))
         return parts.joined(separator: " ")
     }
     var accuracyText: String { "\(summary.stats.accuracyPercent)%" }

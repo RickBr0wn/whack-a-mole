@@ -32,8 +32,10 @@ struct ResultsView: View {
                 .overlay(alignment: .topTrailing) {
                     if viewModel.timeline.showsRibbon(at: elapsed) {
                         NewBestRibbon()
+                            .fixedSize()
                             .rotationEffect(.degrees(14))
-                            .offset(x: 34, y: 8)
+                            .frame(width: 0, alignment: .leading)
+                            .offset(x: -112, y: 8)
                             .transition(.scale(scale: 2.2).combined(with: .opacity))
                     }
                 }
@@ -66,9 +68,9 @@ struct ResultsView: View {
             CarnivalText(HUDFormatting.score(viewModel.timeline.displayedScore(at: elapsed)), size: 46)
                 .monospacedDigit()
             if let target = viewModel.nextStarTarget {
-                CarnivalText("NEXT ★ AT \(HUDFormatting.score(target))", size: 14, fill: Theme.mustard)
+                CarnivalText(String(localized: "NEXT ★ AT \(HUDFormatting.score(target))"), size: 14, fill: Theme.mustard)
             } else {
-                CarnivalText("ALL THREE STARS!", size: 14, fill: Theme.gold)
+                CarnivalText(String(localized: "ALL THREE STARS!"), size: 14, fill: Theme.gold)
             }
             HStack(spacing: 12) {
                 Button("Play Again", action: onPlayAgain)
@@ -82,9 +84,9 @@ struct ResultsView: View {
 
     private func statsColumn(elapsed: TimeInterval) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            StatRow(label: "ACCURACY", value: viewModel.accuracyText)
-            StatRow(label: "BEST COMBO", value: viewModel.bestComboText)
-            StatRow(label: "PERFECTS", value: viewModel.perfectsText)
+            StatRow(label: String(localized: "ACCURACY"), value: viewModel.accuracyText)
+            StatRow(label: String(localized: "BEST COMBO"), value: viewModel.bestComboText)
+            StatRow(label: String(localized: "PERFECTS"), value: viewModel.perfectsText)
             CoinPayoutView(viewModel: viewModel, elapsed: elapsed)
                 .padding(.top, 2)
         }
@@ -127,7 +129,7 @@ struct ResultStarView: View {
 /// A red ribbon stamped across the corner of the sign.
 struct NewBestRibbon: View {
     var body: some View {
-        CarnivalText("NEW BEST!", size: 20)
+        CarnivalText(String(localized: "NEW BEST!"), size: 20)
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .background {

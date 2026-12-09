@@ -37,9 +37,9 @@ final class StageMapViewModel {
     func isBossStage(_ stage: Int) -> Bool { ClassicStage.bossStages.contains(stage) }
 
     func accessibilityLabel(for stage: Int) -> String {
-        let name = isBossStage(stage) ? "Stage \(stage), King Mole" : "Stage \(stage)"
-        guard isUnlocked(stage) else { return "\(name), locked" }
-        return "\(name), \(stars(for: stage)) of 3 stars"
+        let name = isBossStage(stage) ? String(localized: "Stage \(stage), King Mole") : String(localized: "Stage \(stage)")
+        guard isUnlocked(stage) else { return String(localized: "\(name), locked") }
+        return String(localized: "\(name), \(stars(for: stage)) of 3 stars")
     }
 }
 

@@ -13,7 +13,7 @@ struct AchievementToastView: View {
         HStack(spacing: 12) {
             AchievementMedal(isUnlocked: true, size: 46)
             VStack(alignment: .leading, spacing: 2) {
-                CarnivalText("ACHIEVEMENT UNLOCKED", size: 13, fill: Theme.gold)
+                CarnivalText(String(localized: "ACHIEVEMENT UNLOCKED"), size: 13, fill: Theme.gold)
                 CarnivalText(achievement.title.uppercased(), size: 22)
                 Text(achievement.detail)
                     .scaledCarnivalFont(12, weight: .bold)
