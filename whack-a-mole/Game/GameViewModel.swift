@@ -144,7 +144,7 @@ final class GameViewModel {
                 bombViewModels[id]?.explode()
             case .roundEnded:
                 loop.stop()
-            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost:
+            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .perfect:
                 break
             }
         }

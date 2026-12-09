@@ -77,6 +77,20 @@ final class ScoreModelTests: XCTestCase {
         XCTAssertEqual(result.points, GameConstants.helmetMolePoints * 3)
     }
 
+    func test_addingBonus_addsFlatPoints_keepsCombo_andRaisesHighScore() {
+        let score = ScoreModel(points: 100, combo: 3, highScore: 120)
+
+        let result = score.adding(bonus: 50)
+
+        XCTAssertEqual(result.points, 150)
+        XCTAssertEqual(result.combo, 3)
+        XCTAssertEqual(result.highScore, 150)
+    }
+
+    func test_addingBonus_ignoresNegativeAmounts() {
+        XCTAssertEqual(ScoreModel(points: 100).adding(bonus: -40).points, 100)
+    }
+
     func test_multiplier_reflectsTheCurrentCombo() {
         XCTAssertEqual(ScoreModel(combo: 0).multiplier, 1)
         XCTAssertEqual(ScoreModel(combo: 7).multiplier, 2)

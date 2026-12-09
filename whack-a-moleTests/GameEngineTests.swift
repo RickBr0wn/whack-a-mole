@@ -11,11 +11,13 @@ final class GameEngineTests: XCTestCase {
         seed: UInt64 = 1,
         bombProbability: Double = 0.15,
         hatMoleProbability: Double = 0.2,
-        highScore: Int = 0
+        highScore: Int = 0,
+        perfectWindow: TimeInterval = 0
     ) -> GameEngine {
         var configuration = GameEngine.Configuration()
         configuration.bombProbability = bombProbability
         configuration.hatMoleProbability = hatMoleProbability
+        configuration.perfectWindow = perfectWindow
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: seed), highScore: highScore)
         engine.start()
         return engine
@@ -517,6 +519,82 @@ final class GameEngineTests: XCTestCase {
 
         XCTAssertEqual(UUID(using: &first), UUID(using: &second))
         XCTAssertNotEqual(UUID(using: &first), UUID(using: &first))
+    }
+
+    // MARK: - Perfect
+
+    func test_hitWithinThePerfectWindow_awardsTheBonus_andEmitsPerfect() {
+        var engine = makeEngine(perfectWindow: GameConstants.perfectWindow)
+        engine.spawnMole(at: topLeft)
+        let mole = engine.moles[0]
+        _ = engine.advance(by: GameConstants.perfectWindow - 0.05)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit + GameConstants.perfectBonus)
+        XCTAssertEqual(events.first, .hit(id: mole.id, kind: .mole, position: topLeft, points: GameConstants.basePointsPerHit))
+        XCTAssertTrue(events.contains(.perfect(id: mole.id, position: topLeft, bonus: GameConstants.perfectBonus)))
+    }
+
+    func test_hitExactlyAtTheEndOfTheWindow_isStillPerfect() {
+        var engine = makeEngine(perfectWindow: GameConstants.perfectWindow)
+        engine.spawnMole(at: topLeft)
+        _ = engine.advance(by: GameConstants.perfectWindow)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(events.contains { if case .perfect = $0 { true } else { false } })
+    }
+
+    func test_hitAfterTheWindow_isNotPerfect() {
+        var engine = makeEngine(perfectWindow: GameConstants.perfectWindow)
+        engine.spawnMole(at: topLeft)
+        _ = engine.advance(by: GameConstants.perfectWindow + 0.05)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit)
+        XCTAssertFalse(events.contains { if case .perfect = $0 { true } else { false } })
+    }
+
+    func test_perfectBonus_isFlat_notMultiplied() {
+        var engine = makeEngine(perfectWindow: GameConstants.perfectWindow)
+        let spots = Array(engine.allPositions.prefix(5))
+        spots.dropLast().forEach {
+            engine.spawnMole(at: $0)
+            _ = engine.tap(at: $0)
+        }
+        let before = engine.score.points
+        engine.spawnMole(at: spots[4])
+
+        _ = engine.tap(at: spots[4])
+
+        XCTAssertEqual(engine.score.points - before, GameConstants.basePointsPerHit * 2 + GameConstants.perfectBonus)
+    }
+
+    func test_helmetMole_crackDoesNotScoreAPerfect_butAQuickDefeatDoes() {
+        var engine = makeEngine(perfectWindow: GameConstants.perfectWindow)
+        engine.spawnMole(at: topLeft, wearsHat: true)
+
+        let crack = engine.tap(at: topLeft)
+        let defeat = engine.tap(at: topLeft)
+
+        XCTAssertFalse(crack.contains { if case .perfect = $0 { true } else { false } })
+        XCTAssertTrue(defeat.contains { if case .perfect = $0 { true } else { false } })
+    }
+
+    func test_perfectsOff_whenTheWindowIsZero() {
+        var engine = makeEngine(perfectWindow: 0)
+        engine.spawnMole(at: topLeft)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertFalse(events.contains { if case .perfect = $0 { true } else { false } })
+    }
+
+    func test_standardConfiguration_usesTheDesignBibleWindow() {
+        XCTAssertEqual(GameEngine.Configuration.standard.perfectWindow, 0.25)
+        XCTAssertEqual(GameConstants.perfectBonus, 50)
     }
 
     // MARK: - Hit-stop

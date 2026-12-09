@@ -41,7 +41,7 @@ struct AutoplayBot: Sendable {
                 plannedTaps.removeAll { $0.occupantID == id }
             case .roundEnded:
                 plannedTaps.removeAll()
-            case .spawned, .bombHit, .emptyTap, .comboChanged, .levelUp, .heartLost:
+            case .spawned, .bombHit, .emptyTap, .comboChanged, .levelUp, .heartLost, .perfect:
                 break
             }
         }

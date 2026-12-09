@@ -14,6 +14,8 @@ struct GameEngine: Sendable {
         var levelUpInterval: TimeInterval = GameConstants.levelUpInterval
         var moleHitDisplayDuration: TimeInterval = GameConstants.moleHitDisplayDuration
         var bombVisibleDuration: TimeInterval = GameConstants.defaultBombVisibleDuration
+        /// How soon after appearing a hit counts as Perfect; 0 turns Perfects off.
+        var perfectWindow: TimeInterval = GameConstants.perfectWindow
 
         static let standard = Configuration()
     }
@@ -234,13 +236,22 @@ struct GameEngine: Sendable {
             return [.cracked(id: mole.id, position: mole.position)]
         }
 
+        let isPerfect = isWithinPerfectWindow(mole)
         moles[index].isHit = true
         remainingLifetimes[mole.id] = configuration.moleHitDisplayDuration
         let pointsBefore = score.points
         let basePoints = mole.wearsHat ? GameConstants.helmetMolePoints : GameConstants.basePointsPerHit
         let comboEvents = registerScore(hit: true, basePoints: basePoints)
         let hit = GameEvent.hit(id: mole.id, kind: mole.kind, position: mole.position, points: score.points - pointsBefore)
-        return [hit] + comboEvents
+        guard isPerfect else { return [hit] + comboEvents }
+        score = score.adding(bonus: GameConstants.perfectBonus)
+        return [hit, .perfect(id: mole.id, position: mole.position, bonus: GameConstants.perfectBonus)] + comboEvents
+    }
+
+    /// Whether a mole has been up for no longer than the Perfect window.
+    func isWithinPerfectWindow(_ mole: MoleModel) -> Bool {
+        guard configuration.perfectWindow > 0, let remaining = remainingLifetimes[mole.id] else { return false }
+        return mole.visibleDuration - remaining <= configuration.perfectWindow + 1e-9
     }
 
     /// A bomb can't be detonated while it's still rising out of its hole, so a
@@ -302,7 +313,7 @@ nonisolated enum HitStop {
             GameConstants.hitStopOnHit
         case .bombHit:
             GameConstants.hitStopOnBomb
-        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost:
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect:
             0
         }
     }

@@ -11,6 +11,12 @@ struct ScoreModel: Equatable, Sendable {
         self.highScore = highScore
     }
 
+    /// A flat bonus on top of a hit: no combo change, no multiplier.
+    func adding(bonus: Int) -> ScoreModel {
+        let newPoints = points + max(0, bonus)
+        return ScoreModel(points: newPoints, combo: combo, highScore: max(highScore, newPoints))
+    }
+
     /// The multiplier the current combo has reached.
     var multiplier: Int { ScoreMultiplier.tier(forCombo: combo) }
 
