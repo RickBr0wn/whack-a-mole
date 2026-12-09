@@ -73,3 +73,17 @@ final class DebugLaunchOptionsTests: XCTestCase {
         XCTAssertEqual(viewModel.scoreViewModel.highScore, 4_100)
     }
 }
+
+final class ExpertAutoplayTests: XCTestCase {
+    func test_expertAutoplay_usesTheNeverMissingBot() {
+        let options = DebugLaunchOptions(environment: ["DEBUG_AUTOPLAY": "expert"])
+
+        XCTAssertTrue(options.autoplay)
+        XCTAssertEqual(options.autoplayBot?.skill, .expert)
+        XCTAssertEqual(AutoplayBot.Skill.expert.missChance, 0)
+    }
+
+    func test_plainAutoplay_staysHuman() {
+        XCTAssertEqual(DebugLaunchOptions(environment: ["DEBUG_AUTOPLAY": "1"]).autoplayBot?.skill, .human)
+    }
+}

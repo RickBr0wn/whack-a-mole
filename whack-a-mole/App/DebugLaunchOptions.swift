@@ -30,6 +30,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
 
     let screen: DebugScreen?
     let autoplay: Bool
+    let autoplaySkill: AutoplayBot.Skill
     let seed: UInt64?
     let iconExportDirectory: URL?
 
@@ -38,7 +39,8 @@ struct DebugLaunchOptions: Equatable, Sendable {
         self.screen = rawScreen.flatMap(DebugScreen.init(rawValue:))
         self.iconExportDirectory = environment[Self.iconExportKey].map { URL(filePath: $0, directoryHint: .isDirectory) }
         let rawAutoplay = environment[Self.autoplayKey]?.trimmingCharacters(in: .whitespaces).lowercased()
-        self.autoplay = ["1", "true", "yes"].contains(rawAutoplay ?? "")
+        self.autoplay = ["1", "true", "yes", "expert"].contains(rawAutoplay ?? "")
+        self.autoplaySkill = rawAutoplay == "expert" ? .expert : .human
         self.seed = environment[Self.seedKey].flatMap { UInt64($0.trimmingCharacters(in: .whitespaces)) }
     }
 
@@ -48,7 +50,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
 
     var autoplayBot: AutoplayBot? {
         guard autoplay else { return nil }
-        return AutoplayBot(generator: SeededGenerator(seed: (seed ?? 0) &+ 1))
+        return AutoplayBot(skill: autoplaySkill, generator: SeededGenerator(seed: (seed ?? 0) &+ 1))
     }
 
     static var current: DebugLaunchOptions {

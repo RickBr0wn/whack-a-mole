@@ -91,7 +91,7 @@ struct HammerView: View {
                     .offset(x: size * 0.05, y: -size * 0.04)
             }
         }
-        .shadow(color: sparkle ? Theme.gold.opacity(0.8) : .clear, radius: size * 0.05)
+        .shadow(color: sparkle ? Theme.gold.opacity(0.8) : .clear, radius: sparkle ? size * 0.05 : 0)
     }
 
     /// A pink toy hammer with fat blue rubber caps and a pleated middle.

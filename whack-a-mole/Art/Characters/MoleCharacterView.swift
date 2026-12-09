@@ -57,7 +57,9 @@ struct MoleCharacterView: View {
                     .offset(x: size * 0.19, y: -size * 0.2)
             }
             .overlay { shape.stroke(Theme.outline, lineWidth: line) }
-            .shadow(color: hasSparkles ? Theme.gold.opacity(0.9) : .clear, radius: size * 0.09)
+            // A zero radius skips the blur pass entirely; a clear shadow with a
+            // radius still blurs every frame the mole animates.
+            .shadow(color: hasSparkles ? Theme.gold.opacity(0.9) : .clear, radius: hasSparkles ? size * 0.09 : 0)
             .frame(width: size * 0.7, height: size * 1.0)
             .position(x: size * 0.5, y: size * 0.56)
     }

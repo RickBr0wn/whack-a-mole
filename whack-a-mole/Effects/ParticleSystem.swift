@@ -72,6 +72,9 @@ nonisolated enum ParticleBurst: Equatable, Sendable {
 /// sequence of bursts always produces the same particles.
 nonisolated struct ParticleSystem: Equatable, Sendable {
     static let gravity: CGFloat = 900
+    /// A Fever streak of explosions could otherwise pile up hundreds of
+    /// particles; past this the oldest (most faded) ones go first.
+    static let maxParticles = 160
 
     private(set) var particles: [Particle] = []
     private var generator: SeededGenerator
@@ -109,6 +112,10 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
             emit(kind: .star, count: 10, at: point, time: time, scale: scale * 1.3, speed: 320...560, spread: 2.4, lifetime: 0.6...0.9)
             emit(kind: .dirt, count: 12, at: point, time: time, scale: scale * 1.2, speed: 240...460, spread: 2.8, lifetime: 0.6...0.85)
             emit(kind: .dust, count: 10, at: point, time: time, scale: scale * 1.6, speed: 60...160, spread: 3.1, lifetime: 0.6...0.9)
+        }
+        prune(at: time)
+        if particles.count > Self.maxParticles {
+            particles.removeFirst(particles.count - Self.maxParticles)
         }
     }
 

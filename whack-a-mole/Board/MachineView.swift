@@ -81,12 +81,17 @@ struct MachineView<Deck: View>: View {
                 let time = timeline.date.timeIntervalSinceReferenceDate
                 ForEach(centres.indices, id: \.self) { index in
                     let colour = bulbColour(MarqueeChase.colourIndex(bulb: index, at: time, isFever: fever.isActive))
-                    Circle()
-                        .fill(colour)
-                        .overlay { Circle().stroke(Theme.outline, lineWidth: 2) }
-                        .shadow(color: colour.opacity(0.9), radius: fever.isActive ? 7 : 4)
-                        .frame(width: 11, height: 11)
-                        .position(x: centres[index], y: Self.marqueeHeight / 2 + 4)
+                    let haloRadius: CGFloat = fever.isActive ? 13 : 10
+                    ZStack {
+                        Circle()
+                            .fill(RadialGradient(colors: [colour.opacity(0.75), colour.opacity(0)], center: .center, startRadius: 3, endRadius: haloRadius))
+                            .frame(width: haloRadius * 2, height: haloRadius * 2)
+                        Circle()
+                            .fill(colour)
+                            .overlay { Circle().stroke(Theme.outline, lineWidth: 2) }
+                            .frame(width: 11, height: 11)
+                    }
+                    .position(x: centres[index], y: Self.marqueeHeight / 2 + 4)
                 }
             }
         }

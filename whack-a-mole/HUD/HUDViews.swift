@@ -11,8 +11,14 @@ struct ScoreHUDView: View {
             CarnivalText(String(localized: "SCORE"), size: 15, fill: Theme.mustard)
             CarnivalText(HUDFormatting.score(scoreViewModel.points), size: 34)
                 .monospacedDigit()
-                .contentTransition(.numericText(value: Double(scoreViewModel.points)))
-                .animation(.snappy(duration: 0.2), value: scoreViewModel.points)
+                // A scale bump rather than .numericText: the rolling-digit
+                // transition blurs every outline layer on the CPU, on every hit.
+                .keyframeAnimator(initialValue: 1.0, trigger: scoreViewModel.points) { content, scale in
+                    content.scaleEffect(scale, anchor: .leading)
+                } keyframes: { _ in
+                    SpringKeyframe(1.12, duration: 0.07)
+                    SpringKeyframe(1, duration: 0.2)
+                }
             if fever.isActive {
                 FeverBadgeView(fever: fever, size: 18)
                     .transition(.scale(scale: 0.6, anchor: .leading).combined(with: .opacity))
@@ -41,7 +47,7 @@ struct MultiplierBadgeView: View {
                     BurstShape(spikes: 10, innerRatio: 0.78)
                         .fill(Color(style.fill))
                         .overlay { BurstShape(spikes: 10, innerRatio: 0.78).stroke(Theme.outline, lineWidth: 2.5) }
-                        .shadow(color: style.glows ? Theme.gold : .clear, radius: 8)
+                        .shadow(color: style.glows ? Theme.gold : .clear, radius: style.glows ? 8 : 0)
                     CarnivalText("×\(multiplier)", size: size * 0.42, outlineWidth: 2)
                 }
                 .transition(.scale.combined(with: .opacity))
