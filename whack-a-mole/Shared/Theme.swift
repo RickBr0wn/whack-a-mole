@@ -16,13 +16,14 @@ nonisolated enum Palette {
     static let gold = RGBColor(hex: "#FFD23F")!
     static let ice = RGBColor(hex: "#BDE0FE")!
     static let bomb = RGBColor(hex: "#2B2D42")!
+    static let nose = RGBColor(hex: "#F28B95")!
 
     static let all: [(name: String, color: RGBColor)] = [
         ("outline", outline), ("wood", wood), ("woodDark", woodDark),
         ("grass", grass), ("grassDark", grassDark), ("tentRed", tentRed),
         ("mustard", mustard), ("cream", cream), ("sky", sky), ("skyDeep", skyDeep),
         ("moleFur", moleFur), ("moleBelly", moleBelly), ("gold", gold),
-        ("ice", ice), ("bomb", bomb),
+        ("ice", ice), ("bomb", bomb), ("nose", nose),
     ]
 }
 
@@ -48,6 +49,7 @@ enum Theme {
     static let gold = Color(Palette.gold)
     static let ice = Color(Palette.ice)
     static let bomb = Color(Palette.bomb)
+    static let nose = Color(Palette.nose)
 
     /// Flat board background, replaced by the carnival machine in Phase 17.
     static let ground = Color(red: 144 / 255, green: 72 / 255, blue: 0)
