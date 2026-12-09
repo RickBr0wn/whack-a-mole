@@ -24,6 +24,9 @@ struct GameBoardView: View {
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
+            .onChange(of: viewModel.spokenHint) { _, hint in
+                if let hint { AccessibilityNotification.Announcement(hint.text).post() }
+            }
             .overlay {
                 EffectsLayer(log: viewModel.effectLog, layout: layout, container: geometry.size, starPalette: viewModel.hammer.starPalette)
             }
@@ -77,6 +80,10 @@ struct GameBoardView: View {
             let touch = CGPoint(x: location.x / size, y: location.y / max(cellHeight, 1))
             viewModel.handleTap(at: position, touch: touch)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(viewModel.accessibilityLabel(at: position))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { viewModel.handleTap(at: position) }
     }
 }
 

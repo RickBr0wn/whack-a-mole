@@ -24,7 +24,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 25: Accessibility and polish
 
-- [ ] **VoiceOver:** labels for every control and HUD element, round results read aloud, and an accessible game hint ("Golden mole, top left"). Screen-reader friendly menus.
 - [ ] **Dynamic Type and contrast:** menus and results scale with Dynamic Type (HUD caps at a sane size). Check every text colour pair against 4.5:1.
 - [ ] **Colour-blind safety:** every character distinguishable by shape alone (hat, helmet, fuse, crown, crystals). Screenshot check with a greyscale filter.
 - [ ] **App icon:** vector mole-in-hard-hat icon rendered from a SwiftUI view to a 1024 PNG, with light, dark and tinted variants.
