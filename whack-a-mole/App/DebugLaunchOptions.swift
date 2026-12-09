@@ -42,6 +42,31 @@ struct DebugLaunchOptions: Equatable, Sendable {
 }
 
 @MainActor
+extension AppRouter {
+    static func launching(with options: DebugLaunchOptions) -> AppRouter {
+        AppRouter { scoreViewModel, audioManager in
+            GameViewModel(
+                scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
+                audioManager: audioManager,
+                generator: options.generator,
+                autoplay: options.autoplayBot
+            )
+        }
+    }
+
+    func applyDebugScreen(_ debugScreen: DebugScreen?) {
+        switch debugScreen {
+        case .game:
+            startGame()
+        case .gameover:
+            show(DebugSampleState.gameOverViewModel(audioManager: audioManager))
+        case .loading, .menu, nil:
+            break
+        }
+    }
+}
+
+@MainActor
 enum DebugSampleState {
     private static let sampleDefaultsSuite = "DebugSampleState"
 
