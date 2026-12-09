@@ -54,7 +54,8 @@ extension AppRouter {
                 scoreViewModel: options.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
                 audioManager: audioManager,
                 generator: options.generator,
-                autoplay: options.autoplayBot
+                autoplay: options.autoplayBot,
+                countdown: .standard
             )
         }
     }

@@ -45,6 +45,7 @@ settle_seconds() {
     loading) echo 1.5 ;;
     gallery|characters) echo 2.5 ;;
     game) echo 6 ;;
+    countdown) echo "${COUNTDOWN_SETTLE:-1.2}" ;;
     results|gameover) echo 5 ;;
     autoplay) echo 9 ;;
     *) echo 3.5 ;;
@@ -55,7 +56,9 @@ mkdir -p "$OUT"
 SLUG="$(echo "$DEVICE_NAME" | tr ' ' '-' | tr '[:upper:]' '[:lower:]')"
 for screen in "${SCREENS[@]}"; do
   xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" 2>/dev/null || true
-  if [ "$screen" = "autoplay" ]; then
+  if [ "$screen" = "countdown" ]; then
+    SIMCTL_CHILD_DEBUG_SCREEN=game xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" >/dev/null
+  elif [ "$screen" = "autoplay" ]; then
     SIMCTL_CHILD_DEBUG_SCREEN=game SIMCTL_CHILD_DEBUG_AUTOPLAY=1 SIMCTL_CHILD_DEBUG_SEED="${SEED:-42}" \
       xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" >/dev/null
   else
