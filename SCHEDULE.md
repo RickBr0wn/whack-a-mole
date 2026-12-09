@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 14: Deterministic engine foundation
 
-- [ ] **GameEngine core:** value-type engine owning board occupants, elapsed time and score. `advance(by:)` handles spawn/despawn from explicit time; `tap(at:)` resolves hits. Both return `[GameEvent]`. Ports existing mole, hat mole and bomb rules exactly. Full tests with no sleeping.
 - [ ] **GameLoop:** `@MainActor` single `Task` on `ContinuousClock` ticking about 60Hz with `pause()`, `resume()`, `stop()`. Uses an injectable clock protocol so tests drive it manually.
 - [ ] **GameViewModel on engine:** rewrite `GameViewModel` to own `GameEngine` + `GameLoop` and publish state. Delete the per-occupant despawn `Task`s. Existing behaviour unchanged; migrate `GameViewModelTests` to drive time explicitly.
 - [ ] **Event-driven audio:** route audio through an `AudioDirector` that consumes `GameEvent`s instead of `GameViewModel` calling `AudioManager` directly.

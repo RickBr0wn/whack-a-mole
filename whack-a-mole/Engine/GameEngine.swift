@@ -1,0 +1,260 @@
+import Foundation
+
+/// The complete rules of a round as a value type. Time only moves when
+/// `advance(by:)` is called and randomness only comes from the injected
+/// `SeededGenerator`, so a given seed plus a given sequence of calls always
+/// produces the same round.
+struct GameEngine: Sendable {
+    struct Configuration: Equatable, Sendable {
+        var spawnInterval: TimeInterval = GameConstants.defaultSpawnInterval
+        var bombProbability: Double = 0.15
+        var hatMoleProbability: Double = 0.2
+        var gridColumns: Int = GameConstants.gridColumns
+        var gridRows: Int = GameConstants.gridRows
+        var levelUpInterval: TimeInterval = GameConstants.levelUpInterval
+        var moleHitDisplayDuration: TimeInterval = GameConstants.moleHitDisplayDuration
+        var bombVisibleDuration: TimeInterval = GameConstants.defaultBombVisibleDuration
+
+        static let standard = Configuration()
+    }
+
+    let configuration: Configuration
+    private(set) var state: GameState = .idle
+    private(set) var moles: [MoleModel] = []
+    private(set) var bombs: [BombModel] = []
+    private(set) var elapsedTime: TimeInterval = 0
+    private(set) var difficulty: DifficultyModel
+    private(set) var score: ScoreModel
+
+    private var generator: SeededGenerator
+    private var timeUntilNextSpawn: TimeInterval
+    private var nextLevelUpTime: TimeInterval
+    private var remainingLifetimes: [UUID: TimeInterval] = [:]
+
+    init(
+        configuration: Configuration = .standard,
+        generator: SeededGenerator = .randomlySeeded(),
+        highScore: Int = 0
+    ) {
+        self.configuration = configuration
+        self.generator = generator
+        self.difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
+        self.score = ScoreModel(highScore: highScore)
+        self.timeUntilNextSpawn = configuration.spawnInterval
+        self.nextLevelUpTime = configuration.levelUpInterval
+    }
+
+    var level: Int { difficulty.level }
+
+    var effectiveBombProbability: Double {
+        min(
+            GameConstants.maxBombProbability,
+            configuration.bombProbability + Double(difficulty.level - 1) * GameConstants.bombProbabilityIncreasePerLevel
+        )
+    }
+
+    var allPositions: [GridPosition] {
+        (0..<configuration.gridRows).flatMap { row in
+            (0..<configuration.gridColumns).map { column in GridPosition(column: column, row: row) }
+        }
+    }
+
+    var freePositions: [GridPosition] {
+        let occupied = Set(moles.map(\.position) + bombs.map(\.position))
+        return allPositions.filter { !occupied.contains($0) }
+    }
+
+    // MARK: - Lifecycle
+
+    mutating func start() {
+        guard state != .playing else { return }
+        resetBoard()
+        score = ScoreModel(highScore: score.highScore)
+        state = .playing
+    }
+
+    mutating func stop() {
+        resetBoard()
+        state = .idle
+    }
+
+    private mutating func resetBoard() {
+        moles.removeAll()
+        bombs.removeAll()
+        remainingLifetimes.removeAll()
+        elapsedTime = 0
+        difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
+        timeUntilNextSpawn = configuration.spawnInterval
+        nextLevelUpTime = configuration.levelUpInterval
+    }
+
+    // MARK: - Time
+
+    /// Long steps are split into slices no longer than `maxStep` so spawning and
+    /// expiry interleave exactly as they would in real time. Without this, one
+    /// big step would spawn every pending occupant before any could expire.
+    mutating func advance(by seconds: TimeInterval) -> [GameEvent] {
+        var events: [GameEvent] = []
+        var remaining = seconds
+        while remaining > 0, state == .playing {
+            let slice = min(remaining, Self.maxStep)
+            events += step(by: slice)
+            remaining -= slice
+        }
+        return events
+    }
+
+    static let maxStep: TimeInterval = 0.05
+
+    private mutating func step(by seconds: TimeInterval) -> [GameEvent] {
+        var events: [GameEvent] = []
+
+        elapsedTime += seconds
+        while elapsedTime >= nextLevelUpTime {
+            difficulty = difficulty.nextLevel()
+            nextLevelUpTime += configuration.levelUpInterval
+            events.append(.levelUp(level: difficulty.level))
+        }
+
+        events += expireOccupants(after: seconds)
+
+        timeUntilNextSpawn -= seconds
+        while timeUntilNextSpawn <= 0 {
+            events += spawnRandomOccupant()
+            timeUntilNextSpawn += difficulty.spawnInterval
+        }
+
+        return events
+    }
+
+    private mutating func expireOccupants(after seconds: TimeInterval) -> [GameEvent] {
+        var events: [GameEvent] = []
+        let occupantIDs = moles.map(\.id) + bombs.map(\.id)
+
+        for id in occupantIDs {
+            guard let remaining = remainingLifetimes[id] else { continue }
+            let updated = remaining - seconds
+            if updated > 0 {
+                remainingLifetimes[id] = updated
+            } else {
+                remainingLifetimes[id] = nil
+                events += expire(id: id)
+            }
+        }
+        return events
+    }
+
+    private mutating func expire(id: UUID) -> [GameEvent] {
+        if let index = moles.firstIndex(where: { $0.id == id }) {
+            let mole = moles.remove(at: index)
+            guard !mole.isHit else { return [] }
+            return [.escaped(id: id, kind: mole.kind, position: mole.position)] + registerScore(hit: false)
+        }
+        if let index = bombs.firstIndex(where: { $0.id == id }) {
+            let bomb = bombs.remove(at: index)
+            return [.escaped(id: id, kind: .bomb, position: bomb.position)]
+        }
+        return []
+    }
+
+    // MARK: - Spawning
+
+    private mutating func spawnRandomOccupant() -> [GameEvent] {
+        guard let position = freePositions.randomElement(using: &generator) else { return [] }
+        if Double.random(in: 0..<1, using: &generator) < effectiveBombProbability {
+            return spawnBomb(at: position)
+        }
+        let wearsHat = Double.random(in: 0..<1, using: &generator) < configuration.hatMoleProbability
+        return spawnMole(at: position, wearsHat: wearsHat)
+    }
+
+    @discardableResult
+    mutating func spawnMole(at position: GridPosition, wearsHat: Bool = false) -> [GameEvent] {
+        guard freePositions.contains(position) else { return [] }
+        let mole = MoleModel(
+            id: UUID(using: &generator),
+            position: position,
+            wearsHat: wearsHat,
+            visibleDuration: difficulty.visibleDuration
+        )
+        moles.append(mole)
+        remainingLifetimes[mole.id] = mole.visibleDuration
+        return [.spawned(id: mole.id, kind: mole.kind, position: position)]
+    }
+
+    @discardableResult
+    mutating func spawnBomb(at position: GridPosition) -> [GameEvent] {
+        guard freePositions.contains(position) else { return [] }
+        let bomb = BombModel(
+            id: UUID(using: &generator),
+            position: position,
+            visibleDuration: configuration.bombVisibleDuration
+        )
+        bombs.append(bomb)
+        remainingLifetimes[bomb.id] = bomb.visibleDuration
+        return [.spawned(id: bomb.id, kind: .bomb, position: position)]
+    }
+
+    // MARK: - Input
+
+    mutating func tap(at position: GridPosition) -> [GameEvent] {
+        guard state == .playing else { return [] }
+        if let index = moles.firstIndex(where: { $0.position == position }) {
+            return whackMole(at: index)
+        }
+        if let index = bombs.firstIndex(where: { $0.position == position }) {
+            return detonateBomb(at: index)
+        }
+        return [.emptyTap(position: position)] + registerScore(hit: false)
+    }
+
+    private mutating func whackMole(at index: Int) -> [GameEvent] {
+        let mole = moles[index]
+        guard !mole.isHit else { return [] }
+
+        if mole.wearsHat, !mole.isCracked {
+            moles[index].isCracked = true
+            return [.cracked(id: mole.id, position: mole.position)]
+        }
+
+        moles[index].isHit = true
+        remainingLifetimes[mole.id] = configuration.moleHitDisplayDuration
+        let pointsBefore = score.points
+        let comboEvents = registerScore(hit: true, multiplier: mole.wearsHat ? 2 : 1)
+        let hit = GameEvent.hit(id: mole.id, kind: mole.kind, position: mole.position, points: score.points - pointsBefore)
+        return [hit] + comboEvents
+    }
+
+    private mutating func detonateBomb(at index: Int) -> [GameEvent] {
+        let bomb = bombs[index]
+        guard !bomb.isExploded else { return [] }
+
+        bombs[index].isExploded = true
+        remainingLifetimes[bomb.id] = nil
+        state = .gameOver
+        return [.bombHit(id: bomb.id, position: bomb.position), .roundEnded(finalScore: score.points)]
+    }
+
+    private mutating func registerScore(hit: Bool, multiplier: Int = 1) -> [GameEvent] {
+        let previousCombo = score.combo
+        score = score.adding(hit: hit, multiplier: multiplier)
+        guard score.combo != previousCombo else { return [] }
+        return [.comboChanged(from: previousCombo, to: score.combo)]
+    }
+}
+
+extension MoleModel {
+    var kind: OccupantKind { wearsHat ? .hatMole : .mole }
+}
+
+extension UUID {
+    init(using generator: inout some RandomNumberGenerator) {
+        let high = generator.next()
+        let low = generator.next()
+        let bytes = withUnsafeBytes(of: (high.bigEndian, low.bigEndian)) { Array($0) }
+        self.init(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
+        ))
+    }
+}

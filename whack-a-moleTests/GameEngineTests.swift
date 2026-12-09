@@ -1,0 +1,410 @@
+import XCTest
+@testable import whack_a_mole
+
+@MainActor
+final class GameEngineTests: XCTestCase {
+
+    private let topLeft = GridPosition(column: 0, row: 0)
+    private let centre = GridPosition(column: 1, row: 1)
+
+    private func makeEngine(
+        seed: UInt64 = 1,
+        bombProbability: Double = 0.15,
+        hatMoleProbability: Double = 0.2,
+        highScore: Int = 0
+    ) -> GameEngine {
+        var configuration = GameEngine.Configuration()
+        configuration.bombProbability = bombProbability
+        configuration.hatMoleProbability = hatMoleProbability
+        var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: seed), highScore: highScore)
+        engine.start()
+        return engine
+    }
+
+    // MARK: - Lifecycle
+
+    func test_init_isIdle() {
+        let engine = GameEngine(generator: SeededGenerator(seed: 1))
+
+        XCTAssertEqual(engine.state, .idle)
+    }
+
+    func test_start_transitionsToPlaying() {
+        XCTAssertEqual(makeEngine().state, .playing)
+    }
+
+    func test_start_doesNothing_whenAlreadyPlaying() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+
+        engine.start()
+
+        XCTAssertEqual(engine.moles.count, 1)
+    }
+
+    func test_start_afterGameOver_resetsBoardScoreAndDifficulty_butKeepsHighScore() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+        _ = engine.advance(by: GameConstants.levelUpInterval)
+        let bombSpot = engine.freePositions[0]
+        engine.spawnBomb(at: bombSpot)
+        _ = engine.tap(at: bombSpot)
+        let highScore = engine.score.highScore
+
+        engine.start()
+
+        XCTAssertEqual(engine.state, .playing)
+        XCTAssertTrue(engine.moles.isEmpty)
+        XCTAssertTrue(engine.bombs.isEmpty)
+        XCTAssertEqual(engine.elapsedTime, 0)
+        XCTAssertEqual(engine.level, 1)
+        XCTAssertEqual(engine.score.points, 0)
+        XCTAssertEqual(engine.score.combo, 0)
+        XCTAssertEqual(engine.score.highScore, highScore)
+    }
+
+    func test_init_carriesInjectedHighScore() {
+        XCTAssertEqual(makeEngine(highScore: 900).score.highScore, 900)
+    }
+
+    func test_stop_resetsToIdle_andClearsBoard() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        engine.spawnBomb(at: centre)
+
+        engine.stop()
+
+        XCTAssertEqual(engine.state, .idle)
+        XCTAssertTrue(engine.moles.isEmpty)
+        XCTAssertTrue(engine.bombs.isEmpty)
+    }
+
+    // MARK: - Time
+
+    func test_advance_incrementsElapsedTime() {
+        var engine = makeEngine()
+
+        _ = engine.advance(by: 0.25)
+        _ = engine.advance(by: 0.25)
+
+        XCTAssertEqual(engine.elapsedTime, 0.5, accuracy: 0.0001)
+    }
+
+    func test_advance_doesNothing_whenNotPlaying() {
+        var engine = GameEngine(generator: SeededGenerator(seed: 1))
+
+        let events = engine.advance(by: 5)
+
+        XCTAssertTrue(events.isEmpty)
+        XCTAssertEqual(engine.elapsedTime, 0)
+    }
+
+    func test_advance_reachingLevelUpInterval_incrementsLevel_andEmitsEvent() {
+        var engine = makeEngine()
+
+        let events = engine.advance(by: GameConstants.levelUpInterval)
+
+        XCTAssertEqual(engine.level, 2)
+        XCTAssertTrue(events.contains(.levelUp(level: 2)))
+    }
+
+    func test_advance_beforeLevelUpInterval_keepsLevel() {
+        var engine = makeEngine()
+
+        _ = engine.advance(by: GameConstants.levelUpInterval - 0.1)
+
+        XCTAssertEqual(engine.level, 1)
+    }
+
+    func test_levelUp_shortensSpawnIntervalAndVisibleDuration() {
+        var engine = makeEngine()
+        let before = engine.difficulty
+
+        _ = engine.advance(by: GameConstants.levelUpInterval)
+
+        XCTAssertLessThan(engine.difficulty.spawnInterval, before.spawnInterval)
+        XCTAssertLessThan(engine.difficulty.visibleDuration, before.visibleDuration)
+    }
+
+    func test_effectiveBombProbability_increasesWithLevel() {
+        var engine = makeEngine(bombProbability: 0.15)
+
+        _ = engine.advance(by: GameConstants.levelUpInterval)
+
+        XCTAssertEqual(
+            engine.effectiveBombProbability,
+            0.15 + GameConstants.bombProbabilityIncreasePerLevel,
+            accuracy: 0.0001
+        )
+    }
+
+    func test_effectiveBombProbability_isClampedToMaximum() {
+        var engine = makeEngine(bombProbability: 0.49)
+
+        for _ in 0..<50 {
+            engine.stop()
+            engine.start()
+            _ = engine.advance(by: GameConstants.levelUpInterval * 10)
+        }
+
+        XCTAssertEqual(engine.effectiveBombProbability, GameConstants.maxBombProbability, accuracy: 0.0001)
+    }
+
+    // MARK: - Spawning
+
+    func test_advance_spawnsFirstOccupant_afterSpawnInterval() {
+        var engine = makeEngine()
+
+        let before = engine.advance(by: GameConstants.defaultSpawnInterval - 0.01)
+        let after = engine.advance(by: 0.02)
+
+        XCTAssertTrue(before.isEmpty)
+        XCTAssertEqual(after.filter { if case .spawned = $0 { true } else { false } }.count, 1)
+        XCTAssertEqual(engine.moles.count + engine.bombs.count, 1)
+    }
+
+    func test_spawn_withZeroBombProbability_onlySpawnsMoles() {
+        var engine = makeEngine(bombProbability: 0, hatMoleProbability: 0)
+
+        _ = engine.advance(by: 1.1)
+
+        XCTAssertTrue(engine.bombs.isEmpty)
+        XCTAssertFalse(engine.moles.isEmpty)
+        XCTAssertTrue(engine.moles.allSatisfy { !$0.wearsHat })
+    }
+
+    func test_spawn_neverUsesAnOccupiedHole() {
+        var engine = makeEngine(seed: 7, bombProbability: 0)
+
+        for _ in 0..<40 {
+            _ = engine.advance(by: 0.1)
+            let positions = engine.moles.map(\.position) + engine.bombs.map(\.position)
+            XCTAssertEqual(Set(positions).count, positions.count)
+        }
+    }
+
+    func test_spawnMole_usesCurrentDifficultyVisibleDuration() {
+        var engine = makeEngine()
+        _ = engine.advance(by: GameConstants.levelUpInterval)
+        let clearPosition = engine.freePositions[0]
+
+        engine.spawnMole(at: clearPosition)
+
+        XCTAssertEqual(engine.moles.last?.visibleDuration, engine.difficulty.visibleDuration)
+    }
+
+    func test_spawnMole_isIgnored_onOccupiedHole() {
+        var engine = makeEngine()
+        engine.spawnBomb(at: topLeft)
+
+        let events = engine.spawnMole(at: topLeft)
+
+        XCTAssertTrue(events.isEmpty)
+        XCTAssertTrue(engine.moles.isEmpty)
+    }
+
+    func test_sameSeed_producesIdenticalRounds() {
+        var first = makeEngine(seed: 123)
+        var second = makeEngine(seed: 123)
+
+        let firstEvents = (0..<60).flatMap { _ in first.advance(by: 0.1) }
+        let secondEvents = (0..<60).flatMap { _ in second.advance(by: 0.1) }
+
+        XCTAssertFalse(firstEvents.isEmpty)
+        XCTAssertEqual(firstEvents, secondEvents)
+    }
+
+    func test_advance_withOneLongStep_matchesManySmallSteps() {
+        var oneStep = makeEngine(seed: 77)
+        var manySteps = makeEngine(seed: 77)
+
+        let oneStepEvents = oneStep.advance(by: 20)
+        let manyStepEvents = (0..<400).flatMap { _ in manySteps.advance(by: GameEngine.maxStep) }
+
+        XCTAssertFalse(oneStepEvents.isEmpty)
+        XCTAssertEqual(oneStepEvents, Array(manyStepEvents.prefix(oneStepEvents.count)))
+        XCTAssertLessThanOrEqual(abs(manyStepEvents.count - oneStepEvents.count), 1, "Only a float-boundary event may differ")
+        XCTAssertLessThan(oneStep.moles.count + oneStep.bombs.count, 9)
+    }
+
+    // MARK: - Escapes
+
+    func test_moleEscape_removesMole_breaksCombo_andEmitsEvents() {
+        var engine = makeEngine()
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: centre)
+        engine.spawnMole(at: topLeft)
+        let escapee = engine.moles.first { $0.position == topLeft }!
+
+        let events = engine.advance(by: escapee.visibleDuration)
+
+        XCTAssertFalse(engine.moles.contains { $0.id == escapee.id })
+        XCTAssertEqual(engine.score.combo, 0)
+        XCTAssertTrue(events.contains(.escaped(id: escapee.id, kind: .mole, position: topLeft)))
+        XCTAssertTrue(events.contains(.comboChanged(from: 1, to: 0)))
+    }
+
+    func test_bombExpiry_removesBomb_withoutAffectingCombo() {
+        var engine = makeEngine()
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: centre)
+        engine.spawnBomb(at: topLeft)
+
+        let events = engine.advance(by: GameConstants.defaultBombVisibleDuration)
+
+        XCTAssertTrue(engine.bombs.isEmpty)
+        XCTAssertEqual(engine.score.combo, 1)
+        XCTAssertTrue(events.contains { if case .escaped(_, .bomb, _) = $0 { true } else { false } })
+    }
+
+    // MARK: - Tapping
+
+    func test_tap_onMole_marksHit_scores_andEmitsHit() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        let mole = engine.moles[0]
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(engine.moles[0].isHit)
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit)
+        XCTAssertEqual(events.first, .hit(id: mole.id, kind: .mole, position: topLeft, points: GameConstants.basePointsPerHit))
+        XCTAssertTrue(events.contains(.comboChanged(from: 0, to: 1)))
+    }
+
+    func test_tap_onHitMole_doesNothing() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(events.isEmpty)
+        XCTAssertEqual(engine.score.combo, 1)
+    }
+
+    func test_hitMole_isRemoved_afterHitDisplayDuration_withoutBreakingCombo() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.advance(by: GameConstants.moleHitDisplayDuration)
+
+        XCTAssertFalse(engine.moles.contains { $0.position == topLeft })
+        XCTAssertEqual(engine.score.combo, 1)
+        XCTAssertFalse(events.contains { $0.isComboBreak })
+    }
+
+    func test_consecutiveHits_growCombo_andMultiplyPoints() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        engine.spawnMole(at: centre)
+
+        _ = engine.tap(at: topLeft)
+        let second = engine.tap(at: centre)
+
+        XCTAssertEqual(engine.score.combo, 2)
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit * 3)
+        XCTAssertTrue(second.contains { if case .hit(_, _, _, let points) = $0 { points == 200 } else { false } })
+    }
+
+    func test_tap_onEmptyHole_breaksCombo_andEmitsEmptyTap() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.tap(at: centre)
+
+        XCTAssertEqual(engine.score.combo, 0)
+        XCTAssertEqual(events, [.emptyTap(position: centre), .comboChanged(from: 1, to: 0)])
+    }
+
+    func test_tap_onEmptyHole_withNoCombo_emitsOnlyEmptyTap() {
+        var engine = makeEngine()
+
+        XCTAssertEqual(engine.tap(at: centre), [.emptyTap(position: centre)])
+    }
+
+    func test_tap_doesNothing_whenNotPlaying() {
+        var engine = GameEngine(generator: SeededGenerator(seed: 1))
+
+        XCTAssertTrue(engine.tap(at: centre).isEmpty)
+    }
+
+    // MARK: - Hat moles
+
+    func test_hatMole_firstHit_cracksWithoutScoring() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft, wearsHat: true)
+        let mole = engine.moles[0]
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertEqual(events, [.cracked(id: mole.id, position: topLeft)])
+        XCTAssertTrue(engine.moles[0].isCracked)
+        XCTAssertFalse(engine.moles[0].isHit)
+        XCTAssertEqual(engine.score.points, 0)
+    }
+
+    func test_hatMole_secondHit_defeats_andAwardsDoublePoints() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft, wearsHat: true)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(engine.moles[0].isHit)
+        XCTAssertEqual(engine.score.points, GameConstants.basePointsPerHit * 2)
+        XCTAssertTrue(events.contains { if case .hit(_, .hatMole, _, _) = $0 { true } else { false } })
+    }
+
+    func test_hatMole_crackedButNotDefeated_stillEscapes_onOriginalTimer() {
+        var engine = makeEngine()
+        engine.spawnMole(at: topLeft, wearsHat: true)
+        let visibleDuration = engine.moles[0].visibleDuration
+        _ = engine.advance(by: visibleDuration / 2)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.advance(by: visibleDuration / 2)
+
+        XCTAssertTrue(engine.moles.isEmpty)
+        XCTAssertTrue(events.contains { if case .escaped(_, .hatMole, _) = $0 { true } else { false } })
+    }
+
+    // MARK: - Bombs
+
+    func test_tap_onBomb_explodes_endsRound_andEmitsEvents() {
+        var engine = makeEngine()
+        engine.spawnMole(at: centre)
+        _ = engine.tap(at: centre)
+        engine.spawnBomb(at: topLeft)
+        let bomb = engine.bombs[0]
+
+        let events = engine.tap(at: topLeft)
+
+        XCTAssertTrue(engine.bombs[0].isExploded)
+        XCTAssertEqual(engine.state, .gameOver)
+        XCTAssertEqual(events, [.bombHit(id: bomb.id, position: topLeft), .roundEnded(finalScore: 100)])
+    }
+
+    func test_afterGameOver_timeAndTapsAreIgnored() {
+        var engine = makeEngine()
+        engine.spawnBomb(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        XCTAssertTrue(engine.advance(by: 5).isEmpty)
+        XCTAssertTrue(engine.tap(at: centre).isEmpty)
+        XCTAssertEqual(engine.elapsedTime, 0)
+    }
+
+    // MARK: - UUID
+
+    func test_seededUUID_isReproducible() {
+        var first = SeededGenerator(seed: 5)
+        var second = SeededGenerator(seed: 5)
+
+        XCTAssertEqual(UUID(using: &first), UUID(using: &second))
+        XCTAssertNotEqual(UUID(using: &first), UUID(using: &first))
+    }
+}
