@@ -38,7 +38,7 @@ struct RoundTimerView: View {
         .animation(.easeOut(duration: 0.1), value: display.isUrgent)
         .animation(.spring(response: 0.3, dampingFraction: 0.55), value: display.isFrozen)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(display.isFrozen ? "Time \(display.text), frozen" : "Time \(display.text)")
+        .accessibilityLabel(display.isFrozen ? String(localized: "Time \(display.text), frozen") : String(localized: "Time \(display.text)"))
     }
 }
 

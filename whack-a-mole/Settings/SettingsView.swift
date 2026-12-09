@@ -20,23 +20,23 @@ struct SettingsView: View {
     }
 
     private var panel: some View {
-        SignPanel(title: "SETTINGS") {
+        SignPanel(title: String(localized: "SETTINGS")) {
             VStack(alignment: .leading, spacing: 12) {
-                row(icon: .music, label: "MUSIC") {
+                row(icon: .music, label: String(localized: "MUSIC")) {
                     CandySlider(value: $viewModel.musicVolume)
                         .accessibilityLabel("Music volume")
                 }
-                row(icon: .speakerOn, label: "SOUND FX") {
+                row(icon: .speakerOn, label: String(localized: "SOUND FX")) {
                     CandySlider(value: $viewModel.effectsVolume)
                         .accessibilityLabel("Sound effects volume")
                 }
-                row(icon: nil, label: "HAPTICS") {
+                row(icon: nil, label: String(localized: "HAPTICS")) {
                     Toggle("Haptics", isOn: $viewModel.hapticsEnabled)
                         .toggleStyle(CandyToggleStyle())
                         .labelsHidden()
                         .accessibilityLabel("Haptics")
                 }
-                row(icon: nil, label: viewModel.isReduceMotionForcedBySystem ? "REDUCE MOTION (SYSTEM)" : "REDUCE MOTION") {
+                row(icon: nil, label: viewModel.isReduceMotionForcedBySystem ? String(localized: "REDUCE MOTION (SYSTEM)") : String(localized: "REDUCE MOTION")) {
                     Toggle("Reduce Motion", isOn: $viewModel.reduceMotion)
                         .toggleStyle(CandyToggleStyle())
                         .labelsHidden()
@@ -58,9 +58,9 @@ struct SettingsView: View {
     }
 
     private var confirmation: some View {
-        SignPanel(title: "RESET?") {
+        SignPanel(title: String(localized: "RESET?")) {
             VStack(spacing: 16) {
-                CarnivalText("Coins, stars and best scores\nwill be wiped for good.", size: 20)
+                CarnivalText(String(localized: "Coins, stars and best scores\nwill be wiped for good."), size: 20)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 14) {
                     Button("Cancel", action: viewModel.cancelReset)

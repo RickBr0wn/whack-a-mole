@@ -14,11 +14,11 @@ nonisolated enum HammerStyle: String, CaseIterable, Identifiable, Sendable {
 
     var name: String {
         switch self {
-        case .wooden: "Carnival Mallet"
-        case .squeakyToy: "Squeaky Toy"
-        case .fryingPan: "Frying Pan"
-        case .rubberChicken: "Rubber Chicken"
-        case .golden: "Golden Mallet"
+        case .wooden: String(localized: "Carnival Mallet")
+        case .squeakyToy: String(localized: "Squeaky Toy")
+        case .fryingPan: String(localized: "Frying Pan")
+        case .rubberChicken: String(localized: "Rubber Chicken")
+        case .golden: String(localized: "Golden Mallet")
         }
     }
 

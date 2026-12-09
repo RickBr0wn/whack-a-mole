@@ -15,21 +15,21 @@ nonisolated enum DailyTwist: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .goldRush: "GOLD RUSH"
-        case .bombSquad: "BOMB SQUAD"
-        case .hardHats: "HARD HATS"
-        case .iceAge: "ICE AGE"
-        case .rushHour: "RUSH HOUR"
+        case .goldRush: String(localized: "GOLD RUSH")
+        case .bombSquad: String(localized: "BOMB SQUAD")
+        case .hardHats: String(localized: "HARD HATS")
+        case .iceAge: String(localized: "ICE AGE")
+        case .rushHour: String(localized: "RUSH HOUR")
         }
     }
 
     var blurb: String {
         switch self {
-        case .goldRush: "Golden moles everywhere"
-        case .bombSquad: "Twice the bombs"
-        case .hardHats: "Helmets on every other mole"
-        case .iceAge: "Ice moles galore"
-        case .rushHour: "Moles pop up faster"
+        case .goldRush: String(localized: "Golden moles everywhere")
+        case .bombSquad: String(localized: "Twice the bombs")
+        case .hardHats: String(localized: "Helmets on every other mole")
+        case .iceAge: String(localized: "Ice moles galore")
+        case .rushHour: String(localized: "Moles pop up faster")
         }
     }
 

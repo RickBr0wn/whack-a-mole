@@ -15,9 +15,8 @@ nonisolated struct DailyMenuInfo: Equatable, Sendable {
     /// "3 DAY STREAK", or a nudge to start one.
     var streakText: String {
         switch streak {
-        case 0: "START A STREAK!"
-        case 1: "1 DAY STREAK"
-        default: "\(streak) DAY STREAK"
+        case 0: String(localized: "START A STREAK!")
+        default: String(localized: "\(streak) DAY STREAK")
         }
     }
 }

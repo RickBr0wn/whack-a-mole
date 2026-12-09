@@ -8,7 +8,7 @@ struct EscapeMeterView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            CarnivalText("ESCAPES", size: 13)
+            CarnivalText(String(localized: "ESCAPES"), size: 13)
             pips
         }
         .accessibilityElement(children: .ignore)

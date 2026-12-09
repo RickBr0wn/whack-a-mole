@@ -11,7 +11,7 @@ struct PauseMenuView: View {
             Theme.outline.opacity(0.72)
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
-            SignPanel(title: "PAUSED") {
+            SignPanel(title: String(localized: "PAUSED")) {
                 VStack(spacing: 14) {
                     Button("Resume", action: onResume)
                         .buttonStyle(.candy(.primary, size: .large))

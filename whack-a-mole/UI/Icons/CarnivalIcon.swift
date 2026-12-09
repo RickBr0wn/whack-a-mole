@@ -18,20 +18,20 @@ nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
 
     var accessibilityLabel: String {
         switch self {
-        case .heart: "Heart"
-        case .heartEmpty: "Lost heart"
-        case .coin: "Coin"
-        case .star: "Star"
-        case .starEmpty: "Empty star"
-        case .pause: "Pause"
-        case .speakerOn: "Sound on"
-        case .speakerOff: "Sound off"
-        case .music: "Music"
-        case .gear: "Settings"
-        case .padlock: "Locked"
-        case .back: "Back"
-        case .shop: "Shop"
-        case .trophy: "Achievements"
+        case .heart: String(localized: "Heart")
+        case .heartEmpty: String(localized: "Lost heart")
+        case .coin: String(localized: "Coin")
+        case .star: String(localized: "Star")
+        case .starEmpty: String(localized: "Empty star")
+        case .pause: String(localized: "Pause")
+        case .speakerOn: String(localized: "Sound on")
+        case .speakerOff: String(localized: "Sound off")
+        case .music: String(localized: "Music")
+        case .gear: String(localized: "Settings")
+        case .padlock: String(localized: "Locked")
+        case .back: String(localized: "Back")
+        case .shop: String(localized: "Shop")
+        case .trophy: String(localized: "Achievements")
         }
     }
 }

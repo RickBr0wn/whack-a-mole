@@ -8,7 +8,7 @@ struct ScoreHUDView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CarnivalText("SCORE", size: 15, fill: Theme.mustard)
+            CarnivalText(String(localized: "SCORE"), size: 15, fill: Theme.mustard)
             CarnivalText(HUDFormatting.score(scoreViewModel.points), size: 34)
                 .monospacedDigit()
                 .contentTransition(.numericText(value: Double(scoreViewModel.points)))
@@ -19,7 +19,7 @@ struct ScoreHUDView: View {
             }
             HStack(spacing: 6) {
                 IconView(icon: .star, size: 16)
-                CarnivalText("BEST \(HUDFormatting.score(scoreViewModel.highScore))", size: 15)
+                CarnivalText(String(localized: "BEST \(HUDFormatting.score(scoreViewModel.highScore))"), size: 15)
                     .monospacedDigit()
             }
         }
@@ -56,7 +56,7 @@ struct MultiplierBadgeView: View {
             SpringKeyframe(1.0, duration: 0.2)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: style)
-        .accessibilityLabel(style == .hidden ? "" : "Times \(multiplier)")
+        .accessibilityLabel(style == .hidden ? "" : String(localized: "Times \(multiplier)"))
     }
 }
 

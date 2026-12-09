@@ -35,7 +35,7 @@ struct ShopView: View {
         HStack {
             IconCandyButton(icon: .back, variant: .secondary, diameter: 48, action: onBack)
             Spacer()
-            CarnivalText("HAMMER SHOP", size: 34)
+            CarnivalText(String(localized: "HAMMER SHOP"), size: 34)
             Spacer()
             CoinChip(coins: viewModel.coins)
         }
@@ -115,9 +115,9 @@ private struct ShopCard: View {
     private var status: some View {
         switch state {
         case .equipped:
-            CarnivalText("EQUIPPED", size: 12, fill: Theme.gold)
+            CarnivalText(String(localized: "EQUIPPED"), size: 12, fill: Theme.gold)
         case .owned:
-            CarnivalText("OWNED", size: 12, fill: Theme.cream.opacity(0.8))
+            CarnivalText(String(localized: "OWNED"), size: 12, fill: Theme.cream.opacity(0.8))
         case .forSale(let price, let affordable):
             HStack(spacing: 4) {
                 IconView(icon: .coin, size: 14)
@@ -129,9 +129,9 @@ private struct ShopCard: View {
 
     private var accessibilityStatus: String {
         switch state {
-        case .equipped: "equipped"
-        case .owned: "owned"
-        case .forSale(let price, let affordable): "\(price) coins\(affordable ? "" : ", not enough coins yet")"
+        case .equipped: String(localized: "equipped")
+        case .owned: String(localized: "owned")
+        case .forSale(let price, let affordable): affordable ? String(localized: "\(price) coins") : String(localized: "\(price) coins, not enough coins yet")
         }
     }
 }

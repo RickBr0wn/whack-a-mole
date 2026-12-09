@@ -6,6 +6,7 @@
 # Env:   DEVICE_NAME (default "iPhone 18 Pro"), RUNTIME (default "iOS 27"), SEED (autoplay seed, default 42)
 #        TEXT_SIZE: a Dynamic Type size such as AccessibilityM or XXXL (default: the device's own).
 #        Passed as a launch argument, because `simctl ui content_size` doesn't reach a freshly launched app.
+#        LANGUAGE: a language code such as es or fr (default: the device's own), also passed as launch arguments.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -58,8 +59,12 @@ mkdir -p "$OUT"
 SLUG="$(echo "$DEVICE_NAME" | tr ' ' '-' | tr '[:upper:]' '[:lower:]')"
 LAUNCH_ARGS=()
 if [ -n "${TEXT_SIZE:-}" ]; then
-  LAUNCH_ARGS=(-UIPreferredContentSizeCategoryName "UICTContentSizeCategory$TEXT_SIZE")
+  LAUNCH_ARGS+=(-UIPreferredContentSizeCategoryName "UICTContentSizeCategory$TEXT_SIZE")
   SLUG="$SLUG-text-$(echo "$TEXT_SIZE" | tr '[:upper:]' '[:lower:]')"
+fi
+if [ -n "${LANGUAGE:-}" ]; then
+  LAUNCH_ARGS+=(-AppleLanguages "($LANGUAGE)" -AppleLocale "$LANGUAGE")
+  SLUG="$SLUG-$LANGUAGE"
 fi
 for screen in "${SCREENS[@]}"; do
   xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" 2>/dev/null || true

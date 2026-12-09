@@ -31,7 +31,7 @@ final class MenuViewModel {
     }
 
     func bestText(for mode: GameMode) -> String {
-        "BEST \(HUDFormatting.score(best(mode)))"
+        String(localized: "BEST \(HUDFormatting.score(best(mode)))")
     }
 
     func playMenuMusic() async {

@@ -24,6 +24,5 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 25: Accessibility and polish
 
-- [ ] **Localisation:** move every user-facing string to a String Catalog and add Spanish and French.
 - [ ] **Performance pass:** profile a 60s Fever-heavy autoplay round. No dropped frames on iPhone 17e sim, cap the particle count, verify no task leaks after 20 restarts (test).
 - [ ] **Final playtest balance:** run 50 seeded autoplay rounds per stage in a test, log score distributions, and tune star thresholds so a competent bot earns 2 stars on stages 1–3. Record the tuned numbers in the Design Bible.

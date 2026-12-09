@@ -80,7 +80,7 @@ struct CandyToggleStyle: ToggleStyle {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Toggle"))
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? String(localized: "On") : String(localized: "Off"))
     }
 }
 

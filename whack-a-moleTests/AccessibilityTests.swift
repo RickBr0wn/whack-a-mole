@@ -91,7 +91,7 @@ final class GameAccessibilityTests: XCTestCase {
     func test_results_areReadAsOneSentence() {
         let results = ResultsViewModel.preview
 
-        XCTAssertEqual(results.spokenSummary, "Time's Up! Score 24,650. New best! \(results.stars) stars. Accuracy 92%, best combo 34, \(results.summary.coinsEarned) coins earned.")
+        XCTAssertEqual(results.spokenSummary, "Time's up! Score 24,650. New best! \(results.stars) stars. Accuracy 92%, best combo 34, \(results.summary.coinsEarned) coins earned.")
     }
 
     func test_results_withoutANewBest_dontClaimOne() {
@@ -99,6 +99,6 @@ final class GameAccessibilityTests: XCTestCase {
         let results = ResultsViewModel(summary: summary, walletBefore: 0)
 
         XCTAssertFalse(results.spokenSummary.contains("New best"))
-        XCTAssertTrue(results.spokenSummary.hasPrefix("Out Of Hearts! Score 900."))
+        XCTAssertTrue(results.spokenSummary.hasPrefix("Out of hearts! Score 900."))
     }
 }

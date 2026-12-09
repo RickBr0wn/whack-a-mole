@@ -49,9 +49,9 @@ final class ShopViewModel {
     /// What the big button under the preview says.
     var actionTitle: String {
         switch state(of: selected) {
-        case .equipped: "EQUIPPED"
-        case .owned: "EQUIP"
-        case .forSale(let price, _): "BUY \(HUDFormatting.score(price))"
+        case .equipped: String(localized: "EQUIPPED")
+        case .owned: String(localized: "EQUIP")
+        case .forSale(let price, _): String(localized: "BUY \(HUDFormatting.score(price))")
         }
     }
 
@@ -68,11 +68,11 @@ final class ShopViewModel {
             switch onBuy(selected) {
             case .bought:
                 purchaseCount += 1
-                message = "\(selected.name.uppercased()) IS YOURS!"
+                message = String(localized: "\(selected.name.uppercased()) IS YOURS!")
             case .alreadyOwned:
                 message = nil
             case .notEnoughCoins(let short):
-                message = "\(HUDFormatting.score(short)) MORE COINS NEEDED"
+                message = String(localized: "\(HUDFormatting.score(short)) MORE COINS NEEDED")
             }
         }
     }

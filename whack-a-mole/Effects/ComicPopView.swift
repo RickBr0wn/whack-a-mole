@@ -30,8 +30,8 @@ struct ComicBurstView: View {
                     .stroke(Theme.outline, lineWidth: max(2, size * 0.03))
             }
             CarnivalText(
-                word.rawValue,
-                size: size * (word.isLoud ? min(0.22, 1.3 / CGFloat(word.rawValue.count)) : 0.24),
+                word.text,
+                size: size * (word.isLoud ? min(0.22, 1.3 / CGFloat(word.text.count)) : 0.24),
                 fill: word.isLoud ? Theme.cream : Theme.cream.opacity(0.9),
                 outlineWidth: max(1.5, size * 0.025)
             )

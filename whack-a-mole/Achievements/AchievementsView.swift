@@ -29,7 +29,7 @@ struct AchievementsView: View {
         HStack {
             IconCandyButton(icon: .back, variant: .secondary, diameter: 48, action: onBack)
             Spacer()
-            CarnivalText("ACHIEVEMENTS", size: 34)
+            CarnivalText(String(localized: "ACHIEVEMENTS"), size: 34)
             Spacer()
             HStack(spacing: 6) {
                 IconView(icon: .trophy, size: 26)
@@ -79,7 +79,7 @@ struct AchievementBadge: View {
                 .background { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.outline).offset(y: 3) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(achievement.title), \(achievement.detail), \(isUnlocked ? "unlocked" : "locked")")
+        .accessibilityLabel("\(achievement.title), \(achievement.detail), \(isUnlocked ? String(localized: "unlocked") : String(localized: "locked"))")
     }
 }
 

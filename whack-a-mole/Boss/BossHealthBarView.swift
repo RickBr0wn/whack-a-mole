@@ -11,7 +11,7 @@ struct BossHealthBarView: View {
                 .fill(Theme.gold)
                 .overlay { CrownShape().stroke(Theme.outline, style: StrokeStyle(lineWidth: 2, lineJoin: .round)) }
                 .frame(width: 30, height: 20)
-            CarnivalText("KING MOLE", size: 18)
+            CarnivalText(String(localized: "KING MOLE"), size: 18)
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.woodDark)
                 Capsule()
