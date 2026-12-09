@@ -5,6 +5,7 @@ nonisolated enum ParticleKind: Equatable, Sendable {
     case star
     case dirt
     case dust
+    case coin
 }
 
 /// A particle's launch conditions. Where it is later is computed from these
@@ -52,6 +53,8 @@ nonisolated enum ParticleBurst: Equatable, Sendable {
     case miss
     /// Everything at once, bigger, for a bomb.
     case explosion
+    /// A fountain of gold coins and stars for a golden mole.
+    case coins
 }
 
 /// All live particles. Bursts are emitted from a seeded generator so the same
@@ -76,6 +79,9 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
             emit(kind: .dirt, count: 7, at: point, time: time, scale: scale, speed: 180...340, spread: 1.4, lifetime: 0.45...0.65)
         case .miss:
             emit(kind: .dust, count: 6, at: point, time: time, scale: scale, speed: 40...110, spread: 2.6, lifetime: 0.4...0.6)
+        case .coins:
+            emit(kind: .coin, count: 10, at: point, time: time, scale: scale, speed: 340...520, spread: 1.3, lifetime: 0.7...0.95)
+            emit(kind: .star, count: 6, at: point, time: time, scale: scale, speed: 260...420, spread: 1.6, lifetime: 0.55...0.75)
         case .explosion:
             emit(kind: .star, count: 10, at: point, time: time, scale: scale * 1.3, speed: 320...560, spread: 2.4, lifetime: 0.6...0.9)
             emit(kind: .dirt, count: 12, at: point, time: time, scale: scale * 1.2, speed: 240...460, spread: 2.8, lifetime: 0.6...0.85)
@@ -110,6 +116,7 @@ nonisolated struct ParticleSystem: Equatable, Sendable {
             case .star: 26
             case .dirt: 13
             case .dust: 22
+            case .coin: 20
             }
             particles.append(Particle(
                 kind: kind,

@@ -23,6 +23,15 @@ struct CharacterGalleryView: View {
                     MoleCharacterView(expression: .surprised, headgear: .armyHelmet(dented: true), size: 68)
                 }
             }
+            label("Golden mole: sparkling · surprised · hit · in hole")
+            HStack(spacing: 18) {
+                MoleCharacterView(headgear: .none, coat: .gold, hasSparkles: true, size: 72)
+                MoleCharacterView(expression: .surprised, headgear: .none, coat: .gold, hasSparkles: true, size: 72)
+                MoleCharacterView(expression: .hit, headgear: .none, coat: .gold, size: 72)
+                InHolePreview(size: 68) {
+                    MoleCharacterView(headgear: .none, coat: .gold, hasSparkles: true, size: 68)
+                }
+            }
             label("Bomb mole: lit · blink off · exploded · blurred vs mole")
             HStack(spacing: 18) {
                 BombMoleCharacterView(size: 72)

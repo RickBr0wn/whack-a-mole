@@ -6,6 +6,8 @@ struct MoleCharacterView: View {
     var expression: MoleExpression = .idle
     var headgear: MoleHeadgear = .hardHat
     var isBlinking = false
+    var coat: MoleCoat = .brown
+    var hasSparkles = false
     var size: CGFloat = 120
 
     private var line: CGFloat { max(1.5, size * 0.028) }
@@ -19,6 +21,9 @@ struct MoleCharacterView: View {
             nose
             mouth
             headgearView
+            if hasSparkles {
+                SparklesView(size: size)
+            }
             if expression == .hit {
                 HitStarsView(size: size)
                     .position(x: size * 0.5, y: size * 0.07)
@@ -32,10 +37,10 @@ struct MoleCharacterView: View {
     private var bodyShape: some View {
         let shape = MoleBodyShape()
         return shape
-            .fill(Theme.moleFur)
+            .fill(Color(coat.fur))
             .overlay {
                 Ellipse()
-                    .fill(Color(Palette.moleFur.darkened(by: 0.2)))
+                    .fill(Color(coat.fur.darkened(by: 0.2)))
                     .frame(width: size * 0.5, height: size * 0.9)
                     .offset(x: -size * 0.27, y: size * 0.18)
                     .clipShape(shape)
@@ -48,13 +53,14 @@ struct MoleCharacterView: View {
                     .offset(x: size * 0.19, y: -size * 0.2)
             }
             .overlay { shape.stroke(Theme.outline, lineWidth: line) }
+            .shadow(color: hasSparkles ? Theme.gold.opacity(0.9) : .clear, radius: size * 0.09)
             .frame(width: size * 0.7, height: size * 1.0)
             .position(x: size * 0.5, y: size * 0.56)
     }
 
     private var belly: some View {
         Ellipse()
-            .fill(Theme.moleBelly)
+            .fill(Color(coat.belly))
             .frame(width: size * 0.42, height: size * 0.5)
             .position(x: size * 0.5, y: size * 0.8)
     }
@@ -179,6 +185,30 @@ struct MoleCharacterView: View {
     private func helmetTilt(dented: Bool) -> Double {
         if expression == .hit { return -14 }
         return dented ? 7 : 0
+    }
+}
+
+/// Four-point glints that twinkle around a golden mole.
+struct SparklesView: View {
+    let size: CGFloat
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let sparkles = SparkleField.sparkles(at: timeline.date.timeIntervalSinceReferenceDate)
+            ZStack {
+                ForEach(sparkles.indices, id: \.self) { index in
+                    let sparkle = sparkles[index]
+                    StarShape(points: 4, innerRatio: 0.28)
+                        .fill(index.isMultiple(of: 2) ? Color.white : Theme.gold)
+                        .overlay { StarShape(points: 4, innerRatio: 0.28).stroke(Theme.outline.opacity(0.6), lineWidth: 1) }
+                        .frame(width: size * 0.23, height: size * 0.23)
+                        .scaleEffect(sparkle.scale)
+                        .position(x: size * sparkle.x, y: size * sparkle.y)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
     }
 }
 

@@ -9,6 +9,7 @@ struct GameEngine: Sendable {
         var spawnInterval: TimeInterval = GameConstants.defaultSpawnInterval
         var bombProbability: Double = 0.15
         var hatMoleProbability: Double = 0.2
+        var goldenMoleProbability: Double = 0.04
         var gridColumns: Int = GameConstants.gridColumns
         var gridRows: Int = GameConstants.gridRows
         var levelUpInterval: TimeInterval = GameConstants.levelUpInterval
@@ -174,7 +175,8 @@ struct GameEngine: Sendable {
         if let index = moles.firstIndex(where: { $0.id == id }) {
             let mole = moles.remove(at: index)
             guard !mole.isHit else { return [] }
-            return [.escaped(id: id, kind: mole.kind, position: mole.position)] + registerScore(hit: false)
+            let escaped = GameEvent.escaped(id: id, kind: mole.kind, position: mole.position)
+            return mole.variant.breaksComboOnEscape ? [escaped] + registerScore(hit: false) : [escaped]
         }
         if let index = bombs.firstIndex(where: { $0.id == id }) {
             let bomb = bombs.remove(at: index)
@@ -191,18 +193,27 @@ struct GameEngine: Sendable {
         if Double.random(in: 0..<1, using: &generator) < effectiveBombProbability {
             return spawnBomb(at: position)
         }
+        let roll = Double.random(in: 0..<1, using: &generator)
+        if roll < configuration.goldenMoleProbability {
+            return spawnMole(at: position, variant: .golden)
+        }
         let wearsHat = Double.random(in: 0..<1, using: &generator) < configuration.hatMoleProbability
         return spawnMole(at: position, wearsHat: wearsHat)
     }
 
     @discardableResult
     mutating func spawnMole(at position: GridPosition, wearsHat: Bool = false) -> [GameEvent] {
+        spawnMole(at: position, variant: wearsHat ? .helmet : .plain)
+    }
+
+    @discardableResult
+    mutating func spawnMole(at position: GridPosition, variant: MoleVariant) -> [GameEvent] {
         guard freePositions.contains(position) else { return [] }
         let mole = MoleModel(
             id: UUID(using: &generator),
             position: position,
-            wearsHat: wearsHat,
-            visibleDuration: difficulty.visibleDuration
+            variant: variant,
+            visibleDuration: variant.visibleDuration(standard: difficulty.visibleDuration)
         )
         moles.append(mole)
         remainingLifetimes[mole.id] = mole.visibleDuration
@@ -254,7 +265,7 @@ struct GameEngine: Sendable {
         moles[index].isHit = true
         remainingLifetimes[mole.id] = configuration.moleHitDisplayDuration
         let pointsBefore = score.points
-        let basePoints = mole.wearsHat ? GameConstants.helmetMolePoints : GameConstants.basePointsPerHit
+        let basePoints = mole.variant.basePoints
         let comboEvents = registerScore(hit: true, basePoints: basePoints)
         let hit = GameEvent.hit(id: mole.id, kind: mole.kind, position: mole.position, points: score.points - pointsBefore)
         guard isPerfect else { return [hit] + comboEvents }
@@ -300,7 +311,7 @@ struct GameEngine: Sendable {
 }
 
 extension MoleModel {
-    var kind: OccupantKind { wearsHat ? .hatMole : .mole }
+    var kind: OccupantKind { variant.kind }
 }
 
 extension UUID {

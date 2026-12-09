@@ -1,8 +1,9 @@
 import Foundation
 
-enum OccupantKind: Equatable, Sendable {
+nonisolated enum OccupantKind: Equatable, Sendable {
     case mole
     case hatMole
+    case goldenMole
     case bomb
 }
 
