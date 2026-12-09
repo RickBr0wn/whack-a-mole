@@ -5,5 +5,6 @@ enum AppScreen: Sendable, Equatable {
     case menu
     case stageMap
     case shop
+    case achievements
     case game
 }

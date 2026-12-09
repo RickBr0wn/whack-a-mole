@@ -14,6 +14,7 @@ nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
     case padlock
     case back
     case shop
+    case trophy
 
     var accessibilityLabel: String {
         switch self {
@@ -30,6 +31,7 @@ nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
         case .padlock: "Locked"
         case .back: "Back"
         case .shop: "Shop"
+        case .trophy: "Achievements"
         }
     }
 }
@@ -102,6 +104,15 @@ struct IconView: View {
             }
         case .back:
             outlined(BackArrowShape(), fill: Theme.cream)
+        case .trophy:
+            ZStack {
+                outlined(TrophyHandlesShape(), fill: .clear)
+                outlined(TrophyCupShape(), fill: Theme.gold)
+                Capsule()
+                    .fill(.white.opacity(0.5))
+                    .frame(width: size * 0.07, height: size * 0.24)
+                    .offset(x: -size * 0.1, y: -size * 0.12)
+            }
         case .shop:
             ZStack {
                 PadlockShackleShape()
