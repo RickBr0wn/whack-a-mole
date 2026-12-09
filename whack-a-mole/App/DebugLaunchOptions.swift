@@ -19,20 +19,24 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case gallery
     case characters
     case lineup
+    case icon
 }
 
 struct DebugLaunchOptions: Equatable, Sendable {
     static let screenKey = "DEBUG_SCREEN"
     static let autoplayKey = "DEBUG_AUTOPLAY"
     static let seedKey = "DEBUG_SEED"
+    static let iconExportKey = "DEBUG_ICON_EXPORT"
 
     let screen: DebugScreen?
     let autoplay: Bool
     let seed: UInt64?
+    let iconExportDirectory: URL?
 
     init(environment: [String: String]) {
         let rawScreen = environment[Self.screenKey]?.trimmingCharacters(in: .whitespaces).lowercased()
         self.screen = rawScreen.flatMap(DebugScreen.init(rawValue:))
+        self.iconExportDirectory = environment[Self.iconExportKey].map { URL(filePath: $0, directoryHint: .isDirectory) }
         let rawAutoplay = environment[Self.autoplayKey]?.trimmingCharacters(in: .whitespaces).lowercased()
         self.autoplay = ["1", "true", "yes"].contains(rawAutoplay ?? "")
         self.seed = environment[Self.seedKey].flatMap { UInt64($0.trimmingCharacters(in: .whitespaces)) }
@@ -52,7 +56,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
     }
 
     var holdsOnLoading: Bool { screen == .loading }
-    var showsGallery: Bool { screen == .gallery || screen == .characters || screen == .lineup }
+    var showsGallery: Bool { screen == .gallery || screen == .characters || screen == .lineup || screen == .icon }
 }
 
 @MainActor
@@ -107,7 +111,7 @@ extension AppRouter {
             gameViewModel?.skipToBoss()
         case .results:
             show(DebugSampleState.resultsViewModel(audioManager: audioManager))
-        case .loading, .menu, .gallery, .characters, .lineup, nil:
+        case .loading, .menu, .gallery, .characters, .lineup, .icon, nil:
             break
         }
     }

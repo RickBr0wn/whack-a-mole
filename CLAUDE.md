@@ -118,7 +118,7 @@ Everything in the game is drawn in code, not images. The mole, Helmet Mole and B
 
 Holes (`Board/HoleViews.swift`), the machine (`Board/MachineView.swift`) and the fairground scene (`Scenery/`) are vector too.
 
-There are no raster images: `Assets.xcassets` holds only the app icon and accent colour. Add new art as SwiftUI shapes, not imagesets.
+There are no hand-made raster images: `Assets.xcassets` holds only the app icon and accent colour. The icon PNGs are rendered from `AppIcon/AppIconView.swift`: change the view, then run `scripts/render-app-icon.sh` to regenerate them. Add new art as SwiftUI shapes, not imagesets.
 
 ## General rules
 
