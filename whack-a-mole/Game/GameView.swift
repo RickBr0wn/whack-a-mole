@@ -51,6 +51,7 @@ struct GameView: View {
             }
             .padding(.vertical, 8)
             .background { CarnivalBackgroundView() }
+            .opacity(viewModel.results == nil ? 1 : 0)
 
             if viewModel.isPaused {
                 PauseMenuView(
@@ -61,18 +62,17 @@ struct GameView: View {
                 .transition(.opacity)
             }
 
-            if viewModel.state == .gameOver {
-                Color.black.opacity(0.6)
-                    .ignoresSafeArea()
-
-                GameOverView(
-                    scoreViewModel: viewModel.scoreViewModel,
-                    onRestart: { viewModel.restart() },
-                    onMainMenu: onExitToMenu
+            if let results = viewModel.results {
+                ResultsView(
+                    viewModel: results,
+                    onPlayAgain: { viewModel.restart() },
+                    onMenu: onExitToMenu
                 )
+                .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.15), value: viewModel.isPaused)
+        .animation(.easeOut(duration: 0.3), value: viewModel.results == nil)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { viewModel.pause() }
         }

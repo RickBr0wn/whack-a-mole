@@ -23,7 +23,7 @@ final class GameViewModelTests: XCTestCase {
 
     private func makeViewModel(
         highScore: Int = 0,
-        configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0)
+        configuration: GameEngine.Configuration = GameEngine.Configuration(spawnInterval: 1_000, perfectWindow: 0, accuracyBonusPerPercent: 0)
     ) -> GameViewModel {
         let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: makeIsolatedUserDefaults())
         return GameViewModel(
@@ -274,8 +274,11 @@ final class GameViewModelTests: XCTestCase {
             hits: 3
         )
 
+        let hitPoints = 3 * (GameConstants.basePointsPerHit + GameConstants.perfectBonus)
+        let accuracyBonus = 50 * GameConstants.accuracyBonusPerPercent
         XCTAssertEqual(viewModel.state, .gameOver)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 3 * (GameConstants.basePointsPerHit + GameConstants.perfectBonus))
+        XCTAssertEqual(viewModel.roundSummary.stats.accuracyPercent, 50)
+        XCTAssertEqual(viewModel.scoreViewModel.points, hitPoints + accuracyBonus)
     }
 }
 

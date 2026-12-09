@@ -1,0 +1,150 @@
+import SwiftUI
+
+/// The end of a round: the score counts up, stars land one at a time, and the
+/// round's numbers are laid out on a big wooden sign.
+struct ResultsView: View {
+    let viewModel: ResultsViewModel
+    var onPlayAgain: () -> Void = {}
+    var onMenu: () -> Void = {}
+
+    var body: some View {
+        ZStack {
+            CarnivalBackgroundView()
+                .background(Theme.sky)
+                .overlay { Theme.outline.opacity(0.55) }
+                .compositingGroup()
+                .ignoresSafeArea()
+                .onTapGesture { viewModel.skip() }
+
+            TimelineView(.animation) { timeline in
+                let elapsed = viewModel.elapsed(at: timeline.date)
+                let revealed = viewModel.timeline.revealedStars(at: elapsed)
+                SignPanel(title: viewModel.title) {
+                    HStack(alignment: .center, spacing: 28) {
+                        scoreColumn(elapsed: elapsed, revealed: revealed)
+                        statsColumn
+                    }
+                    .padding(.top, 6)
+                }
+                .fixedSize()
+                .overlay(alignment: .topTrailing) {
+                    if viewModel.timeline.showsRibbon(at: elapsed) {
+                        NewBestRibbon()
+                            .rotationEffect(.degrees(14))
+                            .offset(x: 34, y: 8)
+                            .transition(.scale(scale: 2.2).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(response: 0.32, dampingFraction: 0.55), value: viewModel.timeline.showsRibbon(at: elapsed))
+                .sensoryFeedback(.impact(weight: .medium), trigger: revealed)
+                .onTapGesture { viewModel.skip() }
+            }
+        }
+    }
+
+    private func scoreColumn(elapsed: TimeInterval, revealed: Int) -> some View {
+        VStack(spacing: 10) {
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(0..<3, id: \.self) { index in
+                    ResultStarView(isEarned: index < revealed, size: index == 1 ? 58 : 46)
+                }
+            }
+            CarnivalText(HUDFormatting.score(viewModel.timeline.displayedScore(at: elapsed)), size: 46)
+                .monospacedDigit()
+            if let target = viewModel.nextStarTarget {
+                CarnivalText("NEXT ★ AT \(HUDFormatting.score(target))", size: 14, fill: Theme.mustard)
+            } else {
+                CarnivalText("ALL THREE STARS!", size: 14, fill: Theme.gold)
+            }
+            HStack(spacing: 12) {
+                Button("Play Again", action: onPlayAgain)
+                    .buttonStyle(.candy(.primary))
+                Button("Menu", action: onMenu)
+                    .buttonStyle(.candy(.secondary))
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    private var statsColumn: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            StatRow(label: "ACCURACY", value: viewModel.accuracyText)
+            StatRow(label: "BEST COMBO", value: viewModel.bestComboText)
+            StatRow(label: "PERFECTS", value: viewModel.perfectsText)
+            HStack(spacing: 8) {
+                IconView(icon: .coin, size: 24)
+                CarnivalText(viewModel.coinsText, size: 24, fill: Theme.gold)
+            }
+            .padding(.top, 2)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(viewModel.coinsText) coins")
+        }
+    }
+}
+
+private struct StatRow: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CarnivalText(label, size: 13, fill: Theme.mustard, outlineWidth: 1.5)
+            CarnivalText(value, size: 24)
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label.capitalized) \(value)")
+    }
+}
+
+/// A star slot that's dull until earned, then lands with a bounce.
+struct ResultStarView: View {
+    let isEarned: Bool
+    var size: CGFloat = 46
+
+    var body: some View {
+        ZStack {
+            IconView(icon: .starEmpty, size: size)
+            if isEarned {
+                IconView(icon: .star, size: size)
+                    .shadow(color: Theme.gold, radius: 8)
+                    .transition(.scale(scale: 2.4).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.28, dampingFraction: 0.5), value: isEarned)
+    }
+}
+
+/// A red ribbon stamped across the corner of the sign.
+struct NewBestRibbon: View {
+    var body: some View {
+        CarnivalText("NEW BEST!", size: 20)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .background {
+                RibbonShape()
+                    .fill(Theme.tentRed)
+                    .overlay { RibbonShape().stroke(Theme.outline, style: StrokeStyle(lineWidth: 3, lineJoin: .round)) }
+            }
+    }
+}
+
+/// A banner with swallow-tail notches cut into both ends.
+struct RibbonShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let notch = rect.height * 0.3
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - notch, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + notch, y: rect.midY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+#Preview {
+    ResultsView(viewModel: .preview)
+}

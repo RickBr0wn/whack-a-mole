@@ -7,6 +7,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case game
     case gameover
     case paused
+    case results
     case gallery
     case characters
 }
@@ -66,6 +67,8 @@ extension AppRouter {
             show(DebugSampleState.gameOverViewModel(audioManager: audioManager))
         case .paused:
             show(DebugSampleState.pausedViewModel(audioManager: audioManager))
+        case .results:
+            show(DebugSampleState.resultsViewModel(audioManager: audioManager))
         case .loading, .menu, .gallery, .characters, nil:
             break
         }
@@ -89,6 +92,13 @@ enum DebugSampleState {
         viewModel.spawnMole(at: GridPosition(column: 0, row: 1))
         viewModel.spawnMole(at: GridPosition(column: 2, row: 2), variant: .golden)
         viewModel.pause()
+        return viewModel
+    }
+
+    /// A finished round showing the strong, new-best results from `ResultsViewModel.preview`.
+    static func resultsViewModel(audioManager: AudioManager) -> GameViewModel {
+        let viewModel = gameOverViewModel(audioManager: audioManager)
+        viewModel.showResults(ResultsViewModel(summary: ResultsViewModel.preview.summary))
         return viewModel
     }
 
