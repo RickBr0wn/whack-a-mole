@@ -61,8 +61,10 @@ final class GameViewModel {
         countdown: RoundCountdown = .none,
         musicPlayer: MusicPlaying? = nil,
         settings: AppSettings? = nil,
-        wallet: Wallet? = nil
+        wallet: Wallet? = nil,
+        mode: GameMode = .classic
     ) {
+        self.mode = mode
         self.wallet = wallet ?? Wallet()
         let settings = settings ?? AppSettings()
         self.settings = settings
@@ -84,6 +86,7 @@ final class GameViewModel {
     let countdown: RoundCountdown
     let settings: AppSettings
     let wallet: Wallet
+    let mode: GameMode
     /// Called once per finished round, so the profile can record it.
     @ObservationIgnored
     var onRoundEnded: ((RoundSummary) -> Void)?
@@ -328,5 +331,28 @@ extension GameViewModel {
             viewModel.handleTap(at: position)
         }
         return viewModel
+    }
+}
+
+extension GameViewModel {
+    /// A game set up for one mode: its timer, hearts, spawn mix and seed.
+    convenience init(
+        rules: ModeRules,
+        scoreViewModel: ScoreViewModel,
+        audioManager: AudioManager,
+        countdown: RoundCountdown = .standard,
+        settings: AppSettings? = nil,
+        wallet: Wallet? = nil
+    ) {
+        self.init(
+            scoreViewModel: scoreViewModel,
+            audioManager: audioManager,
+            configuration: rules.configuration,
+            generator: rules.makeGenerator(),
+            countdown: countdown,
+            settings: settings,
+            wallet: wallet,
+            mode: rules.mode
+        )
     }
 }

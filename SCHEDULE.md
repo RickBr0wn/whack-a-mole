@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 23: Modes and progression
 
-- [ ] **ModeRules:** Classic / Endless / Daily configuration types (timer, hearts, escape penalty, spawn table, seed source) feeding the engine. Tests.
 - [ ] **Classic stages:** 10 stages with star thresholds and difficulty curves. Stage-select map screen (path of signposts with stars, locked stages padlocked). Unlock rules tested.
 - [ ] **Board growth:** 3 × 4 grid from stage 4. The board layout adapts. Tests on grid configuration.
 - [ ] **King Mole boss:** finale for stages 5 and 10. Giant crowned mole, 10 hits, hops between holes, health bar, defeat cinematic. Engine + art + tests.
