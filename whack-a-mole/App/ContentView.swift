@@ -16,6 +16,18 @@ struct ContentView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        if debugOptions.showsGallery {
+            DesignGalleryView()
+        } else {
+            screens
+        }
+        #else
+        screens
+        #endif
+    }
+
+    private var screens: some View {
         ZStack {
             switch router.screen {
             case .loading:
