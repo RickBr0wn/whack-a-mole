@@ -27,9 +27,7 @@ final class IceMoleEngineTests: XCTestCase {
         var configuration = GameEngine.Configuration()
         configuration.perfectWindow = 0
         configuration.roundDuration = roundDuration
-        configuration.bombProbability = 0
-        configuration.goldenMoleProbability = 0
-        configuration.iceMoleProbability = iceMoleProbability
+        configuration.spawnTable = .uniform(.shares(ice: iceMoleProbability))
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: 9))
         engine.start()
         return engine

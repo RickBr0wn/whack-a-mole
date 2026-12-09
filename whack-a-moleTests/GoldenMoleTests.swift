@@ -46,8 +46,7 @@ final class GoldenMoleEngineTests: XCTestCase {
         var configuration = GameEngine.Configuration()
         configuration.perfectWindow = 0
         configuration.roundDuration = nil
-        configuration.bombProbability = 0
-        configuration.goldenMoleProbability = goldenMoleProbability
+        configuration.spawnTable = .uniform(.shares(golden: goldenMoleProbability))
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: 4))
         engine.start()
         return engine

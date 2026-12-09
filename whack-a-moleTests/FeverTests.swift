@@ -9,9 +9,7 @@ final class FeverEngineTests: XCTestCase {
         var configuration = GameEngine.Configuration()
         configuration.perfectWindow = 0
         configuration.roundDuration = nil
-        configuration.bombProbability = 0
-        configuration.goldenMoleProbability = 0
-        configuration.iceMoleProbability = 0
+        configuration.spawnTable = .uniform(.shares())
         configuration.spawnInterval = 1_000
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: 3))
         engine.start()

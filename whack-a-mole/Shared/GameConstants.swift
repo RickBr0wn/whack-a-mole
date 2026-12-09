@@ -31,16 +31,13 @@ enum GameConstants {
     nonisolated static let perfectWindow: TimeInterval = 0.25
     nonisolated static let perfectBonus: Int = 50
 
-    nonisolated static let difficultyDecayFactor: Double = 0.9
     nonisolated static let minimumSpawnInterval: TimeInterval = 0.3
     nonisolated static let minimumMoleVisibleDuration: TimeInterval = 0.5
 
-    nonisolated static let levelUpInterval: TimeInterval = 30
+    nonisolated static let levelUpInterval: TimeInterval = 15
     nonisolated static let roundDuration: TimeInterval = 60
     /// The last stretch of a round, when the timer turns red and pulses.
     nonisolated static let urgentTimeRemaining: TimeInterval = 10
-    nonisolated static let bombProbabilityIncreasePerLevel: Double = 0.02
-    nonisolated static let maxBombProbability: Double = 0.5
 
     nonisolated static let loadingScreenDuration: TimeInterval = 1.5
 }

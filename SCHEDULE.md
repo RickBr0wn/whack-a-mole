@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 19: New rules
-
-- [ ] **SpawnDirector:** table-driven spawn weights and timings per mode and level, replacing the probabilities hard-coded in the engine. Tests with seeded generator verifying the distribution.
-
----
-
 ## Phase 20: HUD and screen redesign
 
 - [ ] **Game HUD:** top bar with `CarnivalText` score, multiplier badge (×2/×3/×4 with a bounce on tier change), hearts, round timer and a pause button, all on the design system. Replaces `ScoreView` and the system "Menu" button.

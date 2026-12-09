@@ -16,8 +16,9 @@ final class GameEngineTests: XCTestCase {
         roundDuration: TimeInterval? = nil
     ) -> GameEngine {
         var configuration = GameEngine.Configuration()
-        configuration.bombProbability = bombProbability
-        configuration.hatMoleProbability = hatMoleProbability
+        configuration.spawnTable = SpawnTable.classic.withWeights(
+            .shares(bomb: bombProbability, helmet: (1 - bombProbability) * hatMoleProbability)
+        )
         configuration.perfectWindow = perfectWindow
         configuration.roundDuration = roundDuration
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: seed), highScore: highScore)
@@ -130,28 +131,16 @@ final class GameEngineTests: XCTestCase {
         XCTAssertLessThan(engine.difficulty.visibleDuration, before.visibleDuration)
     }
 
-    func test_effectiveBombProbability_increasesWithLevel() {
-        var engine = makeEngine(bombProbability: 0.15)
+    func test_bombShare_increasesWithLevel_inTheStandardTable() {
+        var configuration = GameEngine.Configuration()
+        configuration.roundDuration = nil
+        var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: 1))
+        engine.start()
+        let before = engine.spawnWeights.probability(of: .bomb)
 
         _ = engine.advance(by: GameConstants.levelUpInterval)
 
-        XCTAssertEqual(
-            engine.effectiveBombProbability,
-            0.15 + GameConstants.bombProbabilityIncreasePerLevel,
-            accuracy: 0.0001
-        )
-    }
-
-    func test_effectiveBombProbability_isClampedToMaximum() {
-        var engine = makeEngine(bombProbability: 0.49)
-
-        for _ in 0..<50 {
-            engine.stop()
-            engine.start()
-            _ = engine.advance(by: GameConstants.levelUpInterval * 10)
-        }
-
-        XCTAssertEqual(engine.effectiveBombProbability, GameConstants.maxBombProbability, accuracy: 0.0001)
+        XCTAssertGreaterThan(engine.spawnWeights.probability(of: .bomb), before)
     }
 
     // MARK: - Spawning
@@ -253,10 +242,11 @@ final class GameEngineTests: XCTestCase {
         engine.spawnMole(at: centre)
         _ = engine.tap(at: centre)
         engine.spawnBomb(at: topLeft)
+        let bombID = engine.bombs[0].id
 
         let events = engine.advance(by: GameConstants.defaultBombVisibleDuration + GameConstants.hitStopOnHit + 0.001)
 
-        XCTAssertTrue(engine.bombs.isEmpty)
+        XCTAssertFalse(engine.bombs.contains { $0.id == bombID })
         XCTAssertEqual(engine.score.combo, 1)
         XCTAssertTrue(events.contains { if case .escaped(_, .bomb, _) = $0 { true } else { false } })
     }

@@ -46,7 +46,6 @@ final class GameViewModel {
     }
     var level: Int { engine.level }
     var difficulty: DifficultyModel { engine.difficulty }
-    var effectiveBombProbability: Double { engine.effectiveBombProbability }
 
     init(
         scoreViewModel: ScoreViewModel,
