@@ -31,16 +31,15 @@ struct BombView: View {
 }
 
 #Preview("Bomb in hole") {
-    ZStack {
-        Image("HoleBack")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-
+    ZStack(alignment: .bottom) {
+        HoleBackView()
+            .frame(width: 240, height: 240 / HoleGeometry.aspectRatio)
         BombView(viewModel: .preview)
-
-        Image("HoleFront")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
+            .frame(width: 200, height: 200)
+            .padding(.bottom, 20)
+        HoleFrontView()
+            .frame(width: 240, height: 240 / HoleGeometry.aspectRatio)
     }
     .padding()
+    .background(Theme.grass)
 }
