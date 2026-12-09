@@ -5,6 +5,7 @@ struct MenuView: View {
     var onStart: () -> Void = {}
     var onEndless: () -> Void = {}
     var onDaily: () -> Void = {}
+    var onShop: () -> Void = {}
     var onSettings: () -> Void = {}
 
     var body: some View {
@@ -19,6 +20,7 @@ struct MenuView: View {
                         }
                     HStack(spacing: 12) {
                         CoinChip(coins: viewModel.coins)
+                        IconCandyButton(icon: .shop, variant: .primary, diameter: 48, action: onShop)
                         IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
                             Task { await viewModel.toggleSound() }
                         }

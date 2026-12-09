@@ -11,6 +11,7 @@ final class AppRouter {
     private(set) var gameViewModel: GameViewModel?
     private(set) var settingsViewModel: SettingsViewModel?
     private(set) var stageMapViewModel: StageMapViewModel?
+    private(set) var shopViewModel: ShopViewModel?
 
     let loadingViewModel: LoadingViewModel
     let audioManager: AudioManager
@@ -153,6 +154,36 @@ final class AppRouter {
         StageProgress(stars: profile.stageStars)
     }
 
+    func showShop() {
+        shopViewModel = ShopViewModel(
+            profile: { [weak self] in self?.profile ?? Profile() },
+            onBuy: { [weak self] in self?.buyHammer($0) ?? .alreadyOwned },
+            onEquip: { [weak self] in self?.equipHammer($0) }
+        )
+        screen = .shop
+    }
+
+    func closeShop() {
+        shopViewModel = nil
+        returnToMenu()
+    }
+
+    /// Applied locally first, so the coin chip drops the instant you buy, then saved.
+    func buyHammer(_ hammer: HammerStyle) -> PurchaseResult {
+        let result = profile.buy(hammer)
+        guard result == .bought else { return result }
+        wallet.restore(profile.coins)
+        let store = profileStore
+        Task { await store.update { _ = $0.buy(hammer) } }
+        return result
+    }
+
+    func equipHammer(_ hammer: HammerStyle) {
+        guard profile.equip(hammer) else { return }
+        let store = profileStore
+        Task { await store.update { $0.equip(hammer) } }
+    }
+
     func showStageMap() {
         gameViewModel?.stop()
         gameViewModel = nil
@@ -240,6 +271,14 @@ extension AppRouter {
     /// Partway through Classic, shown on the map but never saved.
     func restoreDebugStageProgress() {
         profile.stageStars = StageMapViewModel.preview.progress.stars
+    }
+
+    /// Some coins and one extra hammer, so every shelf state shows; never saved.
+    func restoreDebugShop() {
+        profile.coins = 1_340
+        profile.ownedHammers.insert(HammerStyle.squeakyToy.id)
+        profile.equippedHammer = HammerStyle.squeakyToy.id
+        wallet.restore(profile.coins)
     }
 }
 #endif

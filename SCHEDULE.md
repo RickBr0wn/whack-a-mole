@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 24: Shop and achievements
 
-- [ ] **Shop screen:** buy and equip hammers with coins. Purchase validation tested (insufficient coins, already owned).
 - [ ] **Achievements:** the 12 achievements from the Design Bible, evaluated from `GameEvent`s and profile stats, with an unlock toast and an achievements list screen. Evaluator tests.
 - [ ] **Game Center:** authenticate quietly, submit Endless and Daily leaderboard scores and report achievements. Must degrade gracefully when signed out. Stop and ask Rick to create the leaderboard/achievement IDs in App Store Connect before merging.
 
