@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Builds the app, installs it on a simulator and captures every DEBUG_SCREEN.
 # Usage: scripts/screenshots.sh [screen ...]   (default: all screens)
-# Env:   DEVICE_NAME (default "iPhone 18 Pro"), RUNTIME (default "iOS 27")
+#        Screens: loading menu game gameover autoplay
+#        "autoplay" is a seeded round played by the debug bot (DEBUG_AUTOPLAY).
+# Env:   DEVICE_NAME (default "iPhone 18 Pro"), RUNTIME (default "iOS 27"), SEED (autoplay seed, default 42)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +14,7 @@ DERIVED="$ROOT/build/DerivedData"
 OUT="$ROOT/build/screenshots"
 SCREENS=("$@")
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=(loading menu game gameover)
+  SCREENS=(loading menu game gameover autoplay)
 fi
 
 DEVICE_ID="$(xcrun simctl list devices available \
@@ -42,6 +44,7 @@ settle_seconds() {
   case "$1" in
     loading) echo 1.5 ;;
     game) echo 6 ;;
+    autoplay) echo 9 ;;
     *) echo 3.5 ;;
   esac
 }
@@ -50,7 +53,12 @@ mkdir -p "$OUT"
 SLUG="$(echo "$DEVICE_NAME" | tr ' ' '-' | tr '[:upper:]' '[:lower:]')"
 for screen in "${SCREENS[@]}"; do
   xcrun simctl terminate "$DEVICE_ID" "$BUNDLE_ID" 2>/dev/null || true
-  SIMCTL_CHILD_DEBUG_SCREEN="$screen" xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" >/dev/null
+  if [ "$screen" = "autoplay" ]; then
+    SIMCTL_CHILD_DEBUG_SCREEN=game SIMCTL_CHILD_DEBUG_AUTOPLAY=1 SIMCTL_CHILD_DEBUG_SEED="${SEED:-42}" \
+      xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" >/dev/null
+  else
+    SIMCTL_CHILD_DEBUG_SCREEN="$screen" xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID" >/dev/null
+  fi
   sleep "$(settle_seconds "$screen")"
   FILE="$OUT/$SLUG-$screen.png"
   xcrun simctl io "$DEVICE_ID" screenshot --type=png "$FILE" >/dev/null 2>&1

@@ -15,6 +15,9 @@ final class GameViewModel {
     private let listeners: [any GameEventListener]
 
     @ObservationIgnored
+    private var autoplay: AutoplayBot?
+
+    @ObservationIgnored
     private var moleViewModels: [UUID: MoleViewModel] = [:]
 
     @ObservationIgnored
@@ -34,8 +37,10 @@ final class GameViewModel {
         configuration: GameEngine.Configuration = .standard,
         generator: SeededGenerator = .randomlySeeded(),
         loop: GameLoop? = nil,
-        additionalListeners: [any GameEventListener] = []
+        additionalListeners: [any GameEventListener] = [],
+        autoplay: AutoplayBot? = nil
     ) {
+        self.autoplay = autoplay
         self.scoreViewModel = scoreViewModel
         self.loop = loop ?? GameLoop()
         self.listeners = [AudioDirector(player: audioManager)] + additionalListeners
@@ -63,8 +68,21 @@ final class GameViewModel {
         start()
     }
 
+    var isAutoplaying: Bool { autoplay != nil }
+
     func advance(by seconds: TimeInterval) {
         handle(engine.advance(by: seconds))
+        performAutoplayTaps()
+    }
+
+    private func performAutoplayTaps() {
+        guard var bot = autoplay else { return }
+        let due = bot.dueTaps(at: engine.elapsedTime)
+        autoplay = bot
+        for tap in due {
+            guard let mole = engine.moles.first(where: { $0.id == tap.occupantID }), !mole.isHit else { continue }
+            handleTap(at: tap.position)
+        }
     }
 
     func handleTap(at position: GridPosition) {
@@ -110,6 +128,7 @@ final class GameViewModel {
         }
 
         pruneOccupantViewModels()
+        autoplay?.observe(events, at: engine.elapsedTime)
         listeners.forEach { $0.handle(events) }
     }
 
