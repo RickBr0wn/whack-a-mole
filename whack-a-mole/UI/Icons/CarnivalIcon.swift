@@ -1,0 +1,112 @@
+import SwiftUI
+
+nonisolated enum CarnivalIcon: String, CaseIterable, Sendable {
+    case heart
+    case heartEmpty
+    case coin
+    case star
+    case starEmpty
+    case pause
+    case speakerOn
+    case speakerOff
+    case music
+    case gear
+
+    var accessibilityLabel: String {
+        switch self {
+        case .heart: "Heart"
+        case .heartEmpty: "Lost heart"
+        case .coin: "Coin"
+        case .star: "Star"
+        case .starEmpty: "Empty star"
+        case .pause: "Pause"
+        case .speakerOn: "Sound on"
+        case .speakerOff: "Sound off"
+        case .music: "Music"
+        case .gear: "Settings"
+        }
+    }
+}
+
+struct IconView: View {
+    let icon: CarnivalIcon
+    var size: CGFloat = 32
+
+    private var lineWidth: CGFloat { max(1.5, size * 0.07) }
+
+    var body: some View {
+        glyph
+            .frame(width: size, height: size)
+            .accessibilityElement()
+            .accessibilityLabel(icon.accessibilityLabel)
+    }
+
+    @ViewBuilder
+    private var glyph: some View {
+        switch icon {
+        case .heart:
+            outlined(HeartShape(), fill: Theme.tentRed)
+                .overlay(alignment: .topLeading) { shine.offset(x: size * 0.2, y: size * 0.2) }
+        case .heartEmpty:
+            outlined(HeartShape(), fill: Theme.woodDark.opacity(0.5))
+        case .coin:
+            ZStack {
+                outlined(Circle(), fill: Theme.gold)
+                Circle()
+                    .strokeBorder(Theme.mustard, lineWidth: lineWidth * 1.2)
+                    .padding(size * 0.16)
+                Capsule()
+                    .fill(Theme.mustard)
+                    .frame(width: size * 0.14, height: size * 0.42)
+            }
+        case .star:
+            outlined(StarShape(), fill: Theme.gold)
+        case .starEmpty:
+            outlined(StarShape(), fill: Theme.woodDark.opacity(0.5))
+        case .pause:
+            outlined(PauseShape(), fill: Theme.cream)
+        case .speakerOn:
+            outlined(SpeakerShape(), fill: Theme.cream)
+                .overlay {
+                    outlined(SoundWavesShape(), fill: Theme.cream)
+                        .offset(x: size * 0.12)
+                }
+        case .speakerOff:
+            outlined(SpeakerShape(), fill: Theme.cream)
+                .overlay {
+                    outlined(CrossShape(), fill: Theme.tentRed)
+                        .frame(width: size * 0.26, height: size * 0.26)
+                        .offset(x: size * 0.3)
+                }
+        case .music:
+            outlined(MusicNoteShape(), fill: Theme.cream)
+        case .gear:
+            outlined(GearShape(), fill: Theme.cream, eoFill: true)
+        }
+    }
+
+    private var shine: some View {
+        Ellipse()
+            .fill(.white.opacity(0.55))
+            .frame(width: size * 0.16, height: size * 0.11)
+            .rotationEffect(.degrees(-30))
+    }
+
+    private func outlined(_ shape: some Shape, fill: Color, eoFill: Bool = false) -> some View {
+        shape
+            .fill(fill, style: FillStyle(eoFill: eoFill))
+            .overlay {
+                shape.stroke(Theme.outline, style: StrokeStyle(lineWidth: lineWidth, lineJoin: .round))
+            }
+    }
+}
+
+#Preview("Icons") {
+    HStack(spacing: 16) {
+        ForEach(CarnivalIcon.allCases, id: \.self) { icon in
+            IconView(icon: icon, size: 44)
+        }
+    }
+    .padding(24)
+    .background(Theme.sky)
+}

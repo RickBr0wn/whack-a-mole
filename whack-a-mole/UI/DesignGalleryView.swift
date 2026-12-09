@@ -32,6 +32,13 @@ struct DesignGalleryView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 18) {
+                section("Icons") {
+                    HStack(spacing: 10) {
+                        ForEach(CarnivalIcon.allCases, id: \.self) { icon in
+                            IconView(icon: icon, size: 34)
+                        }
+                    }
+                }
                 section("SignPanel") {
                     HStack(alignment: .top, spacing: 20) {
                         SignPanel(title: "PAUSED") {
