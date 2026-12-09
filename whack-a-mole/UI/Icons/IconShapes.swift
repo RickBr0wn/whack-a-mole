@@ -200,6 +200,18 @@ struct PadlockShackleShape: Shape {
     }
 }
 
+/// A shopping bag, a little wider at the bottom.
+struct ShoppingBagShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        IconGeometry.polygon([
+            CGPoint(x: rect.minX + rect.width * 0.2, y: rect.minY + rect.height * 0.36),
+            CGPoint(x: rect.maxX - rect.width * 0.2, y: rect.minY + rect.height * 0.36),
+            CGPoint(x: rect.maxX - rect.width * 0.1, y: rect.maxY - rect.height * 0.06),
+            CGPoint(x: rect.minX + rect.width * 0.1, y: rect.maxY - rect.height * 0.06),
+        ])
+    }
+}
+
 /// A chunky left-pointing arrow.
 struct BackArrowShape: Shape {
     func path(in rect: CGRect) -> Path {

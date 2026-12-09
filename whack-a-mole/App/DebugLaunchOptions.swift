@@ -14,6 +14,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case boss
     case endless
     case daily
+    case shop
     case gallery
     case characters
 }
@@ -92,6 +93,9 @@ extension AppRouter {
             start(.endless)
         case .daily:
             startDaily()
+        case .shop:
+            restoreDebugShop()
+            showShop()
         case .boss:
             restoreDebugStageProgress()
             startStage(5)
