@@ -3,6 +3,7 @@ import SwiftUI
 /// The whack-a-mole cabinet: a wooden body with a marquee of carnival bulbs
 /// along the top and a mown-grass deck that holds the holes.
 struct MachineView<Deck: View>: View {
+    var fever: FeverDisplay = .off
     @ViewBuilder var deck: Deck
 
     static var frameThickness: CGFloat { 18 }
@@ -35,6 +36,13 @@ struct MachineView<Deck: View>: View {
                     .overlay(alignment: .top) { marquee }
                     .overlay { shape.strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
                     .background { shape.fill(Theme.outline).offset(y: Self.shadowDepth) }
+                    .overlay {
+                        if fever.isActive {
+                            FeverGlowView(cornerRadius: Self.cornerRadius, isEnding: fever.isEnding)
+                                .transition(.opacity)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.25), value: fever.isActive)
             }
             .padding(.bottom, Self.shadowDepth)
     }
@@ -69,16 +77,27 @@ struct MachineView<Deck: View>: View {
     private var marquee: some View {
         GeometryReader { geometry in
             let centres = MarqueeLayout.bulbCentres(width: geometry.size.width, inset: 34, preferredSpacing: 30)
-            ForEach(centres.indices, id: \.self) { index in
-                Circle()
-                    .fill(index.isMultiple(of: 2) ? Theme.gold : Theme.cream)
-                    .overlay { Circle().stroke(Theme.outline, lineWidth: 2) }
-                    .shadow(color: Theme.gold.opacity(0.8), radius: 4)
-                    .frame(width: 11, height: 11)
-                    .position(x: centres[index], y: Self.marqueeHeight / 2 + 4)
+            TimelineView(.animation(paused: !fever.isActive)) { timeline in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                ForEach(centres.indices, id: \.self) { index in
+                    let colour = bulbColour(MarqueeChase.colourIndex(bulb: index, at: time, isFever: fever.isActive))
+                    Circle()
+                        .fill(colour)
+                        .overlay { Circle().stroke(Theme.outline, lineWidth: 2) }
+                        .shadow(color: colour.opacity(0.9), radius: fever.isActive ? 7 : 4)
+                        .frame(width: 11, height: 11)
+                        .position(x: centres[index], y: Self.marqueeHeight / 2 + 4)
+                }
             }
         }
         .frame(height: Self.marqueeHeight + 8)
+    }
+
+    private func bulbColour(_ index: Int) -> Color {
+        if fever.isActive {
+            return [Theme.tentRed, Theme.gold, Theme.cream][index]
+        }
+        return index == 0 ? Theme.gold : Theme.cream
     }
 }
 

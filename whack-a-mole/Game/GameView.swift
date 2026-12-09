@@ -21,6 +21,10 @@ struct GameView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HeartsView(hearts: viewModel.hearts)
                             RoundTimerView(display: viewModel.timerDisplay)
+                            if viewModel.fever.isActive {
+                                FeverBadgeView(fever: viewModel.fever)
+                                    .transition(.scale.combined(with: .opacity))
+                            }
                             ScoreView(viewModel: viewModel.scoreViewModel)
                         }
                         .foregroundStyle(Theme.cream)
@@ -28,7 +32,7 @@ struct GameView: View {
                     .fixedSize()
                     .frame(maxWidth: .infinity)
 
-                    MachineView {
+                    MachineView(fever: viewModel.fever) {
                         GameBoardView(viewModel: viewModel)
                     }
                     .frame(width: machineWidth, height: machineHeight)

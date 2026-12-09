@@ -11,7 +11,7 @@ nonisolated enum OccupantKind: Equatable, Sendable {
 /// Everything observable that happened during one engine step. The engine
 /// returns these instead of calling audio, haptics or UI directly, so effects
 /// can subscribe without the rules knowing they exist.
-enum GameEvent: Equatable, Sendable {
+nonisolated enum GameEvent: Equatable, Sendable {
     case spawned(id: UUID, kind: OccupantKind, position: GridPosition)
     case cracked(id: UUID, position: GridPosition)
     case hit(id: UUID, kind: OccupantKind, position: GridPosition, points: Int)
@@ -23,6 +23,8 @@ enum GameEvent: Equatable, Sendable {
     case comboChanged(from: Int, to: Int)
     case levelUp(level: Int)
     case roundEnded(finalScore: Int)
+    case feverStarted(duration: TimeInterval)
+    case feverEnded
 
     var position: GridPosition? {
         switch self {
@@ -34,7 +36,7 @@ enum GameEvent: Equatable, Sendable {
              .emptyTap(let position),
              .perfect(_, let position, _):
             position
-        case .comboChanged, .levelUp, .roundEnded, .heartLost:
+        case .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded:
             nil
         }
     }

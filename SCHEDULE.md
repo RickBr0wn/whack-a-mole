@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 19: New rules
 
-- [ ] **Fever mode:** combo 15 triggers 8s Fever (×2 points, glowing board border, ends early on a combo break). Engine + effects + tests.
 - [ ] **SpawnDirector:** table-driven spawn weights and timings per mode and level, replacing the probabilities hard-coded in the engine. Tests with seeded generator verifying the distribution.
 
 ---

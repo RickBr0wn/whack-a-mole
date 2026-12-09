@@ -37,6 +37,8 @@ struct GameEngine: Sendable {
     private(set) var roundTimeRemaining: TimeInterval?
     /// While above zero the round clock stands still.
     private(set) var roundFreezeRemaining: TimeInterval = 0
+    private(set) var feverRemaining: TimeInterval = 0
+    var isFeverActive: Bool { feverRemaining > 0 }
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
 
@@ -101,6 +103,7 @@ struct GameEngine: Sendable {
         hitStopRemaining = 0
         roundTimeRemaining = configuration.roundDuration
         roundFreezeRemaining = 0
+        feverRemaining = 0
         difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
@@ -142,6 +145,13 @@ struct GameEngine: Sendable {
                 roundTimeRemaining = 0
                 state = .gameOver
                 return [.roundEnded(finalScore: score.points)]
+            }
+        }
+        if feverRemaining > 0 {
+            feverRemaining -= seconds
+            if feverRemaining <= 1e-9 {
+                feverRemaining = 0
+                events.append(.feverEnded)
             }
         }
         while elapsedTime >= nextLevelUpTime {
@@ -317,9 +327,18 @@ struct GameEngine: Sendable {
 
     private mutating func registerScore(hit: Bool, basePoints: Int = GameConstants.basePointsPerHit) -> [GameEvent] {
         let previousCombo = score.combo
-        score = score.adding(hit: hit, basePoints: basePoints)
+        let feverMultiplier = isFeverActive ? GameConstants.feverPointsMultiplier : 1
+        score = score.adding(hit: hit, basePoints: basePoints * feverMultiplier)
         guard score.combo != previousCombo else { return [] }
-        return [.comboChanged(from: previousCombo, to: score.combo)]
+        var events: [GameEvent] = [.comboChanged(from: previousCombo, to: score.combo)]
+        if score.combo == 0, isFeverActive {
+            feverRemaining = 0
+            events.append(.feverEnded)
+        } else if score.combo > 0, score.combo.isMultiple(of: GameConstants.feverComboStep) {
+            feverRemaining = GameConstants.feverDuration
+            events.append(.feverStarted(duration: GameConstants.feverDuration))
+        }
+        return events
     }
 }
 
@@ -351,7 +370,7 @@ nonisolated enum HitStop {
             GameConstants.hitStopOnHit
         case .bombHit:
             GameConstants.hitStopOnBomb
-        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .perfect:
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect:
             0
         }
     }

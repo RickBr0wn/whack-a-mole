@@ -34,6 +34,9 @@ final class GameViewModel {
     var bombs: [BombModel] { engine.bombs }
     var elapsedTime: TimeInterval { engine.elapsedTime }
     var hearts: Int { engine.hearts }
+    var fever: FeverDisplay {
+        FeverDisplay(remaining: engine.feverRemaining, duration: GameConstants.feverDuration)
+    }
     var timerDisplay: RoundTimerDisplay {
         RoundTimerDisplay(
             timeRemaining: engine.roundTimeRemaining,
@@ -155,7 +158,7 @@ final class GameViewModel {
                 bombViewModels[id]?.explode()
             case .roundEnded:
                 loop.stop()
-            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .perfect:
+            case .escaped, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
                 break
             }
         }
