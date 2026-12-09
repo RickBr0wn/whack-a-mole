@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 18: Juice
 
-- [ ] **Screen shake:** `EffectsViewModel` trauma-based shake (trauma decays, offset = trauma²) on bomb hit and King Mole hits. Tested.
 - [ ] **Haptics:** `HapticsDirector` maps `GameEvent` to haptics per the Design Bible, with a settings toggle stored for later. Tests on the mapping.
 - [ ] **Hit-stop:** a 50ms engine freeze on a successful hit, 120ms on a bomb (the engine honours a `hitStop` duration). Tested.
 

@@ -32,6 +32,7 @@ struct GameView: View {
                         GameBoardView(viewModel: viewModel)
                     }
                     .frame(width: machineWidth, height: machineHeight)
+                    .screenShake(viewModel.effects.shake)
 
                     VStack {
                         Button("Menu", action: onExitToMenu)
