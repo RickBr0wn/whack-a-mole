@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 21: Synthesized audio
 
-- [ ] **AudioSynth engine:** `actor` wrapping `AVAudioEngine` with polyphonic voices (oscillators: sine/square/triangle/noise, ADSR envelope, pitch sweep, low-pass filter). `.ambient` audio session. Tests on envelope and parameter math.
 - [ ] **Sound effects:** synthesized hit thump + squeak, miss knock, helmet clank, bomb blast, golden chime, ice shimmer, heart-lost wah-wah, Fever fanfare, button click, star ding, with ±6% pitch variation. `AudioDirector` mapping tests.
 - [ ] **Carnival music:** step-sequencer oom-pah bass + calliope melody loop, with a Fever layer and a tempo-up in the final 10s. Menu and game variants.
 - [ ] **Remove placeholder audio:** delete the WAV files and the `AVAudioPlayer` code. `AudioManager` is folded into `AudioDirector`/`AudioSynth`.
