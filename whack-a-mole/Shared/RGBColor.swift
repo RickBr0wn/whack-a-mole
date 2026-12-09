@@ -28,6 +28,12 @@ nonisolated struct RGBColor: Equatable, Sendable {
         return 0.2126 * linearise(red) + 0.7152 * linearise(green) + 0.0722 * linearise(blue)
     }
 
+    /// Moves each channel `amount` (0...1) of the way towards black.
+    func darkened(by amount: Double) -> RGBColor {
+        let keep = 1 - min(max(amount, 0), 1)
+        return RGBColor(red: red * keep, green: green * keep, blue: blue * keep)
+    }
+
     func contrastRatio(with other: RGBColor) -> Double {
         let lighter = max(relativeLuminance, other.relativeLuminance)
         let darker = min(relativeLuminance, other.relativeLuminance)
