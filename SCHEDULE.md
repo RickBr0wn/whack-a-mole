@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 18: Juice
-
-- [ ] **Hit-stop:** a 50ms engine freeze on a successful hit, 120ms on a bomb (the engine honours a `hitStop` duration). Tested.
-
----
-
 ## Phase 19: New rules
 
 - [ ] **Hearts:** 3 hearts, bomb hit costs 1, round ends at 0. `HeartView` row in the HUD with a crack-and-fall animation when one is lost. Engine tests.

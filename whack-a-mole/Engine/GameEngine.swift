@@ -23,6 +23,8 @@ struct GameEngine: Sendable {
     private(set) var moles: [MoleModel] = []
     private(set) var bombs: [BombModel] = []
     private(set) var elapsedTime: TimeInterval = 0
+    /// Game time still to be swallowed by the current hit-stop.
+    private(set) var hitStopRemaining: TimeInterval = 0
     private(set) var difficulty: DifficultyModel
     private(set) var score: ScoreModel
 
@@ -83,6 +85,7 @@ struct GameEngine: Sendable {
         bombs.removeAll()
         remainingLifetimes.removeAll()
         elapsedTime = 0
+        hitStopRemaining = 0
         difficulty = DifficultyModel(spawnInterval: configuration.spawnInterval)
         timeUntilNextSpawn = configuration.spawnInterval
         nextLevelUpTime = configuration.levelUpInterval
@@ -96,6 +99,11 @@ struct GameEngine: Sendable {
     mutating func advance(by seconds: TimeInterval) -> [GameEvent] {
         var events: [GameEvent] = []
         var remaining = seconds
+        if state == .playing {
+            let frozen = min(remaining, hitStopRemaining)
+            hitStopRemaining -= frozen
+            remaining -= frozen
+        }
         while remaining > 0, state == .playing {
             let slice = min(remaining, Self.maxStep)
             events += step(by: slice)
@@ -198,6 +206,12 @@ struct GameEngine: Sendable {
     // MARK: - Input
 
     mutating func tap(at position: GridPosition) -> [GameEvent] {
+        let events = resolveTap(at: position)
+        hitStopRemaining = max(hitStopRemaining, HitStop.duration(for: events))
+        return events
+    }
+
+    private mutating func resolveTap(at position: GridPosition) -> [GameEvent] {
         guard state == .playing else { return [] }
         if let index = moles.firstIndex(where: { $0.position == position }) {
             return whackMole(at: index)
@@ -263,5 +277,23 @@ extension UUID {
             bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
             bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
         ))
+    }
+}
+
+/// How long game time freezes after a tap's events.
+nonisolated enum HitStop {
+    static func duration(for events: [GameEvent]) -> TimeInterval {
+        events.map(duration(for:)).max() ?? 0
+    }
+
+    static func duration(for event: GameEvent) -> TimeInterval {
+        switch event {
+        case .hit, .cracked:
+            GameConstants.hitStopOnHit
+        case .bombHit:
+            GameConstants.hitStopOnBomb
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded:
+            0
+        }
     }
 }
