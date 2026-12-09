@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 17: The board and scenery
-
-- [ ] **Remove raster board assets:** delete `HoleBack`/`HoleFront` imagesets and update `CLAUDE.md`.
-
----
-
 ## Phase 18: Juice
 
 - [ ] **Hammer swing:** vector wooden mallet appears at the tap point and swings down (rotation + squash on impact) for every tap, hit or miss. Tap handling moves to a `DragGesture(minimumDistance: 0)` for immediate response.
