@@ -4,11 +4,11 @@ import Foundation
 /// misses light, helmets rigid, and bombs like something went wrong.
 final class HapticsDirector: GameEventListener {
     private let player: HapticPlaying
-    private let settings: HapticsSettings
+    private let isEnabled: () -> Bool
 
-    init(player: HapticPlaying, settings: HapticsSettings = HapticsSettings()) {
+    init(player: HapticPlaying, isEnabled: @escaping () -> Bool = { true }) {
         self.player = player
-        self.settings = settings
+        self.isEnabled = isEnabled
     }
 
     nonisolated static func feedback(for event: GameEvent) -> [HapticFeedback] {
@@ -29,7 +29,7 @@ final class HapticsDirector: GameEventListener {
     }
 
     func handle(_ events: [GameEvent]) {
-        guard settings.isEnabled else { return }
+        guard isEnabled() else { return }
         for feedback in events.flatMap(Self.feedback(for:)) {
             player.play(feedback)
         }

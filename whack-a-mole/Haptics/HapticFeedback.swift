@@ -14,20 +14,3 @@ nonisolated enum HapticFeedback: Equatable, Sendable {
 protocol HapticPlaying: AnyObject {
     func play(_ feedback: HapticFeedback)
 }
-
-/// Whether haptics are on. Stored now so the settings screen (Phase 22) only
-/// has to show a toggle; defaults to on.
-nonisolated struct HapticsSettings {
-    static let isEnabledKey = "isHapticsEnabled"
-
-    private let userDefaults: UserDefaults
-
-    init(userDefaults: UserDefaults = .standard) {
-        self.userDefaults = userDefaults
-    }
-
-    var isEnabled: Bool {
-        get { userDefaults.object(forKey: Self.isEnabledKey) as? Bool ?? true }
-        nonmutating set { userDefaults.set(newValue, forKey: Self.isEnabledKey) }
-    }
-}

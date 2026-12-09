@@ -5,6 +5,7 @@ import Foundation
 actor AudioManager: SoundPlaying, MusicPlaying {
     private let synth = AudioSynth()
     private(set) var isMuted: Bool
+    private(set) var effectsVolume = 1.0
     private let onMuteChange: @Sendable (Bool) async -> Void
     private var hasTriedToStart = false
     /// What should be playing when unmuted.
@@ -26,6 +27,11 @@ actor AudioManager: SoundPlaying, MusicPlaying {
         await applyMusic()
     }
 
+    func setVolumes(music: Double, effects: Double) async {
+        effectsVolume = effects
+        await synth.setMusicVolume(music)
+    }
+
     func setMusic(_ state: MusicState) async {
         guard state != music else { return }
         music = state
@@ -45,7 +51,9 @@ actor AudioManager: SoundPlaying, MusicPlaying {
             ? PitchJitter.pitch(base: request.pitch, roll: Double.random(in: 0...1))
             : request.pitch
         for note in SoundBank.notes(for: request.cue) {
-            await synth.play(note.patch, pitch: pitch, delay: note.delay)
+            var patch = note.patch
+            patch.gain *= effectsVolume
+            await synth.play(patch, pitch: pitch, delay: note.delay)
         }
     }
 

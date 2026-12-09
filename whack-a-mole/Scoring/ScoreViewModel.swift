@@ -32,6 +32,10 @@ final class ScoreViewModel {
         score = ScoreModel(points: score.points, combo: score.combo, highScore: saved)
     }
 
+    func resetHighScore() {
+        score = ScoreModel(points: score.points, combo: score.combo, highScore: 0)
+    }
+
     func reset() {
         score = ScoreModel(points: 0, combo: 0, highScore: score.highScore)
     }

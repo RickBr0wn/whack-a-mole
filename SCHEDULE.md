@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 22: Profile and settings
 
-- [ ] **Settings screen:** `SignPanel` with Music volume, SFX volume, Haptics toggle, Reduce Motion (disables shake and large particles; also honours the system setting), and Reset Progress with confirmation. View-model tests.
 - [ ] **Coins:** award coins at round end, show the total on the menu and results with a coin fly-in animation. Tests.
 
 ---

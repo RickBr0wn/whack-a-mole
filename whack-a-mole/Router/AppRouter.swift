@@ -4,16 +4,18 @@ import Observation
 @Observable
 @MainActor
 final class AppRouter {
-    typealias GameViewModelFactory = (ScoreViewModel, AudioManager) -> GameViewModel
+    typealias GameViewModelFactory = (ScoreViewModel, AudioManager, AppSettings) -> GameViewModel
 
     private(set) var screen: AppScreen = .loading
     private(set) var menuViewModel: MenuViewModel?
     private(set) var gameViewModel: GameViewModel?
+    private(set) var settingsViewModel: SettingsViewModel?
 
     let loadingViewModel: LoadingViewModel
     let audioManager: AudioManager
     let scoreViewModel: ScoreViewModel
     let profileStore: ProfileStore
+    let settings = AppSettings()
     /// The profile as last loaded or saved.
     private(set) var profile = Profile()
 
@@ -34,8 +36,8 @@ final class AppRouter {
             await store.update { $0.settings.isMuted = muted }
         })
         self.scoreViewModel = scoreViewModel ?? ScoreViewModel()
-        self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager in
-            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard)
+        self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager, settings in
+            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard, settings: settings)
         }
     }
 
@@ -57,6 +59,46 @@ final class AppRouter {
             Task { await store.update { $0.recordBest(best, for: .classic) } }
         }
         await audioManager.restoreMuted(saved.settings.isMuted)
+        settings.restore(saved.settings)
+        await audioManager.setVolumes(music: saved.settings.musicVolume, effects: saved.settings.effectsVolume)
+        settings.onChange = { [weak self] values in self?.settingsChanged(values) }
+    }
+
+    /// Mute is owned by the menu's speaker button, so it's left out here to
+    /// avoid writing back a stale value over it.
+    private func settingsChanged(_ values: Profile.Settings) {
+        let store = profileStore
+        let audioManager = audioManager
+        Task {
+            await audioManager.setVolumes(music: values.musicVolume, effects: values.effectsVolume)
+            await store.update {
+                $0.settings.musicVolume = values.musicVolume
+                $0.settings.effectsVolume = values.effectsVolume
+                $0.settings.hapticsEnabled = values.hapticsEnabled
+                $0.settings.reduceMotion = values.reduceMotion
+            }
+        }
+    }
+
+    func showSettings() {
+        settingsViewModel = SettingsViewModel(settings: settings) { [weak self] in self?.resetProgress() }
+    }
+
+    func hideSettings() {
+        settingsViewModel = nil
+    }
+
+    /// Wipes coins, stars, bests and stats but keeps the player's settings.
+    func resetProgress() {
+        scoreViewModel.resetHighScore()
+        let store = profileStore
+        Task {
+            profile = await store.update { profile in
+                let kept = profile.settings
+                profile = Profile()
+                profile.settings = kept
+            }
+        }
     }
 
     func finishLoading() {
@@ -77,7 +119,7 @@ final class AppRouter {
 
     func startGame() {
         gameViewModel?.stop()
-        let viewModel = makeGameViewModel(scoreViewModel, audioManager)
+        let viewModel = makeGameViewModel(scoreViewModel, audioManager, settings)
         viewModel.onRoundEnded = { [weak self] summary in self?.recordRound(summary) }
         viewModel.start()
         show(viewModel)

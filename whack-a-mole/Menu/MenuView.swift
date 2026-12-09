@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuView: View {
     let viewModel: MenuViewModel
     var onStart: () -> Void = {}
+    var onSettings: () -> Void = {}
 
     var body: some View {
         GeometryReader { geometry in
@@ -29,8 +30,11 @@ struct MenuView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .overlay(alignment: .topTrailing) {
-                IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
-                    Task { await viewModel.toggleSound() }
+                HStack(spacing: 12) {
+                    IconCandyButton(icon: viewModel.isSoundOn ? .speakerOn : .speakerOff, variant: .secondary, diameter: 48) {
+                        Task { await viewModel.toggleSound() }
+                    }
+                    IconCandyButton(icon: .gear, variant: .secondary, diameter: 48, action: onSettings)
                 }
                 .padding(.top, 4)
             }

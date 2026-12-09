@@ -59,8 +59,11 @@ final class GameViewModel {
         effects: EffectsViewModel? = nil,
         hapticPlayer: HapticPlaying? = nil,
         countdown: RoundCountdown = .none,
-        musicPlayer: MusicPlaying? = nil
+        musicPlayer: MusicPlaying? = nil,
+        settings: AppSettings? = nil
     ) {
+        let settings = settings ?? AppSettings()
+        self.settings = settings
         self.countdown = countdown
         self.musicPlayer = musicPlayer ?? audioManager
         self.autoplay = autoplay
@@ -69,7 +72,7 @@ final class GameViewModel {
         self.loop = loop ?? GameLoop()
         self.listeners = [
             AudioDirector(player: audioManager),
-            HapticsDirector(player: hapticPlayer ?? SystemHapticPlayer()),
+            HapticsDirector(player: hapticPlayer ?? SystemHapticPlayer(), isEnabled: { settings.hapticsEnabled }),
         ] + additionalListeners
         self.engine = GameEngine(configuration: configuration, generator: generator, highScore: scoreViewModel.highScore)
     }
@@ -77,6 +80,7 @@ final class GameViewModel {
     /// A paused round keeps its state but ignores taps and stops the clock.
     private(set) var isPaused = false
     let countdown: RoundCountdown
+    let settings: AppSettings
     /// Called once per finished round, so the profile can record it.
     @ObservationIgnored
     var onRoundEnded: ((RoundSummary) -> Void)?
@@ -216,8 +220,10 @@ final class GameViewModel {
     private func handle(_ events: [GameEvent]) {
         guard !events.isEmpty else { return }
         scoreViewModel.apply(engine.score)
-        effectLog.record(events)
-        effects.handle(events)
+        effectLog.record(events, reducingMotion: settings.reducesMotion)
+        if !settings.reducesMotion {
+            effects.handle(events)
+        }
         for event in events {
             if let pop = comicPops.pop(for: event) {
                 lastPop = pop

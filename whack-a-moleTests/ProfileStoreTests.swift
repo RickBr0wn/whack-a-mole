@@ -178,7 +178,7 @@ final class RouterProfileTests: XCTestCase {
             audioManager: makeSilentAudioManager(),
             scoreViewModel: ScoreViewModel(),
             profileStore: store,
-            makeGameViewModel: { scoreViewModel, audioManager in
+            makeGameViewModel: { scoreViewModel, audioManager, _ in
                 GameViewModel(
                     scoreViewModel: scoreViewModel,
                     audioManager: audioManager,

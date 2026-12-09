@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var router: AppRouter
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     #if DEBUG
     private let debugOptions = DebugLaunchOptions.current
@@ -39,7 +40,7 @@ struct ContentView: View {
                     .task { await launch() }
             case .menu:
                 if let menuViewModel = router.menuViewModel {
-                    MenuView(viewModel: menuViewModel, onStart: router.startGame)
+                    MenuView(viewModel: menuViewModel, onStart: router.startGame, onSettings: router.showSettings)
                         .transition(.opacity)
                 }
             case .game:
@@ -49,7 +50,17 @@ struct ContentView: View {
                 }
             }
         }
+        .overlay {
+            if let settingsViewModel = router.settingsViewModel {
+                SettingsView(viewModel: settingsViewModel, onClose: router.hideSettings)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: router.settingsViewModel == nil)
         .animation(.easeInOut(duration: 0.35), value: router.screen)
+        .onChange(of: systemReduceMotion, initial: true) { _, reduce in
+            router.settings.systemReduceMotion = reduce
+        }
         .environment(\.playSound, SoundEffect { request in
             Task { await audioManager.play(request) }
         })

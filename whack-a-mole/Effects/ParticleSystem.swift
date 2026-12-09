@@ -58,6 +58,14 @@ nonisolated enum ParticleBurst: Equatable, Sendable {
     case coins
     /// Snowflakes and ice glints for an ice mole.
     case frost
+
+    /// The big, screen-filling bursts that Reduce Motion turns off.
+    var isLarge: Bool {
+        switch self {
+        case .explosion, .coins, .frost: true
+        case .hit, .miss: false
+        }
+    }
 }
 
 /// All live particles. Bursts are emitted from a seeded generator so the same
