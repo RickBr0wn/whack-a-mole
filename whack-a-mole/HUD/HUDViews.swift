@@ -64,11 +64,15 @@ struct MultiplierBadgeView: View {
 struct RoundStatusHUDView: View {
     let timer: RoundTimerDisplay
     let hearts: Int
+    var escapes: EscapeMeter?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             RoundTimerView(display: timer, size: 30)
             HeartsView(hearts: hearts, size: 24)
+            if let escapes {
+                EscapeMeterView(meter: escapes)
+            }
         }
     }
 }

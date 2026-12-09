@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuView: View {
     let viewModel: MenuViewModel
     var onStart: () -> Void = {}
+    var onEndless: () -> Void = {}
     var onSettings: () -> Void = {}
 
     var body: some View {
@@ -15,19 +16,16 @@ struct MenuView: View {
                             RestingHammerView(size: signWidth * 0.5)
                                 .offset(x: signWidth * 0.2, y: -signWidth * 0.06)
                         }
-                    Button(action: onStart) {
-                        Text("PLAY")
-                            .frame(minWidth: signWidth * 0.45)
-                    }
-                    .buttonStyle(.candy(.primary, size: .large))
-                    .accessibilityHint("Starts a 60-second round")
+                    CoinChip(coins: viewModel.coins)
                 }
 
-                VStack(spacing: 18) {
-                    MenuMoleRowView(holeSize: min(geometry.size.height * 0.3, geometry.size.width * 0.13))
-                    HStack(spacing: 12) {
-                        BestScoreChip(highScore: viewModel.highScore)
-                        CoinChip(coins: viewModel.coins)
+                VStack(spacing: 22) {
+                    MenuMoleRowView(holeSize: min(geometry.size.height * 0.28, geometry.size.width * 0.12))
+                    HStack(alignment: .top, spacing: 18) {
+                        ModeButton(title: "CLASSIC", best: viewModel.bestText(for: .classic), variant: .primary, action: onStart)
+                            .accessibilityHint("Ten stages of 60-second rounds")
+                        ModeButton(title: "ENDLESS", best: viewModel.bestText(for: .endless), variant: .secondary, action: onEndless)
+                            .accessibilityHint("No clock. Play until your hearts run out")
                     }
                 }
             }
@@ -83,7 +81,7 @@ struct MenuMoleRowView: View {
     }
 }
 
-/// "★ BEST 24,650" on a little wooden plaque.
+/// The coin balance on a little wooden plaque.
 struct CoinChip: View {
     let coins: Int
 
@@ -107,25 +105,36 @@ struct CoinChip: View {
     }
 }
 
-struct BestScoreChip: View {
-    let highScore: Int
+/// A big candy button for a game mode, with that mode's best on a plaque below.
+struct ModeButton: View {
+    let title: String
+    let best: String
+    let variant: CandyButtonVariant
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            IconView(icon: .star, size: 24)
-            CarnivalText("BEST \(HUDFormatting.score(highScore))", size: 22)
-                .monospacedDigit()
+        VStack(spacing: 10) {
+            Button(action: action) {
+                Text(title)
+            }
+            .buttonStyle(.candy(variant, size: .large))
+            HStack(spacing: 6) {
+                IconView(icon: .star, size: 18)
+                CarnivalText(best, size: 17)
+                    .monospacedDigit()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 5)
+            .background {
+                Capsule()
+                    .fill(Theme.wood)
+                    .overlay { Capsule().strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
+                    .background { Capsule().fill(Theme.outline).offset(y: 3) }
+            }
+            .accessibilityHidden(true)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 8)
-        .background {
-            Capsule()
-                .fill(Theme.wood)
-                .overlay { Capsule().strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
-                .background { Capsule().fill(Theme.outline).offset(y: 4) }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Best score \(highScore)")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title.capitalized), \(best.capitalized)")
     }
 }
 

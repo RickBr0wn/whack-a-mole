@@ -55,11 +55,7 @@ final class AppRouter {
 
     func restore(_ saved: Profile) async {
         profile = saved
-        scoreViewModel.restoreHighScore(saved.best(for: .classic))
-        let store = profileStore
-        scoreViewModel.onNewHighScore = { best in
-            Task { await store.update { $0.recordBest(best, for: .classic) } }
-        }
+        trackBest(for: .classic)
         await audioManager.restoreMuted(saved.settings.isMuted)
         settings.restore(saved.settings)
         wallet.restore(saved.coins)
@@ -112,7 +108,12 @@ final class AppRouter {
     }
 
     private func makeMenuViewModel() -> MenuViewModel {
-        MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel, wallet: wallet, isSoundOn: !profile.settings.isMuted)
+        MenuViewModel(
+            audioManager: audioManager,
+            wallet: wallet,
+            isSoundOn: !profile.settings.isMuted,
+            best: { [weak self] mode in self?.profile.best(for: mode) ?? 0 }
+        )
     }
 
     /// Applied here at once, so the stage map is up to date the moment the
@@ -154,6 +155,7 @@ final class AppRouter {
 
     func start(_ rules: ModeRules) {
         gameViewModel?.stop()
+        trackBest(for: rules.mode)
         let viewModel = makeGameViewModel(rules, scoreViewModel, audioManager, settings, wallet)
         let (mode, stage, thresholds) = (viewModel.mode, viewModel.stage, viewModel.thresholds)
         viewModel.onRoundEnded = { [weak self] summary in
@@ -161,6 +163,21 @@ final class AppRouter {
         }
         viewModel.start()
         show(viewModel)
+    }
+
+    func startEndless() {
+        start(.endless)
+    }
+
+    /// Each mode keeps its own best: the HUD shows, and a new best saves to,
+    /// the mode being played.
+    private func trackBest(for mode: GameMode) {
+        scoreViewModel.setHighScore(profile.best(for: mode))
+        let store = profileStore
+        scoreViewModel.onNewHighScore = { [weak self] best in
+            self?.profile.recordBest(best, for: mode)
+            Task { await store.update { $0.recordBest(best, for: mode) } }
+        }
     }
 
     /// Leaving a Classic stage goes back to the map; anything else to the menu.

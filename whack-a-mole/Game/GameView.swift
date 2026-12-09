@@ -51,7 +51,7 @@ struct GameView: View {
                         IconCandyButton(icon: .pause) { viewModel.pause() }
                             .disabled(viewModel.state != .playing)
                         SignPanel {
-                            RoundStatusHUDView(timer: viewModel.timerDisplay, hearts: viewModel.hearts)
+                            RoundStatusHUDView(timer: viewModel.timerDisplay, hearts: viewModel.hearts, escapes: viewModel.escapeMeter)
                         }
                         .fitToWidth(screen.sideWidth)
                         Spacer()

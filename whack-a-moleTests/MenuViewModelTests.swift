@@ -10,25 +10,27 @@ private actor MuteRecorder {
 final class MenuViewModelTests: XCTestCase {
 
     func test_init_defaultsToSoundOn() {
-        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel())
+        let viewModel = MenuViewModel(audioManager: AudioManager())
 
         XCTAssertTrue(viewModel.isSoundOn)
     }
 
     func test_init_reflectsTheSavedSoundSetting() {
-        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel(), isSoundOn: false)
+        let viewModel = MenuViewModel(audioManager: AudioManager(), isSoundOn: false)
 
         XCTAssertFalse(viewModel.isSoundOn)
     }
 
-    func test_init_reflectsHighScore_fromScoreViewModel() {
-        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel(score: ScoreModel(highScore: 650)))
+    func test_eachModeShows_itsOwnBest() {
+        let bests: [GameMode: Int] = [.classic: 650, .endless: 12_400]
+        let viewModel = MenuViewModel(audioManager: AudioManager(), best: { bests[$0] ?? 0 })
 
-        XCTAssertEqual(viewModel.highScore, 650)
+        XCTAssertEqual(viewModel.bestText(for: .classic), "BEST 650")
+        XCTAssertEqual(viewModel.bestText(for: .endless), "BEST 12,400")
     }
 
     func test_toggleSound_flipsIsSoundOn() async {
-        let viewModel = MenuViewModel(audioManager: AudioManager(), scoreViewModel: ScoreViewModel())
+        let viewModel = MenuViewModel(audioManager: AudioManager())
 
         await viewModel.toggleSound()
 
@@ -38,7 +40,7 @@ final class MenuViewModelTests: XCTestCase {
     func test_toggleSound_mutesTheAudio_andSavesTheChoice() async {
         let recorder = MuteRecorder()
         let audioManager = AudioManager(onMuteChange: { await recorder.record($0) })
-        let viewModel = MenuViewModel(audioManager: audioManager, scoreViewModel: ScoreViewModel())
+        let viewModel = MenuViewModel(audioManager: audioManager)
 
         await viewModel.toggleSound()
 
@@ -51,7 +53,7 @@ final class MenuViewModelTests: XCTestCase {
     func test_toggleSound_twice_unmutes() async {
         let recorder = MuteRecorder()
         let audioManager = AudioManager(onMuteChange: { await recorder.record($0) })
-        let viewModel = MenuViewModel(audioManager: audioManager, scoreViewModel: ScoreViewModel())
+        let viewModel = MenuViewModel(audioManager: audioManager)
 
         await viewModel.toggleSound()
         await viewModel.toggleSound()

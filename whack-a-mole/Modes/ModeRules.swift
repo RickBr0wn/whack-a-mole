@@ -84,7 +84,8 @@ nonisolated struct ModeRules: Equatable, Sendable {
         escapesPerHeart: 5,
         spawnTable: .endless,
         levelUpInterval: 20,
-        seedSource: .random
+        seedSource: .random,
+        thresholds: .endless
     )
 
     static func classic(stage: ClassicStage) -> ModeRules {

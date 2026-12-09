@@ -47,6 +47,9 @@ final class GameViewModel {
     }
     var level: Int { engine.level }
     var boss: KingMoleModel? { engine.boss }
+    var escapeMeter: EscapeMeter? {
+        engine.configuration.escapesPerHeart.map { EscapeMeter(penalisedEscapes: engine.penalisedEscapes, perHeart: $0) }
+    }
     var gridColumns: Int { engine.configuration.gridColumns }
     var gridRows: Int { engine.configuration.gridRows }
     var difficulty: DifficultyModel { engine.difficulty }
