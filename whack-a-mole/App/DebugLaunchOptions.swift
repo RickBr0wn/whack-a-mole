@@ -8,6 +8,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case gameover
     case paused
     case results
+    case settings
     case gallery
     case characters
 }
@@ -69,6 +70,8 @@ extension AppRouter {
             show(DebugSampleState.gameOverViewModel(audioManager: audioManager))
         case .paused:
             show(DebugSampleState.pausedViewModel(audioManager: audioManager))
+        case .settings:
+            showSettings()
         case .results:
             show(DebugSampleState.resultsViewModel(audioManager: audioManager))
         case .loading, .menu, .gallery, .characters, nil:
