@@ -94,7 +94,7 @@ final class AutoplayBotTests: XCTestCase {
     func test_autoplayingGame_scoresPoints_andNeverHitsABomb() {
         let viewModel = GameViewModel(
             scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             generator: SeededGenerator(seed: 11),
             loop: GameLoop(clock: ManualFrameClock()),
             autoplay: makeBot(missChance: 0.1, seed: 12)

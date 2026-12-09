@@ -65,7 +65,7 @@ final class DebugLaunchOptionsTests: XCTestCase {
     }
 
     func test_gameOverSampleState_isGameOver_withSampleScore() {
-        let viewModel = DebugSampleState.gameOverViewModel(audioManager: AudioManager())
+        let viewModel = DebugSampleState.gameOverViewModel(audioManager: makeSilentAudioManager())
 
         XCTAssertEqual(viewModel.state, .gameOver)
         XCTAssertEqual(viewModel.scoreViewModel.points, 2_100)
