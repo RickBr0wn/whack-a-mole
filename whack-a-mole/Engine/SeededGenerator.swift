@@ -19,7 +19,7 @@ nonisolated struct SeededGenerator: RandomNumberGenerator, Equatable, Sendable {
     }
 }
 
-extension SeededGenerator {
+nonisolated extension SeededGenerator {
     static func randomlySeeded() -> SeededGenerator {
         SeededGenerator(seed: UInt64.random(in: .min ... .max))
     }

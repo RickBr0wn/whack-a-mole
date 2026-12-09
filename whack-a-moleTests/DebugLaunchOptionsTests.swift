@@ -39,7 +39,7 @@ final class DebugLaunchOptionsTests: XCTestCase {
         let viewModel = DebugSampleState.gameOverViewModel(audioManager: AudioManager())
 
         XCTAssertEqual(viewModel.state, .gameOver)
-        XCTAssertEqual(viewModel.scoreViewModel.points, 2_350)
+        XCTAssertEqual(viewModel.scoreViewModel.points, 2_100)
         XCTAssertEqual(viewModel.scoreViewModel.highScore, 4_100)
     }
 }

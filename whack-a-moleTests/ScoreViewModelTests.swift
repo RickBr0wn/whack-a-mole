@@ -26,67 +26,41 @@ final class ScoreViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.highScore, 750)
     }
 
-    func test_register_hit_incrementsComboAndPoints() {
+    func test_apply_updatesPointsAndCombo() {
         let viewModel = ScoreViewModel(userDefaults: userDefaults)
 
-        viewModel.register(hit: true)
+        viewModel.apply(ScoreModel(points: 300, combo: 2, highScore: 300))
 
-        XCTAssertEqual(viewModel.combo, 1)
-        XCTAssertEqual(viewModel.points, GameConstants.basePointsPerHit)
+        XCTAssertEqual(viewModel.points, 300)
+        XCTAssertEqual(viewModel.combo, 2)
     }
 
-    func test_register_miss_resetsCombo() {
+    func test_apply_persistsNewHighScore_toUserDefaults() {
         let viewModel = ScoreViewModel(userDefaults: userDefaults)
-        viewModel.register(hit: true)
 
-        viewModel.register(hit: false)
+        viewModel.apply(ScoreModel(points: 500, combo: 3, highScore: 500))
 
-        XCTAssertEqual(viewModel.combo, 0)
+        XCTAssertEqual(userDefaults.integer(forKey: "highScore"), 500)
     }
 
-    func test_register_hit_persistsNewHighScore_toUserDefaults() {
+    func test_apply_neverLowersHighScore() {
+        userDefaults.set(900, forKey: "highScore")
         let viewModel = ScoreViewModel(userDefaults: userDefaults)
 
-        viewModel.register(hit: true)
+        viewModel.apply(ScoreModel(points: 100, combo: 1, highScore: 100))
 
-        XCTAssertEqual(userDefaults.integer(forKey: "highScore"), GameConstants.basePointsPerHit)
-    }
-
-    func test_register_hit_withMultiplier_doublesPoints() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
-
-        viewModel.register(hit: true, multiplier: 2)
-
-        XCTAssertEqual(viewModel.points, GameConstants.basePointsPerHit * 2)
-    }
-
-    func test_register_hit_returnsPointsAwarded() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
-        viewModel.register(hit: true)
-
-        let awarded = viewModel.register(hit: true, multiplier: 2)
-
-        XCTAssertEqual(awarded, GameConstants.basePointsPerHit * 2 * 2)
-    }
-
-    func test_register_miss_returnsZeroPointsAwarded() {
-        let viewModel = ScoreViewModel(userDefaults: userDefaults)
-
-        let awarded = viewModel.register(hit: false)
-
-        XCTAssertEqual(awarded, 0)
+        XCTAssertEqual(viewModel.highScore, 900)
+        XCTAssertEqual(userDefaults.integer(forKey: "highScore"), 900)
     }
 
     func test_reset_zeroesPointsAndCombo_keepsHighScore() {
         let viewModel = ScoreViewModel(userDefaults: userDefaults)
-        viewModel.register(hit: true)
-        viewModel.register(hit: true)
-        let highScoreBeforeReset = viewModel.highScore
+        viewModel.apply(ScoreModel(points: 300, combo: 2, highScore: 300))
 
         viewModel.reset()
 
         XCTAssertEqual(viewModel.points, 0)
         XCTAssertEqual(viewModel.combo, 0)
-        XCTAssertEqual(viewModel.highScore, highScoreBeforeReset)
+        XCTAssertEqual(viewModel.highScore, 300)
     }
 }
