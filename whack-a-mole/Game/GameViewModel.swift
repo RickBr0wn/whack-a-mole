@@ -7,6 +7,7 @@ final class GameViewModel {
     private(set) var engine: GameEngine
     let scoreViewModel: ScoreViewModel
     private(set) var lastScorePop: ScorePopEvent?
+    private(set) var lastStrike: HammerStrike?
 
     @ObservationIgnored
     private let loop: GameLoop
@@ -85,7 +86,10 @@ final class GameViewModel {
         }
     }
 
-    func handleTap(at position: GridPosition) {
+    func handleTap(at position: GridPosition, touch: CGPoint? = nil) {
+        if engine.state == .playing {
+            lastStrike = HammerStrike(position: position, touch: touch)
+        }
         handle(engine.tap(at: position))
     }
 
@@ -156,6 +160,7 @@ final class GameViewModel {
         moleViewModels.removeAll()
         bombViewModels.removeAll()
         lastScorePop = nil
+        lastStrike = nil
     }
 }
 
