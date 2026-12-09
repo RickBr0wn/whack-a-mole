@@ -47,6 +47,10 @@ final class GameViewModel {
     }
     var level: Int { engine.level }
     var boss: KingMoleModel? { engine.boss }
+    /// The equipped hammer: how swings look and hits sound and sparkle.
+    var hammer: HammerStyle = .wooden {
+        didSet { listeners.compactMap { $0 as? AudioDirector }.forEach { $0.hammer = hammer } }
+    }
     var escapeMeter: EscapeMeter? {
         engine.configuration.escapesPerHeart.map { EscapeMeter(penalisedEscapes: engine.penalisedEscapes, perHeart: $0) }
     }

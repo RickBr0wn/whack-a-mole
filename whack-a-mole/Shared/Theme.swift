@@ -8,6 +8,9 @@ nonisolated enum Palette {
     static let grassDark = RGBColor(hex: "#386641")!
     static let tentRed = RGBColor(hex: "#E63946")!
     static let mustard = RGBColor(hex: "#FFB703")!
+    static let toyPink = RGBColor(hex: "#FF8FB8")!
+    static let toyBlue = RGBColor(hex: "#5EC8F2")!
+    static let panIron = RGBColor(hex: "#3A3F47")!
     static let cream = RGBColor(hex: "#FFF3D6")!
     static let sky = RGBColor(hex: "#8ECAE6")!
     static let skyDeep = RGBColor(hex: "#219EBC")!

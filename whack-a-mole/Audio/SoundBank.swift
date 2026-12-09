@@ -25,6 +25,9 @@ nonisolated enum SoundBank {
         case .coinClink: coinClink
         case .kingRoar: kingRoar
         case .victoryFanfare: victoryFanfare
+        case .toySqueak: toySqueak
+        case .panClang: panClang
+        case .chickenSquawk: chickenSquawk
         }
     }
 
@@ -37,6 +40,28 @@ nonisolated enum SoundBank {
         SoundNote(patch: SynthPatch(waveform: .noise, frequency: 1, envelope: envelope(decay: 0.08), hold: 0.09, cutoff: 500, gain: 0.9)),
         SoundNote(patch: SynthPatch(waveform: .sine, frequency: 170, endFrequency: 60, sweepDuration: 0.09, envelope: envelope(decay: 0.1), hold: 0.1, gain: 0.7)),
         SoundNote(patch: SynthPatch(waveform: .triangle, frequency: 700, endFrequency: 1_400, sweepDuration: 0.08, envelope: envelope(decay: 0.1), hold: 0.1, cutoff: 3_500, gain: 0.32), delay: 0.015),
+    ]
+
+    /// A rubber "squee-eak": a pinched sine bending up then sagging, on a soft thump.
+    private static let toySqueak: [SoundNote] = [
+        SoundNote(patch: SynthPatch(waveform: .noise, frequency: 1, envelope: envelope(decay: 0.05), hold: 0.05, cutoff: 400, gain: 0.5)),
+        SoundNote(patch: SynthPatch(waveform: .sine, frequency: 1_300, endFrequency: 2_300, sweepDuration: 0.07, envelope: envelope(decay: 0.08, sustain: 0.5), hold: 0.07, gain: 0.3)),
+        SoundNote(patch: SynthPatch(waveform: .sine, frequency: 2_300, endFrequency: 1_200, sweepDuration: 0.12, envelope: envelope(decay: 0.13), hold: 0.12, gain: 0.28), delay: 0.07),
+    ]
+
+    /// A cast-iron "BONG": inharmonic partials ringing out over a smack of noise.
+    private static let panClang: [SoundNote] = [
+        SoundNote(patch: SynthPatch(waveform: .noise, frequency: 1, envelope: envelope(decay: 0.04), hold: 0.04, cutoff: 4_000, gain: 0.4)),
+        SoundNote(patch: SynthPatch(waveform: .triangle, frequency: 392, envelope: envelope(decay: 0.5), hold: 0.5, cutoff: 3_000, gain: 0.32)),
+        SoundNote(patch: SynthPatch(waveform: .sine, frequency: 1_043, envelope: envelope(decay: 0.4), hold: 0.4, gain: 0.2)),
+        SoundNote(patch: SynthPatch(waveform: .sine, frequency: 1_877, envelope: envelope(decay: 0.25), hold: 0.25, gain: 0.12)),
+    ]
+
+    /// A rubber chicken's strangled "bwaaark": a nasal saw honking up then collapsing.
+    private static let chickenSquawk: [SoundNote] = [
+        SoundNote(patch: SynthPatch(waveform: .saw, frequency: 620, endFrequency: 980, sweepDuration: 0.05, envelope: envelope(decay: 0.06, sustain: 0.8), hold: 0.05, cutoff: 2_200, gain: 0.26)),
+        SoundNote(patch: SynthPatch(waveform: .saw, frequency: 980, endFrequency: 420, sweepDuration: 0.2, envelope: envelope(decay: 0.22, sustain: 0.3), hold: 0.2, cutoff: 1_800, gain: 0.24), delay: 0.05),
+        SoundNote(patch: SynthPatch(waveform: .square, frequency: 990, endFrequency: 430, sweepDuration: 0.2, envelope: envelope(decay: 0.22), hold: 0.2, cutoff: 1_400, gain: 0.08), delay: 0.05),
     ]
 
     /// A dry wood-block knock.

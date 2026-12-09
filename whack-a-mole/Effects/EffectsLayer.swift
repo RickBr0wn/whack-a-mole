@@ -5,6 +5,7 @@ struct EffectsLayer: View {
     let log: BoardEffectLog
     let layout: BoardLayout
     let container: CGSize
+    var starPalette: [RGBColor] = HammerStyle.wooden.starPalette
 
     @State private var system = ParticleSystem()
     @State private var lastPlayedID: Int?
@@ -53,7 +54,7 @@ struct EffectsLayer: View {
         switch particle.kind {
         case .star:
             let star = StarShape().path(in: rect)
-            local.fill(star, with: .color([Theme.gold, Theme.mustard, Theme.cream][particle.tint]))
+            local.fill(star, with: .color(Color(starPalette[particle.tint % starPalette.count])))
             local.stroke(star, with: .color(Theme.outline), lineWidth: max(1, size * 0.08))
         case .dirt:
             let chunk = Path(roundedRect: rect, cornerRadius: size * 0.3)

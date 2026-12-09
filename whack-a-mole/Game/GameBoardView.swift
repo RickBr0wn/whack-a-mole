@@ -25,10 +25,10 @@ struct GameBoardView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .overlay {
-                EffectsLayer(log: viewModel.effectLog, layout: layout, container: geometry.size)
+                EffectsLayer(log: viewModel.effectLog, layout: layout, container: geometry.size, starPalette: viewModel.hammer.starPalette)
             }
             .overlay {
-                HammerLayer(strike: viewModel.lastStrike, layout: layout, container: geometry.size)
+                HammerLayer(strike: viewModel.lastStrike, layout: layout, container: geometry.size, style: viewModel.hammer)
             }
         }
     }
@@ -185,6 +185,7 @@ private struct HammerLayer: View {
     let strike: HammerStrike?
     let layout: BoardLayout
     let container: CGSize
+    let style: HammerStyle
 
     @State private var queue = HammerStrikeQueue()
 
@@ -198,7 +199,7 @@ private struct HammerLayer: View {
                     touch: strike.touch,
                     in: container
                 )
-                HammerSwingView(size: hammerSize)
+                HammerSwingView(style: style, size: hammerSize)
                     .position(
                         x: point.x + (0.5 - HammerView.impactPoint.x) * hammerSize,
                         y: point.y + (0.5 - HammerView.impactPoint.y) * hammerSize
