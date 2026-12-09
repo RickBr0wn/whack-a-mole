@@ -31,7 +31,6 @@ struct GameBoardView: View {
                 HammerLayer(strike: viewModel.lastStrike, layout: layout, container: geometry.size)
             }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: viewModel.lastStrike?.id)
     }
 
     @ViewBuilder

@@ -45,13 +45,17 @@ final class GameViewModel {
         loop: GameLoop? = nil,
         additionalListeners: [any GameEventListener] = [],
         autoplay: AutoplayBot? = nil,
-        effects: EffectsViewModel? = nil
+        effects: EffectsViewModel? = nil,
+        hapticPlayer: HapticPlaying? = nil
     ) {
         self.autoplay = autoplay
         self.scoreViewModel = scoreViewModel
         self.effects = effects ?? EffectsViewModel()
         self.loop = loop ?? GameLoop()
-        self.listeners = [AudioDirector(player: audioManager)] + additionalListeners
+        self.listeners = [
+            AudioDirector(player: audioManager),
+            HapticsDirector(player: hapticPlayer ?? SystemHapticPlayer()),
+        ] + additionalListeners
         self.engine = GameEngine(configuration: configuration, generator: generator, highScore: scoreViewModel.highScore)
     }
 
