@@ -11,13 +11,31 @@ struct ScoreModel: Equatable, Sendable {
         self.highScore = highScore
     }
 
-    func adding(hit: Bool, multiplier: Int = 1) -> ScoreModel {
+    /// The multiplier the current combo has reached.
+    var multiplier: Int { ScoreMultiplier.tier(forCombo: combo) }
+
+    /// A hit grows the combo, then scores `basePoints` times the tier that
+    /// combo reaches; a miss resets the combo and scores nothing.
+    func adding(hit: Bool, basePoints: Int = GameConstants.basePointsPerHit) -> ScoreModel {
         guard hit else {
             return ScoreModel(points: points, combo: 0, highScore: highScore)
         }
 
         let newCombo = combo + 1
-        let newPoints = points + GameConstants.basePointsPerHit * newCombo * multiplier
+        let newPoints = points + basePoints * ScoreMultiplier.tier(forCombo: newCombo)
         return ScoreModel(points: newPoints, combo: newCombo, highScore: max(highScore, newPoints))
+    }
+}
+
+/// Combo streaks raise the multiplier in steps, capped at ×4, so a long streak
+/// is rewarded without scores running away.
+nonisolated enum ScoreMultiplier {
+    /// The combo at which each tier starts, from ×1 upward.
+    static let thresholds = [0, 5, 10, 20]
+
+    static var maximum: Int { thresholds.count }
+
+    static func tier(forCombo combo: Int) -> Int {
+        thresholds.lastIndex(where: { combo >= $0 }).map { $0 + 1 } ?? 1
     }
 }

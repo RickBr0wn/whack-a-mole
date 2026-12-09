@@ -11,6 +11,7 @@ final class ScoreViewModel {
 
     var points: Int { score.points }
     var combo: Int { score.combo }
+    var multiplier: Int { score.multiplier }
     var highScore: Int { score.highScore }
 
     init(score: ScoreModel = ScoreModel(), userDefaults: UserDefaults = .standard) {
@@ -37,6 +38,6 @@ final class ScoreViewModel {
 
 extension ScoreViewModel {
     static var preview: ScoreViewModel {
-        ScoreViewModel(score: ScoreModel(points: 450, combo: 3, highScore: 800))
+        ScoreViewModel(score: ScoreModel(points: 1_450, combo: 7, highScore: 2_800))
     }
 }
