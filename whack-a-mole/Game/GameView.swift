@@ -1,13 +1,8 @@
 import SwiftUI
 
 struct GameView: View {
-    @State private var viewModel: GameViewModel
+    let viewModel: GameViewModel
     var onExitToMenu: () -> Void = {}
-
-    init(viewModel: GameViewModel, onExitToMenu: @escaping () -> Void = {}) {
-        self._viewModel = State(initialValue: viewModel)
-        self.onExitToMenu = onExitToMenu
-    }
 
     var body: some View {
         ZStack {
@@ -16,10 +11,7 @@ struct GameView: View {
                     Text(String(format: "Time: %.1fs", viewModel.elapsedTime))
                         .font(.title3.monospacedDigit())
                     Spacer()
-                    Button("Menu") {
-                        viewModel.stop()
-                        onExitToMenu()
-                    }
+                    Button("Menu", action: onExitToMenu)
                     .buttonStyle(.bordered)
                 }
                 .padding(.horizontal)

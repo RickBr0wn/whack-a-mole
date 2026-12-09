@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 14: Deterministic engine foundation
 
-- [ ] **AppRouter:** `@Observable` router in `Router/` replacing the screen switching in `ContentView`, with cross-fade/slide transitions between screens. Tests for navigation state.
 
 ---
 
