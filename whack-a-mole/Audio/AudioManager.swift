@@ -1,7 +1,7 @@
 import AVFoundation
 
 actor AudioManager: SoundPlaying {
-    private static let isMutedKey = "isSoundMuted"
+    nonisolated static let isMutedKey = "isSoundMuted"
 
     private var players: [SoundCue: AVAudioPlayer] = [:]
     private var isMuted: Bool
@@ -12,6 +12,14 @@ actor AudioManager: SoundPlaying {
         self.isMuted = userDefaults.bool(forKey: Self.isMutedKey)
         for cue in SoundCue.allCases {
             players[cue] = Self.loadPlayer(named: cue.resourceName)
+        }
+    }
+
+    /// Freeing an AVAudioPlayer mid-sound leaves AVFoundation a pending
+    /// main-thread callback aimed at the freed player, which crashes.
+    deinit {
+        for player in players.values {
+            player.stop()
         }
     }
 

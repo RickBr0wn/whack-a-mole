@@ -28,7 +28,7 @@ final class GameViewModelTests: XCTestCase {
         let scoreViewModel = ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: makeIsolatedUserDefaults())
         return GameViewModel(
             scoreViewModel: scoreViewModel,
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             configuration: configuration,
             generator: SeededGenerator(seed: 3),
             loop: loop
@@ -231,7 +231,7 @@ final class GameViewModelTests: XCTestCase {
         let defaults = makeIsolatedUserDefaults()
         let viewModel = GameViewModel(
             scoreViewModel: ScoreViewModel(userDefaults: defaults),
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 1_000),
             loop: loop
         )
@@ -248,7 +248,7 @@ final class GameViewModelTests: XCTestCase {
     func test_gameOverSample_hasScore_andIsOver() {
         let viewModel = GameViewModel.makeGameOverSample(
             scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             hits: 3
         )
 

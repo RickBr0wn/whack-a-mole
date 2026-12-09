@@ -15,7 +15,7 @@ final class AppRouterTests: XCTestCase {
     private func makeRouter(loadingDuration: TimeInterval = 1.5) -> AppRouter {
         AppRouter(
             loadingViewModel: LoadingViewModel(duration: loadingDuration, tickInterval: 0.01),
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
             makeGameViewModel: { [unowned self] scoreViewModel, audioManager in
                 let loop = GameLoop(clock: ManualFrameClock())

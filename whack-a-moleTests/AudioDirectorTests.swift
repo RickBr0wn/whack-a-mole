@@ -65,7 +65,7 @@ final class AudioDirectorTests: XCTestCase {
         let listener = RecordingListener()
         let viewModel = GameViewModel(
             scoreViewModel: ScoreViewModel(userDefaults: makeIsolatedUserDefaults()),
-            audioManager: AudioManager(userDefaults: makeIsolatedUserDefaults()),
+            audioManager: makeSilentAudioManager(),
             configuration: GameEngine.Configuration(spawnInterval: 1_000),
             loop: GameLoop(clock: ManualFrameClock()),
             additionalListeners: [listener]
