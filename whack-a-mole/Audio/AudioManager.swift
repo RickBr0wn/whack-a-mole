@@ -2,12 +2,14 @@ import Foundation
 
 /// Plays sound cues through the synthesizer, and remembers whether the
 /// player has muted the game.
-actor AudioManager: SoundPlaying {
+actor AudioManager: SoundPlaying, MusicPlaying {
     nonisolated static let isMutedKey = "isSoundMuted"
 
     private let synth = AudioSynth()
     private var isMuted: Bool
     private var hasTriedToStart = false
+    /// What should be playing when unmuted.
+    private(set) var music: MusicState = .silent
     private let userDefaults: UserDefaults
 
     init(userDefaults: UserDefaults = .standard) {
@@ -15,9 +17,22 @@ actor AudioManager: SoundPlaying {
         self.isMuted = userDefaults.bool(forKey: Self.isMutedKey)
     }
 
-    func setMuted(_ muted: Bool) {
+    func setMuted(_ muted: Bool) async {
         isMuted = muted
         userDefaults.set(muted, forKey: Self.isMutedKey)
+        await applyMusic()
+    }
+
+    func setMusic(_ state: MusicState) async {
+        guard state != music else { return }
+        music = state
+        await applyMusic()
+    }
+
+    private func applyMusic() async {
+        let audible = isMuted ? .silent : music
+        if audible.song != nil { await startIfNeeded() }
+        await synth.setMusic(audible)
     }
 
     func play(_ request: SoundRequest) async {

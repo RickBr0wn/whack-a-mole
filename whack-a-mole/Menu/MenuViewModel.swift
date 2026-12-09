@@ -17,6 +17,10 @@ final class MenuViewModel {
         self.menu = MenuModel(isSoundOn: !AudioManager.loadIsMuted(userDefaults: userDefaults))
     }
 
+    func playMenuMusic() async {
+        await audioManager.setMusic(.menu)
+    }
+
     func toggleSound() async {
         menu.isSoundOn.toggle()
         await audioManager.setMuted(!menu.isSoundOn)

@@ -38,6 +38,10 @@ actor AudioSynth {
         mixer.withLock { $0.trigger(patch, pitch: pitch, delay: delay, sampleRate: rate) }
     }
 
+    func setMusic(_ state: MusicState) {
+        mixer.withLock { $0.sequencer.apply(state) }
+    }
+
     func setVolume(_ volume: Double) {
         mixer.withLock { $0.masterGain = min(1, max(0, volume)) }
     }

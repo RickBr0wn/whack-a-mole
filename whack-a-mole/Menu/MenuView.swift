@@ -37,6 +37,7 @@ struct MenuView: View {
         }
         .padding(.vertical, 12)
         .background { CarnivalBackgroundView().ignoresSafeArea() }
+        .task { await viewModel.playMenuMusic() }
     }
 }
 

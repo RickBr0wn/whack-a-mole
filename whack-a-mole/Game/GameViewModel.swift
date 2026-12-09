@@ -58,9 +58,11 @@ final class GameViewModel {
         autoplay: AutoplayBot? = nil,
         effects: EffectsViewModel? = nil,
         hapticPlayer: HapticPlaying? = nil,
-        countdown: RoundCountdown = .none
+        countdown: RoundCountdown = .none,
+        musicPlayer: MusicPlaying? = nil
     ) {
         self.countdown = countdown
+        self.musicPlayer = musicPlayer ?? audioManager
         self.autoplay = autoplay
         self.scoreViewModel = scoreViewModel
         self.effects = effects ?? EffectsViewModel()
@@ -75,6 +77,24 @@ final class GameViewModel {
     /// A paused round keeps its state but ignores taps and stops the clock.
     private(set) var isPaused = false
     let countdown: RoundCountdown
+    private let musicPlayer: MusicPlaying
+    private var playingMusic: MusicState?
+
+    /// The band plays from the countdown on, goes quiet while paused or once
+    /// the round is over, adds its Fever layer, and speeds up at the end.
+    var musicState: MusicState {
+        guard state == .playing, !isPaused else { return .silent }
+        let hurry = engine.roundTimeRemaining.map { $0 <= GameConstants.urgentTimeRemaining } ?? false
+        return MusicState(song: .game, fever: engine.isFeverActive, hurry: hurry)
+    }
+
+    private func syncMusic() {
+        let target = musicState
+        guard target != playingMusic else { return }
+        playingMusic = target
+        let player = musicPlayer
+        Task { await player.setMusic(target) }
+    }
     /// Time into the pre-round countdown; nil once it has finished.
     private(set) var countdownElapsed: TimeInterval?
 
@@ -94,12 +114,14 @@ final class GameViewModel {
         guard state == .playing, !isPaused else { return }
         isPaused = true
         loop.pause()
+        syncMusic()
     }
 
     func resume() {
         guard isPaused else { return }
         isPaused = false
         loop.resume()
+        syncMusic()
     }
 
     func start() {
@@ -113,6 +135,7 @@ final class GameViewModel {
         loop.start { [weak self] delta in
             self?.advance(by: delta)
         }
+        syncMusic()
     }
 
     func stop() {
@@ -121,6 +144,7 @@ final class GameViewModel {
         loop.stop()
         engine.stop()
         clearOccupantViewModels()
+        syncMusic()
     }
 
     func restart() {
@@ -134,6 +158,7 @@ final class GameViewModel {
         let playTime = consumeCountdown(seconds)
         guard playTime > 0 else { return }
         handle(engine.advance(by: playTime))
+        syncMusic()
         performAutoplayTaps()
     }
 

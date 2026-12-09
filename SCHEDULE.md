@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 21: Synthesized audio
 
-- [ ] **Carnival music:** step-sequencer oom-pah bass + calliope melody loop, with a Fever layer and a tempo-up in the final 10s. Menu and game variants.
 - [ ] **Remove placeholder audio:** delete the WAV files and the `AVAudioPlayer` code. `AudioManager` is folded into `AudioDirector`/`AudioSynth`.
 
 ---
