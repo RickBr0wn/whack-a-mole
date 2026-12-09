@@ -19,6 +19,9 @@ struct GameEngine: Sendable {
         var roundDuration: TimeInterval? = GameConstants.roundDuration
         /// Points per accuracy percent added when a round ends; 0 turns the bonus off.
         var accuracyBonusPerPercent: Int = GameConstants.accuracyBonusPerPercent
+        var startingHearts: Int = GameConstants.startingHearts
+        /// Every this-many escaped moles costs a heart; nil means escapes are free.
+        var escapesPerHeart: Int?
 
         static let standard = Configuration()
 
@@ -46,6 +49,8 @@ struct GameEngine: Sendable {
     private(set) var feverRemaining: TimeInterval = 0
     private(set) var stats = RoundStats()
     private(set) var endReason: RoundEndReason?
+    /// Escapes that count toward the escape penalty this round.
+    private(set) var penalisedEscapes = 0
     private var highScoreAtStart = 0
     var isFeverActive: Bool { feverRemaining > 0 }
     private(set) var difficulty: DifficultyModel
@@ -67,6 +72,7 @@ struct GameEngine: Sendable {
         self.score = ScoreModel(highScore: highScore)
         self.timeUntilNextSpawn = configuration.spawnInterval
         self.nextLevelUpTime = configuration.levelUpInterval
+        self.hearts = configuration.startingHearts
     }
 
     var level: Int { difficulty.level }
@@ -93,7 +99,8 @@ struct GameEngine: Sendable {
         guard state != .playing else { return }
         resetBoard()
         score = ScoreModel(highScore: score.highScore)
-        hearts = GameConstants.startingHearts
+        hearts = configuration.startingHearts
+        penalisedEscapes = 0
         state = .playing
     }
 
@@ -170,6 +177,9 @@ struct GameEngine: Sendable {
         }
 
         events += expireOccupants(after: seconds)
+        if hearts == 0 {
+            return events + endRound(.outOfHearts)
+        }
 
         timeUntilNextSpawn -= seconds
         while timeUntilNextSpawn <= 0 {
@@ -202,7 +212,8 @@ struct GameEngine: Sendable {
             let mole = moles.remove(at: index)
             guard !mole.isHit else { return [] }
             let escaped = GameEvent.escaped(id: id, kind: mole.kind, position: mole.position)
-            return mole.variant.breaksComboOnEscape ? [escaped] + registerScore(hit: false) : [escaped]
+            guard mole.variant.breaksComboOnEscape else { return [escaped] }
+            return [escaped] + penaliseEscape() + registerScore(hit: false)
         }
         if let index = bombs.firstIndex(where: { $0.id == id }) {
             let bomb = bombs.remove(at: index)
@@ -317,6 +328,14 @@ struct GameEngine: Sendable {
     func isBombArmed(_ bomb: BombModel) -> Bool {
         guard let remaining = remainingLifetimes[bomb.id] else { return false }
         return bomb.visibleDuration - remaining >= GameConstants.bombRiseDuration - 1e-9
+    }
+
+    private mutating func penaliseEscape() -> [GameEvent] {
+        guard let perHeart = configuration.escapesPerHeart, perHeart > 0, hearts > 0 else { return [] }
+        penalisedEscapes += 1
+        guard penalisedEscapes % perHeart == 0 else { return [] }
+        hearts -= 1
+        return [.heartLost(remaining: hearts)]
     }
 
     private mutating func detonateBomb(at index: Int) -> [GameEvent] {

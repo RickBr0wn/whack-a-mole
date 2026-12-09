@@ -38,7 +38,7 @@ final class AppRouter {
         })
         self.scoreViewModel = scoreViewModel ?? ScoreViewModel()
         self.makeGameViewModel = makeGameViewModel ?? { scoreViewModel, audioManager, settings, wallet in
-            GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager, countdown: .standard, settings: settings, wallet: wallet)
+            GameViewModel(rules: .classic, scoreViewModel: scoreViewModel, audioManager: audioManager, settings: settings, wallet: wallet)
         }
     }
 
@@ -114,17 +114,18 @@ final class AppRouter {
         MenuViewModel(audioManager: audioManager, scoreViewModel: scoreViewModel, wallet: wallet, isSoundOn: !profile.settings.isMuted)
     }
 
-    private func recordRound(_ summary: RoundSummary) {
+    private func recordRound(_ summary: RoundSummary, mode: GameMode) {
         wallet.deposit(summary.coinsEarned)
         Task {
-            profile = await profileStore.update { $0.recordRound(summary, mode: .classic) }
+            profile = await profileStore.update { $0.recordRound(summary, mode: mode) }
         }
     }
 
     func startGame() {
         gameViewModel?.stop()
         let viewModel = makeGameViewModel(scoreViewModel, audioManager, settings, wallet)
-        viewModel.onRoundEnded = { [weak self] summary in self?.recordRound(summary) }
+        let mode = viewModel.mode
+        viewModel.onRoundEnded = { [weak self] summary in self?.recordRound(summary, mode: mode) }
         viewModel.start()
         show(viewModel)
     }
