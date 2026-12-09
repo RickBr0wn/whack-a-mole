@@ -6,12 +6,15 @@ import Observation
 final class GameViewModel {
     private(set) var engine: GameEngine
     let scoreViewModel: ScoreViewModel
-    private(set) var lastScorePop: ScorePopEvent?
+    private(set) var lastPop: ComicPop?
     private(set) var lastStrike: HammerStrike?
     private(set) var effectLog = BoardEffectLog()
 
     @ObservationIgnored
     private let loop: GameLoop
+
+    @ObservationIgnored
+    private var comicPops = ComicPopDirector()
 
     @ObservationIgnored
     private let listeners: [any GameEventListener]
@@ -114,6 +117,11 @@ final class GameViewModel {
         guard !events.isEmpty else { return }
         scoreViewModel.apply(engine.score)
         effectLog.record(events)
+        for event in events {
+            if let pop = comicPops.pop(for: event) {
+                lastPop = pop
+            }
+        }
 
         for event in events {
             switch event {
@@ -121,9 +129,8 @@ final class GameViewModel {
                 registerViewModel(for: id, kind: kind)
             case .cracked(let id, _):
                 moleViewModels[id]?.markCracked()
-            case .hit(let id, _, let position, let points):
+            case .hit(let id, _, _, _):
                 moleViewModels[id]?.markHit()
-                lastScorePop = ScorePopEvent(position: position, points: points)
             case .bombHit(let id, _):
                 bombViewModels[id]?.explode()
             case .roundEnded:
@@ -161,7 +168,7 @@ final class GameViewModel {
     private func clearOccupantViewModels() {
         moleViewModels.removeAll()
         bombViewModels.removeAll()
-        lastScorePop = nil
+        lastPop = nil
         lastStrike = nil
     }
 }

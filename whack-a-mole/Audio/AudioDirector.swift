@@ -7,7 +7,7 @@ final class AudioDirector: GameEventListener {
         self.player = player
     }
 
-    static func cues(for event: GameEvent) -> [SoundCue] {
+    nonisolated static func cues(for event: GameEvent) -> [SoundCue] {
         switch event {
         case .cracked, .hit:
             [.whack]

@@ -185,8 +185,9 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertTrue(moleViewModel.isHit)
         XCTAssertEqual(viewModel.scoreViewModel.points, GameConstants.basePointsPerHit)
         XCTAssertEqual(viewModel.scoreViewModel.combo, 1)
-        XCTAssertEqual(viewModel.lastScorePop?.position, topLeft)
-        XCTAssertEqual(viewModel.lastScorePop?.points, GameConstants.basePointsPerHit)
+        XCTAssertEqual(viewModel.lastPop?.position, topLeft)
+        XCTAssertEqual(viewModel.lastPop?.points, GameConstants.basePointsPerHit)
+        XCTAssertTrue(ComicWord.hitWords.contains(viewModel.lastPop?.word ?? .miss))
     }
 
     func test_tapOnHatMole_firstTapCracksMoleViewModel() {
@@ -199,7 +200,8 @@ final class GameViewModelTests: XCTestCase {
 
         XCTAssertTrue(moleViewModel.isCracked)
         XCTAssertFalse(moleViewModel.isHit)
-        XCTAssertNil(viewModel.lastScorePop)
+        XCTAssertEqual(viewModel.lastPop?.word, .clank)
+        XCTAssertNil(viewModel.lastPop?.points)
     }
 
     func test_tapOnEmptyHole_breaksCombo() {
