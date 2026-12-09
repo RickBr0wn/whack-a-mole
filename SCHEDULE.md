@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 16: Vector characters
 
-- [ ] **Mole character:** vector mole in `Art/Characters/` (body, belly, teeth, eyes, nose, hard hat) with expression states idle, surprised, hit (X eyes + stars), dazed. Replaces the `Mole`/`MoleHit` sprites in `MoleView`. Preview every expression.
 - [ ] **Mole idle life:** blink every 2–4s and a gentle bob while up. Squash & stretch pop-up (overshoot 1.15). Preview.
 - [ ] **Helmet Mole:** green army helmet variant with a dented-helmet state after the first hit. Replaces the `MoleHat*` sprites. Preview states.
 - [ ] **Bomb Mole:** black body, lit fuse with animated spark, blinking red eyes, slower 0.25s telegraphed rise. Replaces `Bomb1–4`. Engine: bomb not hittable until fully risen (tests). Blur-readability check via screenshot.

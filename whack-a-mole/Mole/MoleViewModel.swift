@@ -11,6 +11,12 @@ final class MoleViewModel {
     var position: GridPosition { mole.position }
     var visibleDuration: TimeInterval { mole.visibleDuration }
 
+    var expression: MoleExpression {
+        if mole.isHit { return .hit }
+        if mole.isCracked { return .surprised }
+        return .idle
+    }
+
     init(mole: MoleModel) {
         self.mole = mole
     }

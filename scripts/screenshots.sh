@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the app, installs it on a simulator and captures every DEBUG_SCREEN.
 # Usage: scripts/screenshots.sh [screen ...]   (default: all screens)
-#        Screens: loading menu game gameover autoplay gallery
+#        Screens: loading menu game gameover autoplay gallery characters
 #        "autoplay" is a seeded round played by the debug bot (DEBUG_AUTOPLAY).
 # Env:   DEVICE_NAME (default "iPhone 18 Pro"), RUNTIME (default "iOS 27"), SEED (autoplay seed, default 42)
 set -euo pipefail
@@ -14,7 +14,7 @@ DERIVED="$ROOT/build/DerivedData"
 OUT="$ROOT/build/screenshots"
 SCREENS=("$@")
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=(loading menu game gameover autoplay gallery)
+  SCREENS=(loading menu game gameover autoplay gallery characters)
 fi
 
 DEVICE_ID="$(xcrun simctl list devices available \
@@ -43,7 +43,7 @@ xcrun simctl install "$DEVICE_ID" "$APP"
 settle_seconds() {
   case "$1" in
     loading) echo 1.5 ;;
-    gallery) echo 2 ;;
+    gallery|characters) echo 2.5 ;;
     game) echo 6 ;;
     autoplay) echo 9 ;;
     *) echo 3.5 ;;

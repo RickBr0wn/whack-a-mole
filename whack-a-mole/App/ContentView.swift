@@ -17,8 +17,10 @@ struct ContentView: View {
 
     var body: some View {
         #if DEBUG
-        if debugOptions.showsGallery {
+        if debugOptions.screen == .gallery {
             DesignGalleryView()
+        } else if debugOptions.screen == .characters {
+            CharacterGalleryView()
         } else {
             screens
         }

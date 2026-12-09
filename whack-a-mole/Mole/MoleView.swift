@@ -3,11 +3,7 @@ import SwiftUI
 struct MoleView: View {
     let viewModel: MoleViewModel
 
-    private var imageName: String {
-        guard viewModel.wearsHat else {
-            return viewModel.isHit ? "MoleHit" : "Mole"
-        }
-
+    private var hatImageName: String {
         if viewModel.isHit {
             return "MoleHatHit"
         }
@@ -19,9 +15,7 @@ struct MoleView: View {
     }
 
     var body: some View {
-        Image(imageName)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
+        character
             .keyframeAnimator(initialValue: HitAnimationValues(), trigger: hitPhase) { content, value in
                 content
                     .scaleEffect(value.scale)
@@ -39,6 +33,27 @@ struct MoleView: View {
                     LinearKeyframe(0, duration: 0.04)
                 }
             }
+    }
+}
+
+extension MoleView {
+    @ViewBuilder
+    fileprivate var character: some View {
+        if viewModel.wearsHat {
+            Image(hatImageName)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        } else {
+            GeometryReader { geometry in
+                MoleCharacterView(
+                    expression: viewModel.expression,
+                    headgear: .hardHat,
+                    size: min(geometry.size.width, geometry.size.height)
+                )
+                .frame(width: geometry.size.width, height: geometry.size.height)
+            }
+            .aspectRatio(1, contentMode: .fit)
+        }
     }
 }
 
