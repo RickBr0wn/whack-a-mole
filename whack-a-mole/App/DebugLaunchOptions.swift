@@ -18,6 +18,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case achievements
     case gallery
     case characters
+    case lineup
 }
 
 struct DebugLaunchOptions: Equatable, Sendable {
@@ -51,7 +52,7 @@ struct DebugLaunchOptions: Equatable, Sendable {
     }
 
     var holdsOnLoading: Bool { screen == .loading }
-    var showsGallery: Bool { screen == .gallery || screen == .characters }
+    var showsGallery: Bool { screen == .gallery || screen == .characters || screen == .lineup }
 }
 
 @MainActor
@@ -106,7 +107,7 @@ extension AppRouter {
             gameViewModel?.skipToBoss()
         case .results:
             show(DebugSampleState.resultsViewModel(audioManager: audioManager))
-        case .loading, .menu, .gallery, .characters, nil:
+        case .loading, .menu, .gallery, .characters, .lineup, nil:
             break
         }
     }

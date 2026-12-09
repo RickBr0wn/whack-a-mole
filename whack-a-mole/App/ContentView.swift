@@ -22,6 +22,8 @@ struct ContentView: View {
             DesignGalleryView()
         } else if debugOptions.screen == .characters {
             CharacterGalleryView()
+        } else if debugOptions.screen == .lineup {
+            CharacterLineupView()
         } else {
             screens
         }

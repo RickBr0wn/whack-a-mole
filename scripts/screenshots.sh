@@ -16,7 +16,7 @@ DERIVED="$ROOT/build/DerivedData"
 OUT="$ROOT/build/screenshots"
 SCREENS=("$@")
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=(loading menu settings stages shop achievements game endless daily boss paused gameover results autoplay gallery characters)
+  SCREENS=(loading menu settings stages shop achievements game endless daily boss paused gameover results autoplay gallery characters lineup)
 fi
 
 DEVICE_ID="$(xcrun simctl list devices available \
@@ -45,7 +45,7 @@ xcrun simctl install "$DEVICE_ID" "$APP"
 settle_seconds() {
   case "$1" in
     loading) echo 1.5 ;;
-    gallery|characters) echo 2.5 ;;
+    gallery|characters|lineup) echo 2.5 ;;
     game|wideboard) echo 6 ;;
     countdown) echo "${COUNTDOWN_SETTLE:-1.2}" ;;
     results|gameover) echo 7 ;;
