@@ -10,12 +10,15 @@ struct AchievementsView: View {
         VStack(spacing: 10) {
             header
             let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(viewModel.achievements) { achievement in
-                    AchievementBadge(achievement: achievement, isUnlocked: viewModel.isUnlocked(achievement))
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(viewModel.achievements) { achievement in
+                        AchievementBadge(achievement: achievement, isUnlocked: viewModel.isUnlocked(achievement))
+                    }
                 }
+                .padding(.vertical, 4)
             }
-            .frame(maxHeight: .infinity)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 8)
@@ -59,8 +62,8 @@ struct AchievementBadge: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(achievement.detail)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.cream.opacity(isUnlocked ? 0.95 : 0.7))
+                    .scaledCarnivalFont(11, weight: .bold)
+                    .foregroundStyle(Theme.cream.opacity(isUnlocked ? 1 : 0.75))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
             }
@@ -71,7 +74,7 @@ struct AchievementBadge: View {
         .frame(maxWidth: .infinity, minHeight: 58)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isUnlocked ? Theme.wood : Theme.woodDark)
+                .fill(isUnlocked ? Theme.woodText : Theme.woodDark)
                 .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.outline, lineWidth: Theme.outlineWidth) }
                 .background { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.outline).offset(y: 3) }
         }

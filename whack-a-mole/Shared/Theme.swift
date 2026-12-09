@@ -25,6 +25,10 @@ nonisolated enum Palette {
     static let goldBelly = RGBColor(hex: "#FFE9A6")!
     static let iceFur = RGBColor(hex: "#7FB8E0")!
     static let iceBelly = RGBColor(hex: "#EEF8FF")!
+    /// Red for text: tent red is too dark against the outline to read.
+    static let warningText = RGBColor(hex: "#FF6B74")!
+    /// Wood dark enough for small un-outlined cream text to pass 4.5:1.
+    static let woodText = RGBColor(hex: "#855230")!
 
     static let all: [(name: String, color: RGBColor)] = [
         ("outline", outline), ("wood", wood), ("woodDark", woodDark),
@@ -61,6 +65,8 @@ enum Theme {
     static let bomb = Color(Palette.bomb)
     static let nose = Color(Palette.nose)
     static let helmet = Color(Palette.helmet)
+    static let warningText = Color(Palette.warningText)
+    static let woodText = Color(Palette.woodText)
 
     /// Flat board background, replaced by the carnival machine in Phase 17.
     static let ground = Color(red: 144 / 255, green: 72 / 255, blue: 0)

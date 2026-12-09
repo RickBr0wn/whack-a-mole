@@ -24,7 +24,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 25: Accessibility and polish
 
-- [ ] **Dynamic Type and contrast:** menus and results scale with Dynamic Type (HUD caps at a sane size). Check every text colour pair against 4.5:1.
 - [ ] **Colour-blind safety:** every character distinguishable by shape alone (hat, helmet, fuse, crown, crystals). Screenshot check with a greyscale filter.
 - [ ] **App icon:** vector mole-in-hard-hat icon rendered from a SwiftUI view to a 1024 PNG, with light, dark and tinted variants.
 - [ ] **Localisation:** move every user-facing string to a String Catalog and add Spanish and French.

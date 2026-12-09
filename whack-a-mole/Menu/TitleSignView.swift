@@ -27,6 +27,7 @@ struct TitleSignView: View {
             }
             .rotationEffect(.degrees(-3))
         }
+        .carnivalTextCap(.large)
         .frame(width: width, height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Whack-a-Mole")
