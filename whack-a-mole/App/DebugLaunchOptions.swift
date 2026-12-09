@@ -10,12 +10,28 @@ enum DebugScreen: String, CaseIterable, Sendable {
 
 struct DebugLaunchOptions: Equatable, Sendable {
     static let screenKey = "DEBUG_SCREEN"
+    static let autoplayKey = "DEBUG_AUTOPLAY"
+    static let seedKey = "DEBUG_SEED"
 
     let screen: DebugScreen?
+    let autoplay: Bool
+    let seed: UInt64?
 
     init(environment: [String: String]) {
         let rawScreen = environment[Self.screenKey]?.trimmingCharacters(in: .whitespaces).lowercased()
         self.screen = rawScreen.flatMap(DebugScreen.init(rawValue:))
+        let rawAutoplay = environment[Self.autoplayKey]?.trimmingCharacters(in: .whitespaces).lowercased()
+        self.autoplay = ["1", "true", "yes"].contains(rawAutoplay ?? "")
+        self.seed = environment[Self.seedKey].flatMap { UInt64($0.trimmingCharacters(in: .whitespaces)) }
+    }
+
+    var generator: SeededGenerator {
+        seed.map(SeededGenerator.init(seed:)) ?? .randomlySeeded()
+    }
+
+    var autoplayBot: AutoplayBot? {
+        guard autoplay else { return nil }
+        return AutoplayBot(generator: SeededGenerator(seed: (seed ?? 0) &+ 1))
     }
 
     static var current: DebugLaunchOptions {
@@ -29,13 +45,15 @@ struct DebugLaunchOptions: Equatable, Sendable {
 enum DebugSampleState {
     private static let sampleDefaultsSuite = "DebugSampleState"
 
-    static func gameOverViewModel(audioManager: AudioManager) -> GameViewModel {
+    /// A score store that never touches the real persisted high score.
+    static func isolatedScoreViewModel(highScore: Int = 4_100) -> ScoreViewModel {
         let sampleDefaults = UserDefaults(suiteName: sampleDefaultsSuite) ?? .standard
         sampleDefaults.removePersistentDomain(forName: sampleDefaultsSuite)
-        let scoreViewModel = ScoreViewModel(
-            score: ScoreModel(highScore: 4_100),
-            userDefaults: sampleDefaults
-        )
+        return ScoreViewModel(score: ScoreModel(highScore: highScore), userDefaults: sampleDefaults)
+    }
+
+    static func gameOverViewModel(audioManager: AudioManager) -> GameViewModel {
+        let scoreViewModel = isolatedScoreViewModel()
         return GameViewModel.makeGameOverSample(scoreViewModel: scoreViewModel, audioManager: audioManager, hits: 6)
     }
 }

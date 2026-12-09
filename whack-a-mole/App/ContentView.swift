@@ -39,7 +39,17 @@ struct ContentView: View {
     }
 
     private func startGame() {
+        #if DEBUG
+        let debugOptions = DebugLaunchOptions.current
+        let viewModel = GameViewModel(
+            scoreViewModel: debugOptions.autoplay ? DebugSampleState.isolatedScoreViewModel() : scoreViewModel,
+            audioManager: audioManager,
+            generator: debugOptions.generator,
+            autoplay: debugOptions.autoplayBot
+        )
+        #else
         let viewModel = GameViewModel(scoreViewModel: scoreViewModel, audioManager: audioManager)
+        #endif
         viewModel.start()
         gameViewModel = viewModel
         screen = .game

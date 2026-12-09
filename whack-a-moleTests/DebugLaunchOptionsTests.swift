@@ -35,6 +35,30 @@ final class DebugLaunchOptionsTests: XCTestCase {
         XCTAssertFalse(DebugLaunchOptions(environment: ["DEBUG_SCREEN": "menu"]).holdsOnLoading)
     }
 
+    func test_autoplay_parsesTruthyValues() {
+        for value in ["1", "true", "YES"] {
+            XCTAssertTrue(DebugLaunchOptions(environment: ["DEBUG_AUTOPLAY": value]).autoplay, value)
+        }
+        XCTAssertFalse(DebugLaunchOptions(environment: ["DEBUG_AUTOPLAY": "0"]).autoplay)
+        XCTAssertFalse(DebugLaunchOptions(environment: [:]).autoplay)
+    }
+
+    func test_autoplayBot_existsOnlyWhenAutoplayEnabled() {
+        XCTAssertNotNil(DebugLaunchOptions(environment: ["DEBUG_AUTOPLAY": "1"]).autoplayBot)
+        XCTAssertNil(DebugLaunchOptions(environment: [:]).autoplayBot)
+    }
+
+    func test_seed_parsesUnsignedInteger() {
+        XCTAssertEqual(DebugLaunchOptions(environment: ["DEBUG_SEED": " 42 "]).seed, 42)
+        XCTAssertNil(DebugLaunchOptions(environment: ["DEBUG_SEED": "abc"]).seed)
+    }
+
+    func test_generator_isSeeded_whenSeedGiven() {
+        let options = DebugLaunchOptions(environment: ["DEBUG_SEED": "42"])
+
+        XCTAssertEqual(options.generator, SeededGenerator(seed: 42))
+    }
+
     func test_gameOverSampleState_isGameOver_withSampleScore() {
         let viewModel = DebugSampleState.gameOverViewModel(audioManager: AudioManager())
 
