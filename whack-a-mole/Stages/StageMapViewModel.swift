@@ -34,11 +34,12 @@ final class StageMapViewModel {
 
     func isUnlocked(_ stage: Int) -> Bool { progress.isUnlocked(stage) }
     func stars(for stage: Int) -> Int { progress.stars(for: stage) }
+    func isBossStage(_ stage: Int) -> Bool { ClassicStage.bossStages.contains(stage) }
 
     func accessibilityLabel(for stage: Int) -> String {
-        guard isUnlocked(stage) else { return "Stage \(stage), locked" }
-        let stars = stars(for: stage)
-        return "Stage \(stage), \(stars) of 3 stars"
+        let name = isBossStage(stage) ? "Stage \(stage), King Mole" : "Stage \(stage)"
+        guard isUnlocked(stage) else { return "\(name), locked" }
+        return "\(name), \(stars(for: stage)) of 3 stars"
     }
 }
 

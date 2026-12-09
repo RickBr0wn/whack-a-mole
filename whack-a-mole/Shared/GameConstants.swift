@@ -39,6 +39,10 @@ enum GameConstants {
 
     nonisolated static let levelUpInterval: TimeInterval = 15
     nonisolated static let roundDuration: TimeInterval = 60
+    nonisolated static let bossHits = 10
+    nonisolated static let bossDuration: TimeInterval = 15
+    nonisolated static let bossHopInterval: TimeInterval = 1.2
+    nonisolated static let bossBonus = 2_000
     /// The last stretch of a round, when the timer turns red and pulses.
     nonisolated static let urgentTimeRemaining: TimeInterval = 10
 

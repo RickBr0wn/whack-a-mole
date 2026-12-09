@@ -63,9 +63,14 @@ nonisolated enum ShakeTrauma {
 
     static func amount(for event: GameEvent) -> Double {
         switch event {
-        case .bombHit:
+        case .bombHit, .bossDefeated:
             bomb
-        case .hit, .cracked, .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect:
+        case .bossAppeared:
+            heavyHit
+        case .bossHit:
+            0.25
+        case .hit, .cracked, .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect,
+             .bossHopped, .bossEscaped:
             0
         }
     }

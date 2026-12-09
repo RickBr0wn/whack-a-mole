@@ -18,7 +18,8 @@ struct StageMapView: View {
                             number: stage.number,
                             stars: viewModel.stars(for: stage.number),
                             isUnlocked: viewModel.isUnlocked(stage.number),
-                            isCurrent: stage.number == viewModel.currentStage
+                            isCurrent: stage.number == viewModel.currentStage,
+                            isBoss: viewModel.isBossStage(stage.number)
                         ) {
                             onPlay(stage.number)
                         }
@@ -77,6 +78,7 @@ private struct StageSignpost: View {
     let stars: Int
     let isUnlocked: Bool
     let isCurrent: Bool
+    let isBoss: Bool
     let action: () -> Void
 
     @State private var bounce = false
@@ -113,6 +115,15 @@ private struct StageSignpost: View {
         }
         .frame(width: 60, height: 52)
         .background { shape.fill(Theme.outline).offset(y: 4) }
+        .overlay(alignment: .top) {
+            if isBoss {
+                CrownShape()
+                    .fill(Theme.gold)
+                    .overlay { CrownShape().stroke(Theme.outline, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)) }
+                    .frame(width: 34, height: 22)
+                    .offset(y: -16)
+            }
+        }
     }
 
     private var post: some View {

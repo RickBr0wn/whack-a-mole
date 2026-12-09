@@ -80,6 +80,8 @@ final class ResultsViewModel {
         switch summary.endReason {
         case .timeUp: "TIME'S UP!"
         case .outOfHearts: "OUT OF HEARTS!"
+        case .bossDefeated: "KING DOWN!"
+        case .bossEscaped: "THE KING ESCAPED!"
         }
     }
 

@@ -50,6 +50,7 @@ struct GameBoardView: View {
             HoleOccupantView(
                 mole: mole,
                 bomb: bomb,
+                boss: viewModel.boss.flatMap { $0.position == position ? $0 : nil },
                 size: size,
                 visibleHeight: visibleHeight,
                 moleViewModel: viewModel.moleViewModel(for:),
@@ -87,6 +88,7 @@ struct GameBoardView: View {
 private struct HoleOccupantView: View {
     let mole: MoleModel?
     let bomb: BombModel?
+    let boss: KingMoleModel?
     let size: CGFloat
     let visibleHeight: CGFloat
     let moleViewModel: (MoleModel) -> MoleViewModel
@@ -99,11 +101,12 @@ private struct HoleOccupantView: View {
 
     /// Room above the cell so hats, fuses and the pop-up stretch aren't
     /// clipped; the window only needs to mask the bottom, at the hole's lip.
-    private var headroom: CGFloat { size * 0.35 }
+    private var headroom: CGFloat { size * 0.5 }
 
     init(
         mole: MoleModel?,
         bomb: BombModel?,
+        boss: KingMoleModel?,
         size: CGFloat,
         visibleHeight: CGFloat,
         moleViewModel: @escaping (MoleModel) -> MoleViewModel,
@@ -111,6 +114,7 @@ private struct HoleOccupantView: View {
     ) {
         self.mole = mole
         self.bomb = bomb
+        self.boss = boss
         self.size = size
         self.visibleHeight = visibleHeight
         self.moleViewModel = moleViewModel
@@ -131,10 +135,17 @@ private struct HoleOccupantView: View {
                     .modifier(TelegraphedRise(distance: visibleHeight, duration: GameConstants.bombRiseDuration))
                     .id(bomb.id)
             }
+            if let boss {
+                KingMoleCharacterView(expression: boss.health > 0.5 ? .idle : .dazed, size: size * 1.3)
+                    .frame(width: size)
+                    .offset(y: -size * 0.22)
+                    .transition(.offset(y: visibleHeight * 1.3))
+            }
         }
+        .animation(.spring(response: 0.28, dampingFraction: 0.6), value: boss != nil)
         .frame(width: size, height: visibleHeight, alignment: .top)
         .padding(.top, headroom)
-        .clipped()
+        .mask { Rectangle().padding(.horizontal, -size * 0.3) }
         .offset(y: -headroom)
         .onChange(of: mole) { _, newMole in
             syncMole(newMole)

@@ -23,6 +23,8 @@ nonisolated enum SoundBank {
         case .buttonClick: buttonClick
         case .starDing: starDing
         case .coinClink: coinClink
+        case .kingRoar: kingRoar
+        case .victoryFanfare: victoryFanfare
         }
     }
 
@@ -92,6 +94,21 @@ nonisolated enum SoundBank {
         SoundNote(patch: SynthPatch(waveform: .sine, frequency: 1_568, envelope: envelope(decay: 0.6, release: 0.1), hold: 0.6, gain: 0.3)),
         SoundNote(patch: SynthPatch(waveform: .sine, frequency: 3_136, envelope: envelope(decay: 0.35), hold: 0.35, gain: 0.1)),
     ]
+
+    /// A low, growling saw sweeping down under a rumble: the King arrives.
+    private static let kingRoar: [SoundNote] = [
+        SoundNote(patch: SynthPatch(waveform: .saw, frequency: 140, endFrequency: 70, sweepDuration: 0.7, envelope: Envelope(attack: 0.04, decay: 0.2, sustain: 0.7, release: 0.25), hold: 0.7, cutoff: 900, gain: 0.34)),
+        SoundNote(patch: SynthPatch(waveform: .saw, frequency: 147, endFrequency: 72, sweepDuration: 0.7, envelope: Envelope(attack: 0.04, decay: 0.2, sustain: 0.7, release: 0.25), hold: 0.7, cutoff: 900, gain: 0.22)),
+        SoundNote(patch: SynthPatch(waveform: .noise, frequency: 1, envelope: Envelope(attack: 0.05, decay: 0.3, sustain: 0.4, release: 0.3), hold: 0.6, cutoff: 300, gain: 0.5)),
+    ]
+
+    /// A big "ta-da-da-DAAA" a fourth above the Fever fanfare, for beating the King.
+    private static let victoryFanfare: [SoundNote] =
+        arpeggio([523, 659, 784, 1_047], waveform: .saw, step: 0.11, decay: 0.1, gain: 0.2, cutoff: 3_000)
+        + [
+            SoundNote(patch: SynthPatch(waveform: .saw, frequency: 1_047, envelope: Envelope(attack: 0.01, decay: 0.15, sustain: 0.6, release: 0.4), hold: 0.8, cutoff: 3_200, gain: 0.2), delay: 0.46),
+            SoundNote(patch: SynthPatch(waveform: .triangle, frequency: 523, envelope: Envelope(attack: 0.01, decay: 0.15, sustain: 0.6, release: 0.4), hold: 0.8, cutoff: 2_000, gain: 0.22), delay: 0.46),
+        ]
 
     /// Two bright square blips a fifth apart: the classic pickup "ka-ching".
     private static let coinClink: [SoundNote] = [

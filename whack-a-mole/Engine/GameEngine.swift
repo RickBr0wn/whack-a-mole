@@ -24,6 +24,11 @@ struct GameEngine: Sendable {
         var escapesPerHeart: Int?
         /// The difficulty level a round opens at.
         var startingLevel: Int = 1
+        /// Hits the King Mole needs once the clock runs out; nil means no boss.
+        var bossHits: Int?
+        var bossDuration: TimeInterval = GameConstants.bossDuration
+        var bossHopInterval: TimeInterval = GameConstants.bossHopInterval
+        var bossBonus: Int = GameConstants.bossBonus
 
         static let standard = Configuration()
 
@@ -53,6 +58,10 @@ struct GameEngine: Sendable {
     private(set) var endReason: RoundEndReason?
     /// Escapes that count toward the escape penalty this round.
     private(set) var penalisedEscapes = 0
+    private(set) var boss: KingMoleModel?
+    /// Time left to beat the boss, while it's up.
+    private(set) var bossTimeRemaining: TimeInterval?
+    private var hasFoughtBoss = false
     private var highScoreAtStart = 0
     var isFeverActive: Bool { feverRemaining > 0 }
     private(set) var difficulty: DifficultyModel
@@ -122,6 +131,9 @@ struct GameEngine: Sendable {
         feverRemaining = 0
         stats = RoundStats()
         endReason = nil
+        boss = nil
+        bossTimeRemaining = nil
+        hasFoughtBoss = false
         highScoreAtStart = score.highScore
         difficulty = configuration.spawnDirector.difficulty(atLevel: configuration.startingLevel)
         timeUntilNextSpawn = configuration.spawnInterval
@@ -155,6 +167,9 @@ struct GameEngine: Sendable {
         var events: [GameEvent] = []
 
         elapsedTime += seconds
+        if boss != nil {
+            return tickFever(by: seconds) + stepBoss(by: seconds)
+        }
         if let remaining = roundTimeRemaining {
             let frozen = min(roundFreezeRemaining, seconds)
             roundFreezeRemaining -= frozen
@@ -162,16 +177,13 @@ struct GameEngine: Sendable {
             roundTimeRemaining = max(0, updated)
             if updated <= 1e-9 {
                 roundTimeRemaining = 0
+                if let hits = configuration.bossHits, !hasFoughtBoss {
+                    return startBoss(hits: hits)
+                }
                 return endRound(.timeUp)
             }
         }
-        if feverRemaining > 0 {
-            feverRemaining -= seconds
-            if feverRemaining <= 1e-9 {
-                feverRemaining = 0
-                events.append(.feverEnded)
-            }
-        }
+        events += tickFever(by: seconds)
         while elapsedTime + 1e-9 >= nextLevelUpTime {
             difficulty = configuration.spawnDirector.difficulty(atLevel: difficulty.level + 1)
             nextLevelUpTime += configuration.levelUpInterval
@@ -190,6 +202,75 @@ struct GameEngine: Sendable {
         }
 
         return events
+    }
+
+    private mutating func tickFever(by seconds: TimeInterval) -> [GameEvent] {
+        guard feverRemaining > 0 else { return [] }
+        feverRemaining -= seconds
+        guard feverRemaining <= 1e-9 else { return [] }
+        feverRemaining = 0
+        return [.feverEnded]
+    }
+
+    // MARK: - King Mole
+
+    /// Clears the board (everything left up slips away, without penalty) and
+    /// brings the King up for the finale.
+    private mutating func startBoss(hits: Int) -> [GameEvent] {
+        hasFoughtBoss = true
+        var events: [GameEvent] = moles.map { .escaped(id: $0.id, kind: $0.kind, position: $0.position) }
+            + bombs.map { .escaped(id: $0.id, kind: .bomb, position: $0.position) }
+        moles.removeAll()
+        bombs.removeAll()
+        remainingLifetimes.removeAll()
+        let position = allPositions.randomElement(using: &generator) ?? GridPosition(column: 0, row: 0)
+        boss = KingMoleModel(position: position, hitsRemaining: hits, maxHits: hits, timeUntilHop: configuration.bossHopInterval)
+        bossTimeRemaining = configuration.bossDuration
+        events.append(.bossAppeared(position: position, hits: hits))
+        return events
+    }
+
+    private mutating func stepBoss(by seconds: TimeInterval) -> [GameEvent] {
+        guard var king = boss, let remaining = bossTimeRemaining else { return [] }
+        let updated = remaining - seconds
+        if updated <= 1e-9 {
+            bossTimeRemaining = 0
+            boss = nil
+            return [.bossEscaped(position: king.position)] + endRound(.bossEscaped)
+        }
+        bossTimeRemaining = updated
+        king.timeUntilHop -= seconds
+        boss = king
+        guard king.timeUntilHop <= 1e-9 else { return [] }
+        return hopBoss()
+    }
+
+    private mutating func hopBoss() -> [GameEvent] {
+        guard var king = boss else { return [] }
+        let from = king.position
+        let choices = allPositions.filter { $0 != from }
+        king.position = choices.randomElement(using: &generator) ?? from
+        king.timeUntilHop = configuration.bossHopInterval
+        boss = king
+        return [.bossHopped(from: from, to: king.position)]
+    }
+
+    private mutating func whackBoss(at position: GridPosition) -> [GameEvent] {
+        guard var king = boss else { return [] }
+        guard position == king.position else {
+            return [.emptyTap(position: position)] + registerScore(hit: false)
+        }
+        king.hitsRemaining -= 1
+        boss = king
+        var events: [GameEvent] = [.bossHit(position: position, remaining: king.hitsRemaining)]
+        events += registerScore(hit: true)
+        guard king.hitsRemaining <= 0 else { return events + hopBoss() }
+        boss = nil
+        bossTimeRemaining = nil
+        stats.bossDefeated = true
+        score = score.adding(bonus: configuration.bossBonus)
+        events.append(.bossDefeated(position: position, bonus: configuration.bossBonus))
+        return events + endRound(.bossDefeated)
     }
 
     private mutating func expireOccupants(after seconds: TimeInterval) -> [GameEvent] {
@@ -286,6 +367,9 @@ struct GameEngine: Sendable {
 
     private mutating func resolveTap(at position: GridPosition) -> [GameEvent] {
         guard state == .playing else { return [] }
+        if boss != nil {
+            return whackBoss(at: position)
+        }
         if let index = moles.firstIndex(where: { $0.position == position }) {
             return whackMole(at: index)
         }
@@ -362,14 +446,15 @@ struct GameEngine: Sendable {
                 stats.totalTaps += 1
                 stats.molesHit += 1
                 if kind == .goldenMole { stats.goldenHits += 1 }
-            case .cracked:
+            case .cracked, .bossHit:
                 stats.successfulTaps += 1
                 stats.totalTaps += 1
             case .emptyTap, .bombHit:
                 stats.totalTaps += 1
             case .perfect:
                 stats.perfects += 1
-            case .spawned, .escaped, .heartLost, .comboChanged, .levelUp, .roundEnded, .feverStarted, .feverEnded:
+            case .spawned, .escaped, .heartLost, .comboChanged, .levelUp, .roundEnded, .feverStarted, .feverEnded,
+                 .bossAppeared, .bossHopped, .bossDefeated, .bossEscaped:
                 break
             }
         }
@@ -435,11 +520,12 @@ nonisolated enum HitStop {
 
     static func duration(for event: GameEvent) -> TimeInterval {
         switch event {
-        case .hit, .cracked:
+        case .hit, .cracked, .bossHit:
             GameConstants.hitStopOnHit
-        case .bombHit:
+        case .bombHit, .bossDefeated:
             GameConstants.hitStopOnBomb
-        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect:
+        case .spawned, .escaped, .emptyTap, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded, .perfect,
+             .bossAppeared, .bossHopped, .bossEscaped:
             0
         }
     }

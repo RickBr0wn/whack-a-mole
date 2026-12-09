@@ -11,6 +11,8 @@ nonisolated enum ComicWord: String, CaseIterable, Equatable, Sendable {
     case boom = "BOOM!"
     case miss = "MISS"
     case perfect = "PERFECT!"
+    case king = "THE KING!"
+    case knockout = "K.O.!"
 
     /// Hits cycle through these so consecutive whacks don't all say the same thing.
     static let hitWords: [ComicWord] = [.pow, .bonk, .wham, .ow]
@@ -22,6 +24,8 @@ nonisolated enum ComicWord: String, CaseIterable, Equatable, Sendable {
         switch self {
         case .boom: 1.35
         case .perfect: 1.3
+        case .king: 1.4
+        case .knockout: 1.6
         case .miss: 0.75
         default: 1
         }
@@ -67,7 +71,15 @@ nonisolated struct ComicPopDirector: Equatable, Sendable {
             made = (position, .miss, nil)
         case .bombHit(_, let position):
             made = (position, .boom, nil)
-        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded:
+        case .bossAppeared(let position, _):
+            made = (position, .king, nil)
+        case .bossHit(let position, let remaining) where remaining > 0:
+            made = (position, ComicWord.hitWords[hitCount % ComicWord.hitWords.count], nil)
+            hitCount += 1
+        case .bossDefeated(let position, let bonus):
+            made = (position, .knockout, bonus)
+        case .spawned, .escaped, .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded,
+             .bossHit, .bossHopped, .bossEscaped:
             return nil
         }
         let tilt = popCount.isMultiple(of: 2) ? -8.0 : 7.0

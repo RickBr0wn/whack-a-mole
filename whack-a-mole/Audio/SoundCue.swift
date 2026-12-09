@@ -14,13 +14,15 @@ nonisolated enum SoundCue: CaseIterable, Sendable {
     case buttonClick
     case starDing
     case coinClink
+    case kingRoar
+    case victoryFanfare
 
     /// Percussive sounds get a random ±6% pitch nudge each time so repeats
     /// don't sound mechanical; tuned jingles stay in tune.
     var variesPitch: Bool {
         switch self {
         case .hit, .miss, .helmetClank, .bombBlast, .buttonClick, .coinClink: true
-        case .goldenChime, .iceShimmer, .heartLost, .feverFanfare, .perfect, .roundOver, .starDing: false
+        case .goldenChime, .iceShimmer, .heartLost, .feverFanfare, .perfect, .roundOver, .starDing, .kingRoar, .victoryFanfare: false
         }
     }
 }

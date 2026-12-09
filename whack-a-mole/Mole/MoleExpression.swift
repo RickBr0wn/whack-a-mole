@@ -22,6 +22,8 @@ nonisolated struct MoleCoat: Equatable, Sendable {
     static let brown = MoleCoat(fur: Palette.moleFur, belly: Palette.moleBelly)
     static let gold = MoleCoat(fur: Palette.goldFur, belly: Palette.goldBelly)
     static let ice = MoleCoat(fur: Palette.iceFur, belly: Palette.iceBelly)
+    /// The King: deep chocolate fur with a cream belly, so the gold crown pops.
+    static let royal = MoleCoat(fur: RGBColor(red: 0.6, green: 0.4, blue: 0.27), belly: RGBColor(red: 0.96, green: 0.86, blue: 0.68))
 }
 
 extension MoleVariant {

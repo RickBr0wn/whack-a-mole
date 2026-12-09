@@ -11,6 +11,7 @@ enum DebugScreen: String, CaseIterable, Sendable {
     case settings
     case stages
     case wideboard
+    case boss
     case gallery
     case characters
 }
@@ -85,6 +86,10 @@ extension AppRouter {
         case .wideboard:
             restoreDebugStageProgress()
             startStage(ClassicStage.wideBoardFromStage)
+        case .boss:
+            restoreDebugStageProgress()
+            startStage(5)
+            gameViewModel?.skipToBoss()
         case .results:
             show(DebugSampleState.resultsViewModel(audioManager: audioManager))
         case .loading, .menu, .gallery, .characters, nil:

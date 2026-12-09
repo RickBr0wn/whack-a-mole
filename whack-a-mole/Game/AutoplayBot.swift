@@ -41,7 +41,13 @@ struct AutoplayBot: Sendable {
                 plannedTaps.removeAll { $0.occupantID == id }
             case .roundEnded:
                 plannedTaps.removeAll()
-            case .spawned, .bombHit, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect:
+            case .bossAppeared(let position, _), .bossHopped(_, let position):
+                plannedTaps.removeAll { $0.occupantID == KingMoleModel.id }
+                let reaction = Double.random(in: skill.reactionRange, using: &generator)
+                plannedTaps.append(PlannedTap(occupantID: KingMoleModel.id, position: position, time: time + reaction))
+            case .bossDefeated, .bossEscaped:
+                plannedTaps.removeAll { $0.occupantID == KingMoleModel.id }
+            case .spawned, .bombHit, .emptyTap, .comboChanged, .levelUp, .heartLost, .feverStarted, .feverEnded, .perfect, .bossHit:
                 break
             }
         }

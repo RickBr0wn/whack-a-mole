@@ -25,6 +25,11 @@ nonisolated enum GameEvent: Equatable, Sendable {
     case roundEnded(finalScore: Int)
     case feverStarted(duration: TimeInterval)
     case feverEnded
+    case bossAppeared(position: GridPosition, hits: Int)
+    case bossHit(position: GridPosition, remaining: Int)
+    case bossHopped(from: GridPosition, to: GridPosition)
+    case bossDefeated(position: GridPosition, bonus: Int)
+    case bossEscaped(position: GridPosition)
 
     var position: GridPosition? {
         switch self {
@@ -34,7 +39,12 @@ nonisolated enum GameEvent: Equatable, Sendable {
              .escaped(_, _, let position),
              .bombHit(_, let position),
              .emptyTap(let position),
-             .perfect(_, let position, _):
+             .perfect(_, let position, _),
+             .bossAppeared(let position, _),
+             .bossHit(let position, _),
+             .bossHopped(_, let position),
+             .bossDefeated(let position, _),
+             .bossEscaped(let position):
             position
         case .comboChanged, .levelUp, .roundEnded, .heartLost, .feverStarted, .feverEnded:
             nil
