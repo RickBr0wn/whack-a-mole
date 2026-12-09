@@ -17,6 +17,31 @@ nonisolated enum OutlineGeometry {
     }
 }
 
+/// Draws `content` several times in `outline` around a small circle, then once
+/// in `fill` on top. Works for any view, including a button's label.
+struct CarnivalOutline: ViewModifier {
+    let width: CGFloat
+    var fill: Color = Theme.cream
+    var outline: Color = Theme.outline
+
+    func body(content: Content) -> some View {
+        let offsets = OutlineGeometry.offsets(radius: width, count: OutlineGeometry.sampleCount(forRadius: width))
+        ZStack {
+            ForEach(offsets.indices, id: \.self) { index in
+                content.foregroundStyle(outline).offset(offsets[index])
+            }
+            content.foregroundStyle(fill)
+        }
+        .padding(width)
+    }
+}
+
+extension View {
+    func carnivalOutline(width: CGFloat, fill: Color = Theme.cream, outline: Color = Theme.outline) -> some View {
+        modifier(CarnivalOutline(width: width, fill: fill, outline: outline))
+    }
+}
+
 struct CarnivalText: View {
     let text: String
     var size: CGFloat = 32
@@ -45,18 +70,9 @@ struct CarnivalText: View {
     private var resolvedShadowOffset: CGFloat { shadowOffset ?? max(2, size * 0.07) }
 
     var body: some View {
-        let offsets = OutlineGeometry.offsets(
-            radius: resolvedOutlineWidth,
-            count: OutlineGeometry.sampleCount(forRadius: resolvedOutlineWidth)
-        )
-        ZStack {
-            ForEach(offsets.indices, id: \.self) { index in
-                label.foregroundStyle(outline).offset(offsets[index])
-            }
-            label.foregroundStyle(fill)
-        }
-        .padding(resolvedOutlineWidth)
-        .shadow(color: outline.opacity(0.9), radius: 0, x: 0, y: resolvedShadowOffset)
+        label
+            .carnivalOutline(width: resolvedOutlineWidth, fill: fill, outline: outline)
+            .shadow(color: outline.opacity(0.9), radius: 0, x: 0, y: resolvedShadowOffset)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
     }

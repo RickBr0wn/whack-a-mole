@@ -16,6 +16,15 @@ struct DesignGalleryView: View {
                         CarnivalText("Best 4,100", size: 16)
                     }
                 }
+                section("CandyButton") {
+                    HStack(alignment: .center, spacing: 20) {
+                        Button("PLAY") {}.buttonStyle(.candy(.primary, size: .large))
+                        Button("Retry") {}.buttonStyle(.candy(.primary))
+                        Button("Shop") {}.buttonStyle(.candy(.secondary))
+                        Button("Quit") {}.buttonStyle(.candy(.danger))
+                        Button("Locked") {}.buttonStyle(.candy(.secondary)).disabled(true)
+                    }
+                }
             }
             .padding(24)
         }
