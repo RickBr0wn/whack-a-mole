@@ -34,6 +34,9 @@ final class GameViewModel {
     var bombs: [BombModel] { engine.bombs }
     var elapsedTime: TimeInterval { engine.elapsedTime }
     var hearts: Int { engine.hearts }
+    var timerDisplay: RoundTimerDisplay {
+        RoundTimerDisplay(timeRemaining: engine.roundTimeRemaining, elapsed: engine.elapsedTime)
+    }
     var level: Int { engine.level }
     var difficulty: DifficultyModel { engine.difficulty }
     var effectiveBombProbability: Double { engine.effectiveBombProbability }

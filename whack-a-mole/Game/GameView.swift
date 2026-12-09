@@ -20,8 +20,7 @@ struct GameView: View {
                     SignPanel {
                         VStack(alignment: .leading, spacing: 10) {
                             HeartsView(hearts: viewModel.hearts)
-                            Text(String(format: "Time: %.1fs", viewModel.elapsedTime))
-                                .font(.carnivalBody.monospacedDigit())
+                            RoundTimerView(display: viewModel.timerDisplay)
                             ScoreView(viewModel: viewModel.scoreViewModel)
                         }
                         .foregroundStyle(Theme.cream)

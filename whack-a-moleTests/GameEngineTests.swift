@@ -12,12 +12,14 @@ final class GameEngineTests: XCTestCase {
         bombProbability: Double = 0.15,
         hatMoleProbability: Double = 0.2,
         highScore: Int = 0,
-        perfectWindow: TimeInterval = 0
+        perfectWindow: TimeInterval = 0,
+        roundDuration: TimeInterval? = nil
     ) -> GameEngine {
         var configuration = GameEngine.Configuration()
         configuration.bombProbability = bombProbability
         configuration.hatMoleProbability = hatMoleProbability
         configuration.perfectWindow = perfectWindow
+        configuration.roundDuration = roundDuration
         var engine = GameEngine(configuration: configuration, generator: SeededGenerator(seed: seed), highScore: highScore)
         engine.start()
         return engine
@@ -519,6 +521,84 @@ final class GameEngineTests: XCTestCase {
 
         XCTAssertEqual(UUID(using: &first), UUID(using: &second))
         XCTAssertNotEqual(UUID(using: &first), UUID(using: &first))
+    }
+
+    // MARK: - Round timer
+
+    func test_timedRound_startsWithTheFullDuration() {
+        let engine = makeEngine(roundDuration: 60)
+
+        XCTAssertEqual(engine.roundTimeRemaining, 60)
+    }
+
+    func test_roundClock_countsDown_withGameTime() {
+        var engine = makeEngine(roundDuration: 60)
+
+        _ = engine.advance(by: 12.5)
+
+        XCTAssertEqual(engine.roundTimeRemaining ?? -1, 47.5, accuracy: 1e-9)
+    }
+
+    func test_roundEnds_whenTheClockRunsOut() {
+        var engine = makeEngine(roundDuration: 2)
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        let events = engine.advance(by: 3)
+
+        XCTAssertEqual(engine.state, .gameOver)
+        XCTAssertEqual(engine.roundTimeRemaining, 0)
+        XCTAssertEqual(events.last, .roundEnded(finalScore: GameConstants.basePointsPerHit))
+        XCTAssertEqual(events.filter { if case .roundEnded = $0 { true } else { false } }.count, 1)
+    }
+
+    func test_roundDoesNotEnd_beforeTheClockRunsOut() {
+        var engine = makeEngine(roundDuration: 2)
+
+        _ = engine.advance(by: 1.95)
+
+        XCTAssertEqual(engine.state, .playing)
+    }
+
+    func test_nothingSpawns_afterTheRoundEnds() {
+        var engine = makeEngine(roundDuration: 1)
+
+        let events = engine.advance(by: GameConstants.defaultSpawnInterval + 5)
+
+        XCTAssertFalse(events.contains { if case .spawned = $0 { true } else { false } })
+    }
+
+    func test_untimedRound_neverRunsOut() {
+        var engine = makeEngine(roundDuration: nil)
+
+        _ = engine.advance(by: 600)
+
+        XCTAssertNil(engine.roundTimeRemaining)
+        XCTAssertEqual(engine.state, .playing)
+    }
+
+    func test_hitStop_alsoPausesTheRoundClock() {
+        var engine = makeEngine(roundDuration: 60)
+        engine.spawnMole(at: topLeft)
+        _ = engine.tap(at: topLeft)
+
+        _ = engine.advance(by: GameConstants.hitStopOnHit)
+
+        XCTAssertEqual(engine.roundTimeRemaining ?? -1, 60, accuracy: 1e-9)
+    }
+
+    func test_restart_refillsTheClock() {
+        var engine = makeEngine(roundDuration: 60)
+        _ = engine.advance(by: 20)
+        engine.stop()
+
+        engine.start()
+
+        XCTAssertEqual(engine.roundTimeRemaining, 60)
+    }
+
+    func test_standardRound_isSixtySeconds() {
+        XCTAssertEqual(GameEngine.Configuration.standard.roundDuration, 60)
     }
 
     // MARK: - Perfect
