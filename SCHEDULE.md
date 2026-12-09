@@ -16,12 +16,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ---
 
-## Phase 24: Shop and achievements
-
-- [ ] **Game Center:** authenticate quietly, submit Endless and Daily leaderboard scores and report achievements. Must degrade gracefully when signed out. Stop and ask Rick to create the leaderboard/achievement IDs in App Store Connect before merging.
-
----
-
 ## Phase 25: Accessibility and polish
 
 - [ ] **Final playtest balance:** run 50 seeded autoplay rounds per stage in a test, log score distributions, and tune star thresholds so a competent bot earns 2 stars on stages 1–3. Record the tuned numbers in the Design Bible.

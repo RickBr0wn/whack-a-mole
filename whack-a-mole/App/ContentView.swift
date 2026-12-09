@@ -12,7 +12,7 @@ struct ContentView: View {
         #if DEBUG
         _router = State(initialValue: router ?? .launching(with: .current))
         #else
-        _router = State(initialValue: router ?? AppRouter())
+        _router = State(initialValue: router ?? AppRouter(gameCenter: GameCenterService()))
         #endif
     }
 
