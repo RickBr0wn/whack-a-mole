@@ -34,10 +34,11 @@ nonisolated struct SynthVoice: Equatable, Sendable {
 /// lock shared by the synth actor (which triggers notes) and the audio thread
 /// (which renders them).
 nonisolated struct SynthMixer: Sendable {
-    static let maxVoices = 16
+    static let maxVoices = 32
 
     private(set) var voices: [SynthVoice] = []
     var masterGain: Double = 0.8
+    var sequencer = MusicSequencer()
     private var noiseSeed: UInt32 = 1
 
     init() {
@@ -55,6 +56,11 @@ nonisolated struct SynthMixer: Sendable {
     }
 
     mutating func render(frames: Int, sampleRate: Double, into buffer: UnsafeMutablePointer<Float>) {
+        var band = sequencer
+        band.advance(by: Double(frames) / sampleRate) { patch, offset in
+            trigger(patch, delay: offset, sampleRate: sampleRate)
+        }
+        sequencer = band
         for frame in 0..<frames {
             var sum = 0.0
             for index in voices.indices {
