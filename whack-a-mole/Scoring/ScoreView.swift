@@ -6,16 +6,16 @@ struct ScoreView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Score: \(viewModel.points)")
-                .font(.title3.monospacedDigit())
+                .font(.carnivalBody.monospacedDigit())
 
             if viewModel.combo > 1 {
                 Text("×\(viewModel.combo)")
-                    .font(.title3.monospacedDigit())
-                    .foregroundStyle(.yellow)
+                    .font(.carnivalBody.monospacedDigit())
+                    .foregroundStyle(Theme.gold)
             }
 
             Text("Best: \(viewModel.highScore)")
-                .font(.title3.monospacedDigit())
+                .font(.carnivalBody.monospacedDigit())
         }
     }
 }
@@ -23,5 +23,6 @@ struct ScoreView: View {
 #Preview {
     ScoreView(viewModel: .preview)
         .padding()
-        .background(Theme.sky)
+        .foregroundStyle(Theme.cream)
+        .background(Theme.wood)
 }

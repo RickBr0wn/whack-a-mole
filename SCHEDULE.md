@@ -18,7 +18,6 @@ The vision, rules, palette and architecture live in `Design/GAME_DESIGN.md`. Rea
 
 ## Phase 17: The board and scenery
 
-- [ ] **Carnival background scene:** layered vector sky, clouds (slow drift), distant tents, bunting and grass behind the machine. Used by the game screen.
 - [ ] **Remove raster board assets:** delete `HoleBack`/`HoleFront` imagesets and update `CLAUDE.md`.
 
 ---
